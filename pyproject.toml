@@ -13,7 +13,7 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "python-multipart>=0.0.9",
     # Base de données
-    "psycopg[binary]>=3.1",
+    "psycopg[binary,pool]>=3.1",
     # Sécurité
     "bcrypt>=4.1",
     "cryptography>=42",
@@ -39,6 +39,13 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 markers = [
     "integration: tests nécessitant une BDD ou un LLM réel (exécution explicite)",
+]
+filterwarnings = [
+    # set_event_loop_policy et WindowsSelectorEventLoopPolicy sont dépréciés en
+    # Python 3.14 (suppression prévue en 3.16). À migrer vers
+    # pytest_asyncio_loop_factories quand la suppression approche.
+    "ignore:.*WindowsSelectorEventLoopPolicy.*:DeprecationWarning",
+    "ignore:.*set_event_loop_policy.*:DeprecationWarning",
 ]
 
 [tool.setuptools.packages.find]

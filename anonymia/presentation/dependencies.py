@@ -5,9 +5,13 @@ import psycopg
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
+from anonymia.infrastructure.detectors.regex_detector import RegexDetector
+from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
 from anonymia.persistence.database import create_pool
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
+from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.auth_service import AuthService
+from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.exceptions import AuthenticationError
 from anonymia.settings import Settings, get_settings
@@ -43,6 +47,21 @@ def get_auth_service(
         algorithm=settings.jwt_algorithm,
         token_expire_minutes=settings.access_token_expire_minutes,
     )
+
+
+def get_detection_service() -> DetectionService:
+    return DetectionService(detectors=[RegexDetector()])
+
+
+def get_masking_strategy() -> MaskingStrategy:
+    return MaskingStrategy()
+
+
+def get_anonymization_service(
+    detection_service: Annotated[DetectionService, Depends(get_detection_service)],
+    strategy: Annotated[MaskingStrategy, Depends(get_masking_strategy)],
+) -> AnonymizationService:
+    return AnonymizationService(detection_service=detection_service, strategy=strategy)
 
 
 async def get_current_user(

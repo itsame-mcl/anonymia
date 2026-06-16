@@ -1,0 +1,45 @@
+from pydantic import BaseModel, field_validator
+
+from anonymia.service.entities.pii import PIIType
+
+
+class DetectRequest(BaseModel):
+    content: str
+
+    @field_validator("content")
+    @classmethod
+    def content_not_empty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Le contenu ne peut pas être vide.")
+        return v
+
+
+class PIISpanOut(BaseModel):
+    type: PIIType
+    start: int
+    end: int
+    text: str
+    confidence: float
+    detector_name: str
+
+
+class DetectResponse(BaseModel):
+    spans: list[PIISpanOut]
+
+
+class AnonymizeRequest(BaseModel):
+    content: str
+
+    @field_validator("content")
+    @classmethod
+    def content_not_empty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Le contenu ne peut pas être vide.")
+        return v
+
+
+class AnonymizeResponse(BaseModel):
+    source_id: str
+    content: str
+    strategy: str
+    pii_count: dict[PIIType, int]

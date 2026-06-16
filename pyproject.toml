@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anonymia"
+version = "0.1.0"
+description = "API REST de caviardage automatique de documents administratifs en français"
+requires-python = ">=3.11"
+dependencies = [
+    # Web
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    # Base de données
+    "psycopg[binary]>=3.1",
+    # Sécurité
+    "bcrypt>=4.1",
+    "cryptography>=42",
+    "python-jose[cryptography]>=3.3",
+    "passlib[bcrypt]>=1.7",
+    # LLM (client API OpenAI-compatible : SSPCloud ou Ollama)
+    "openai>=1.30",
+    # Validation des schémas d'entrée/sortie
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",          # client de test FastAPI
+    "ruff>=0.4",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: tests nécessitant une BDD ou un LLM réel (exécution explicite)",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["anonymia*"]

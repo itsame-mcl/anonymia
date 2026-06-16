@@ -10,7 +10,7 @@ from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
 from anonymia.persistence.database import create_pool
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.anonymization_service import AnonymizationService
-from anonymia.service.auth_service import AuthService
+from anonymia.service.auth_service import AuthService, decode_token
 from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.exceptions import AuthenticationError
@@ -66,14 +66,18 @@ def get_anonymization_service(
 
 async def get_current_user(
     token: Annotated[str, Depends(_oauth2_scheme)],
-    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> CurrentUser:
     """Décode le token JWT et retourne l'identité de l'utilisateur.
 
-    Ne fait pas de requête BDD — seuls les claims du token sont utilisés.
+    N'ouvre pas de connexion BDD — decode_token est une opération sans état.
     """
     try:
-        return auth_service.decode_token(token)
+        return decode_token(
+            token,
+            secret_key=settings.secret_key,
+            algorithm=settings.jwt_algorithm,
+        )
     except AuthenticationError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

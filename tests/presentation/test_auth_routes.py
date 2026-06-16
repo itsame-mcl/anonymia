@@ -15,6 +15,9 @@ from anonymia.presentation.main import create_app
 from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import User, UserRole
 from anonymia.service.exceptions import PersistenceError
+from anonymia.settings import Settings, get_settings
+
+_TEST_SECRET = "test-secret"
 
 
 class FakeUserRepository:
@@ -51,15 +54,15 @@ def fake_repo() -> FakeUserRepository:
 def test_app(fake_repo: FakeUserRepository):  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
 
-    def override_auth_service() -> AuthService:
-        return AuthService(
-            repo=fake_repo,
-            secret_key="test-secret",
-            algorithm="HS256",
-            token_expire_minutes=60,
-        )
-
-    app.dependency_overrides[get_auth_service] = override_auth_service
+    # get_settings et get_auth_service doivent partager la même clé secrète
+    # pour que les tokens émis par login soient vérifiables par get_current_user.
+    app.dependency_overrides[get_settings] = lambda: Settings(secret_key=_TEST_SECRET)
+    app.dependency_overrides[get_auth_service] = lambda: AuthService(
+        repo=fake_repo,
+        secret_key=_TEST_SECRET,
+        algorithm="HS256",
+        token_expire_minutes=60,
+    )
     return app
 
 

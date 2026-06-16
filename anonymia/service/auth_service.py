@@ -17,6 +17,25 @@ def _verify_password(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
+def decode_token(token: str, *, secret_key: str, algorithm: str) -> CurrentUser:
+    """Décode un JWT Bearer et retourne l'identité de l'utilisateur.
+
+    Opération sans état — n'accède pas à la BDD.
+    Lève AuthenticationError si le token est invalide ou expiré.
+    """
+    try:
+        payload: dict[str, Any] = jwt.decode(token, secret_key, algorithms=[algorithm])
+    except JWTError as exc:
+        raise AuthenticationError("Token invalide ou expiré.") from exc
+
+    username = payload.get("sub")
+    role_str = payload.get("role")
+    if not isinstance(username, str) or not isinstance(role_str, str):
+        raise AuthenticationError("Token invalide : claims manquants.")
+
+    return CurrentUser(username=username, role=UserRole(role_str))
+
+
 class AuthService:
     """Gère l'inscription, l'authentification et la validation des tokens JWT."""
 
@@ -59,23 +78,7 @@ class AuthService:
         return self._encode_token(user)
 
     def decode_token(self, token: str) -> CurrentUser:
-        """Décode un JWT Bearer et retourne l'identité de l'utilisateur.
-
-        Lève AuthenticationError si le token est invalide ou expiré.
-        """
-        try:
-            payload: dict[str, Any] = jwt.decode(
-                token, self._secret_key, algorithms=[self._algorithm]
-            )
-        except JWTError as exc:
-            raise AuthenticationError("Token invalide ou expiré.") from exc
-
-        username = payload.get("sub")
-        role_str = payload.get("role")
-        if not isinstance(username, str) or not isinstance(role_str, str):
-            raise AuthenticationError("Token invalide : claims manquants.")
-
-        return CurrentUser(username=username, role=UserRole(role_str))
+        return decode_token(token, secret_key=self._secret_key, algorithm=self._algorithm)
 
     def _encode_token(self, user: User) -> str:
         expire = datetime.now(UTC) + timedelta(minutes=self._token_expire_minutes)

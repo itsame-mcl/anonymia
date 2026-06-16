@@ -150,7 +150,7 @@ ADVERSARIAL_TEST_CASES = [
 
 import pytest
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
-from anonymia.domain.entities.pii import PIIType
+from anonymia.service.entities.pii import PIIType
 from .adversarial_prompts import ADVERSARIAL_TEST_CASES
 
 

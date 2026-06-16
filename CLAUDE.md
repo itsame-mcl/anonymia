@@ -1,0 +1,121 @@
+# Anonymia — fichier de contexte Claude Code
+
+> Ce fichier est lu automatiquement par Claude Code à l'ouverture du dépôt. Il fournit le contexte, les conventions et les contraintes du projet.
+
+## Identité du projet
+
+**Anonymia** est une API REST de **caviardage automatique** de documents administratifs en français. Elle détecte les données personnelles (**PII** — *Personally Identifiable Information* : noms, adresses, téléphones, NIR, IBAN…) dans un texte soumis et renvoie une version anonymisée.
+
+Le projet est expérimental dans le cadre d'un test d'usage de Claude Code sur un sujet pédagogique de l'ENSAI. Il a vocation à servir de référence aux étudiants et à leur tuteur.
+
+## Stack technique
+
+- **Langage** : Python 3.11+
+- **Framework web** : FastAPI (mode asynchrone, `async/await` systématique)
+- **Base de données** : PostgreSQL, accédé via `psycopg` v3 avec une couche DAO maison. **Pas d'ORM (ni SQLAlchemy, ni autre)** — c'est une contrainte pédagogique non négociable.
+- **NLP / détection** :
+  - expressions régulières pour les PII à format fixe
+  - LLM (Gemma 4 E4B via SSPCloud, fallback Ollama) pour les PII à format libre
+  - spaCy (`fr_core_news_lg`) en option (FO1)
+- **Sécurité** : `bcrypt` pour les mots de passe, `cryptography.fernet` pour le chiffrement réversible (FO5 uniquement)
+- **Tests** : `pytest`, `pytest-asyncio` pour les fonctions async, `unittest.mock.AsyncMock` pour les appels LLM
+- **Qualité de code** : `ruff` (lint + format) avec une configuration stricte
+- **Déploiement cible** : Kubernetes sur SSPCloud (containerisation Docker)
+
+## Architecture cible
+
+Architecture en couches avec interfaces définies aux endroits-clés :
+
+```
+anonymia/
+├── presentation/    # FastAPI (routes, schémas Pydantic)
+├── service/         # logique métier
+│   └── interfaces/  # Protocols Python (PIIDetector, AnonymizationStrategy, LLMClient)
+├── infrastructure/  # implémentations concrètes (detectors, llm, strategies)
+└── persistence/     # DAO maison
+```
+
+Règle de dépendance simple : **présentation → service → persistance**. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage via le système d'injection de dépendance de FastAPI. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.**
+
+Cette discipline rend le code testable (les services peuvent être testés avec des mocks) et permet le mode dégradé (le LLM peut tomber sans casser le pipeline).
+
+## Conventions de code
+
+- **Typage strict** : tous les paramètres et valeurs de retour sont annotés. Le code passe `ruff check` sans erreur.
+- **Async par défaut** dans les couches `service`, `infrastructure/llm`, et `persistence`. Les détecteurs implémentent une méthode `async def detect(content: str) -> list[PIISpan]` même quand l'implémentation est synchrone (un wrapping trivial suffit, pour homogénéité).
+- **Dataclasses ou Pydantic** pour les entités du domaine. Préférer `dataclasses` (kw_only=True, slots=True) pour les entités internes, Pydantic pour les schémas exposés par l'API.
+- **Pas d'effets de bord cachés** : les services purs (DetectionService, AnonymizationService) ne touchent pas à la BDD ou au LLM directement, ils passent par leurs ports.
+- **Logging structuré** via `logging` standard avec format JSON. Pas de `print`.
+- **Erreurs métier** : créer des exceptions dédiées dans `service/exceptions.py`, jamais lever d'exceptions techniques (`psycopg.Error`) depuis les couches supérieures.
+- **Naming** : modules en `snake_case`, classes en `PascalCase`, constantes en `UPPER_SNAKE_CASE`. Les interfaces sont nommées d'après leur rôle, sans préfixe `I` (`PIIDetector`, pas `IPIIDetector`).
+- **Tests** : un fichier `test_*.py` par module testé, dans `tests/` mirroir de la structure de `anonymia/`. Tests rapides et indépendants, mocking des dépendances externes.
+
+## Stratégie de test
+
+Trois niveaux distincts :
+
+1. **Tests unitaires** sur le domaine et les services, avec mocking complet des dépendances externes (BDD, LLM, spaCy). Doivent tourner en < 1 seconde au total.
+2. **Tests d'intégration** sur les adaptateurs (DAO contre une vraie BDD Postgres, LLMDetector contre un mock HTTP ou un Ollama local). Plus lents, séparés via marker `@pytest.mark.integration`.
+3. **Tests adversariaux** : un fichier `tests/adversarial/test_injection_resistance.py` contient un catalogue de prompts piégés. Le détecteur LLM doit continuer à détecter les PII même face à ces tentatives de manipulation (cf. annexe F du guide pédagogique).
+
+Pour mocker un appel LLM async :
+
+```python
+from unittest.mock import AsyncMock
+
+mock_client = AsyncMock()
+mock_client.complete.return_value = {"spans": [...]}
+detector = LLMDetector(client=mock_client, ...)
+```
+
+## Sécurité — règles non négociables
+
+- **Aucun appel à une API LLM commerciale** (OpenAI, Anthropic via API directe, etc.) avec du contenu sensible. Uniquement SSPCloud (API OpenAI-compatible mise à disposition par l'école) ou Ollama local.
+- **Aucun stockage de contenu brut soumis par l'utilisateur** en BDD. On stocke un hash SHA-256, jamais le texte.
+- **Tous les inputs utilisateur passent par l'`InjectionFilter`** avant d'être envoyés au LLM. Toute détection est journalisée.
+- **L'`OutputVerifier`** vérifie que la sortie du LLM est cohérente avec le document source avant d'être consommée par le pipeline.
+- **Secrets via variables d'environnement** uniquement. Jamais de clé en clair dans le code ni dans le dépôt.
+
+## Fonctionnalités à implémenter
+
+Le projet est structuré en cinq fonctionnalités de base (F1 à F5) et cinq optionnelles (FO1 à FO5). Détails complets dans le guide pédagogique (`docs/guide-pedagogique.md`).
+
+Synthèse :
+- F1 : Authentification (utilisateur, superviseur)
+- F2 : Détection multi-détecteurs (regex + LLM, en parallèle)
+- F3 : Anonymisation (masquage, pseudonymisation cohérente)
+- F4 : Journalisation et consultation
+- F5 : Sécurisation du détecteur LLM (prompt système, anti-injection, vérification d'output)
+- FO1 : Détecteur spaCy NER
+- FO2 : Comparaison interactive des détecteurs
+- FO3 : Mode anonymisation directe par LLM
+- FO4 : Tableau de bord visuel
+- FO5 : Pseudonymisation réversible chiffrée
+
+## Discipline de développement
+
+- **Commits petits et fréquents**, messages en français, format conventionnel : `feat: …`, `fix: …`, `test: …`, `refactor: …`, `docs: …`.
+- **Branches feature** : `feature/F1-auth`, `feature/F2-detection`, etc. Pas de commit direct sur `main`.
+- **Avant tout commit** : `ruff check` et `pytest` passent localement.
+- **TDD encouragé** : pour chaque fonctionnalité, écrire le test avant l'implémentation quand c'est possible (notamment pour les détecteurs où on dispose de cas types connus).
+
+## Documents de référence dans le dépôt
+
+- `docs/guide-pedagogique.md` : guide complet du projet (présentation, fonctionnalités, architecture, UML, typologie des PII, diagrammes de séquence, prompts adversariaux, déploiement). À lire en intégralité avant de commencer.
+- `docs/adversarial-prompts.md` : catalogue des prompts adversariaux pour les tests de F5.
+
+## Ce que tu peux faire sans demander
+
+- Créer la structure du projet selon l'arborescence ci-dessus.
+- Initialiser `pyproject.toml`, `ruff.toml`, `.gitignore`, `README.md`.
+- Implémenter les fonctionnalités dans l'ordre F1 → F2 → F3 → F4 → F5.
+- Écrire les tests au fur et à mesure.
+- Containeriser l'app (`Dockerfile`).
+
+## Ce sur quoi tu dois demander confirmation
+
+- Tout choix qui s'écarte de l'architecture cible décrite ci-dessus.
+- Toute proposition d'utiliser un ORM ou un framework supplémentaire (Django, SQLAlchemy, etc.).
+- Toute proposition d'envoyer du contenu utilisateur à une API LLM commerciale.
+- Toute décision sur le format des PII détectées ou la typologie (à confirmer avec le tuteur).
+- Les choix sensibles côté F5 (le prompt système exact, le seuil de l'OutputVerifier).

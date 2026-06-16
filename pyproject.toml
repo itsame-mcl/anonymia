@@ -18,7 +18,6 @@ dependencies = [
     "bcrypt>=4.1",
     "cryptography>=42",
     "python-jose[cryptography]>=3.3",
-    "passlib[bcrypt]>=1.7",
     # LLM (client API OpenAI-compatible : SSPCloud ou Ollama)
     "openai>=1.30",
     # Validation des schémas d'entrée/sortie

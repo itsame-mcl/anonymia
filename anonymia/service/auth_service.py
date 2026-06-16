@@ -1,0 +1,87 @@
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import bcrypt
+from jose import JWTError, jwt
+
+from anonymia.service.entities.user import CurrentUser, User, UserRole
+from anonymia.service.exceptions import AuthenticationError, PersistenceError
+from anonymia.service.interfaces.user_repository import UserRepository
+
+
+def _hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
+
+def _verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
+
+
+class AuthService:
+    """Gère l'inscription, l'authentification et la validation des tokens JWT."""
+
+    def __init__(
+        self,
+        repo: UserRepository,
+        secret_key: str,
+        algorithm: str,
+        token_expire_minutes: int,
+    ) -> None:
+        self._repo = repo
+        self._secret_key = secret_key
+        self._algorithm = algorithm
+        self._token_expire_minutes = token_expire_minutes
+
+    async def register(self, username: str, password: str) -> User:
+        """Crée un compte utilisateur avec le rôle USER.
+
+        Lève AuthenticationError si le nom d'utilisateur est déjà pris.
+        """
+        password_hash = _hash_password(password)
+        try:
+            return await self._repo.create(username, password_hash, UserRole.USER)
+        except PersistenceError as exc:
+            raise AuthenticationError(str(exc)) from exc
+
+    async def login(self, username: str, password: str) -> str:
+        """Vérifie les identifiants et retourne un token JWT Bearer.
+
+        Lève AuthenticationError si les identifiants sont incorrects.
+        """
+        stored_hash = await self._repo.get_password_hash(username)
+        if stored_hash is None or not _verify_password(password, stored_hash):
+            # Message volontairement générique pour ne pas divulguer si le
+            # compte existe.
+            raise AuthenticationError("Identifiants incorrects.")
+
+        user = await self._repo.find_by_username(username)
+        assert user is not None  # le hash existe → l'utilisateur existe
+        return self._encode_token(user)
+
+    def decode_token(self, token: str) -> CurrentUser:
+        """Décode un JWT Bearer et retourne l'identité de l'utilisateur.
+
+        Lève AuthenticationError si le token est invalide ou expiré.
+        """
+        try:
+            payload: dict[str, Any] = jwt.decode(
+                token, self._secret_key, algorithms=[self._algorithm]
+            )
+        except JWTError as exc:
+            raise AuthenticationError("Token invalide ou expiré.") from exc
+
+        username = payload.get("sub")
+        role_str = payload.get("role")
+        if not isinstance(username, str) or not isinstance(role_str, str):
+            raise AuthenticationError("Token invalide : claims manquants.")
+
+        return CurrentUser(username=username, role=UserRole(role_str))
+
+    def _encode_token(self, user: User) -> str:
+        expire = datetime.now(UTC) + timedelta(minutes=self._token_expire_minutes)
+        payload: dict[str, Any] = {
+            "sub": user.username,
+            "role": str(user.role),
+            "exp": expire,
+        }
+        return str(jwt.encode(payload, self._secret_key, algorithm=self._algorithm))

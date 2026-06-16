@@ -1,0 +1,63 @@
+from collections.abc import AsyncGenerator
+from typing import Annotated
+
+import psycopg
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+
+from anonymia.persistence.database import create_pool
+from anonymia.persistence.postgres_user_repository import PostgresUserRepository
+from anonymia.service.auth_service import AuthService
+from anonymia.service.entities.user import CurrentUser
+from anonymia.service.exceptions import AuthenticationError
+from anonymia.settings import Settings, get_settings
+
+_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+
+
+async def get_db_conn(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AsyncGenerator[psycopg.AsyncConnection, None]:  # type: ignore[type-arg]
+    pool = create_pool(settings.database_url)
+    await pool.open()
+    try:
+        async with pool.connection() as conn:
+            yield conn
+    finally:
+        await pool.close()
+
+
+def get_user_repository(
+    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
+) -> PostgresUserRepository:
+    return PostgresUserRepository(conn)
+
+
+def get_auth_service(
+    repo: Annotated[PostgresUserRepository, Depends(get_user_repository)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AuthService:
+    return AuthService(
+        repo=repo,
+        secret_key=settings.secret_key,
+        algorithm=settings.jwt_algorithm,
+        token_expire_minutes=settings.access_token_expire_minutes,
+    )
+
+
+async def get_current_user(
+    token: Annotated[str, Depends(_oauth2_scheme)],
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+) -> CurrentUser:
+    """Décode le token JWT et retourne l'identité de l'utilisateur.
+
+    Ne fait pas de requête BDD — seuls les claims du token sont utilisés.
+    """
+    try:
+        return auth_service.decode_token(token)
+    except AuthenticationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc

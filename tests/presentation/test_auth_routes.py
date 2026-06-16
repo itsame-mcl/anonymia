@@ -1,0 +1,163 @@
+"""Tests des routes d'authentification.
+
+Utilise httpx.AsyncClient avec l'app FastAPI sans lifespan (pas de BDD).
+Le FakeUserRepository remplace PostgresUserRepository via dependency_overrides,
+ce qui permet de tester la présentation sans infra.
+"""
+import uuid
+from datetime import UTC, datetime
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from anonymia.presentation.dependencies import get_auth_service
+from anonymia.presentation.main import create_app
+from anonymia.service.auth_service import AuthService
+from anonymia.service.entities.user import User, UserRole
+from anonymia.service.exceptions import PersistenceError
+
+
+class FakeUserRepository:
+    def __init__(self) -> None:
+        self._users: dict[str, User] = {}
+        self._hashes: dict[str, str] = {}
+
+    async def create(self, username: str, password_hash: str, role: UserRole) -> User:
+        if username in self._users:
+            raise PersistenceError(f"Nom d'utilisateur déjà pris : {username}")
+        user = User(
+            id=uuid.uuid4(),
+            username=username,
+            role=role,
+            created_at=datetime.now(UTC),
+        )
+        self._users[username] = user
+        self._hashes[username] = password_hash
+        return user
+
+    async def find_by_username(self, username: str) -> User | None:
+        return self._users.get(username)
+
+    async def get_password_hash(self, username: str) -> str | None:
+        return self._hashes.get(username)
+
+
+@pytest.fixture
+def fake_repo() -> FakeUserRepository:
+    return FakeUserRepository()
+
+
+@pytest.fixture
+def test_app(fake_repo: FakeUserRepository):  # type: ignore[no-untyped-def]
+    app = create_app(lifespan=False)
+
+    def override_auth_service() -> AuthService:
+        return AuthService(
+            repo=fake_repo,
+            secret_key="test-secret",
+            algorithm="HS256",
+            token_expire_minutes=60,
+        )
+
+    app.dependency_overrides[get_auth_service] = override_auth_service
+    return app
+
+
+@pytest.fixture
+async def client(test_app) -> AsyncClient:  # type: ignore[no-untyped-def]
+    async with AsyncClient(
+        transport=ASGITransport(app=test_app), base_url="http://test"
+    ) as ac:
+        yield ac
+
+
+# ── POST /auth/register ───────────────────────────────────────────────────────
+
+async def test_register_returns_201_with_user_info(client: AsyncClient) -> None:
+    response = await client.post(
+        "/auth/register", json={"username": "alice", "password": "motdepasse123"}
+    )
+    assert response.status_code == 201
+    data = response.json()
+    assert data["username"] == "alice"
+    assert data["role"] == "user"
+
+
+async def test_register_duplicate_returns_409(client: AsyncClient) -> None:
+    await client.post(
+        "/auth/register", json={"username": "alice", "password": "motdepasse123"}
+    )
+    response = await client.post(
+        "/auth/register", json={"username": "alice", "password": "autremdp1"}
+    )
+    assert response.status_code == 409
+
+
+async def test_register_short_password_returns_422(client: AsyncClient) -> None:
+    response = await client.post("/auth/register", json={"username": "alice", "password": "court"})
+    assert response.status_code == 422
+
+
+async def test_register_empty_username_returns_422(client: AsyncClient) -> None:
+    response = await client.post(
+        "/auth/register", json={"username": "   ", "password": "motdepasse123"}
+    )
+    assert response.status_code == 422
+
+
+# ── POST /auth/token ──────────────────────────────────────────────────────────
+
+async def test_login_returns_token(client: AsyncClient) -> None:
+    await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
+    response = await client.post(
+        "/auth/token",
+        data={"username": "alice", "password": "motdepasse123"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
+
+
+async def test_login_wrong_password_returns_401(client: AsyncClient) -> None:
+    await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
+    response = await client.post(
+        "/auth/token",
+        data={"username": "alice", "password": "mauvais"},
+    )
+    assert response.status_code == 401
+
+
+async def test_login_unknown_user_returns_401(client: AsyncClient) -> None:
+    response = await client.post(
+        "/auth/token",
+        data={"username": "inconnu", "password": "motdepasse123"},
+    )
+    assert response.status_code == 401
+
+
+# ── GET /auth/me ──────────────────────────────────────────────────────────────
+
+async def test_me_returns_current_user(client: AsyncClient) -> None:
+    await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
+    login = await client.post(
+        "/auth/token",
+        data={"username": "alice", "password": "motdepasse123"},
+    )
+    token = login.json()["access_token"]
+
+    response = await client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["username"] == "alice"
+    assert data["role"] == "user"
+
+
+async def test_me_without_token_returns_401(client: AsyncClient) -> None:
+    response = await client.get("/auth/me")
+    assert response.status_code == 401
+
+
+async def test_me_with_invalid_token_returns_401(client: AsyncClient) -> None:
+    response = await client.get("/auth/me", headers={"Authorization": "Bearer jeton.invalide.ici"})
+    assert response.status_code == 401

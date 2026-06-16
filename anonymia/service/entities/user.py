@@ -16,3 +16,11 @@ class User:
     username: str
     role: UserRole
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CurrentUser:
+    """Identité de l'utilisateur authentifié, extraite du JWT sans aller en BDD."""
+
+    username: str
+    role: UserRole

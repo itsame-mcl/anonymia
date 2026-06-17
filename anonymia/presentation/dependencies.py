@@ -2,11 +2,10 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 import psycopg
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 
 from anonymia.infrastructure.detectors.regex_detector import RegexDetector
-from anonymia.persistence.database import create_pool
 from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.anonymization_service import AnonymizationService
@@ -21,15 +20,10 @@ _oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 
 async def get_db_conn(
-    settings: Annotated[Settings, Depends(get_settings)],
+    request: Request,
 ) -> AsyncGenerator[psycopg.AsyncConnection, None]:  # type: ignore[type-arg]
-    pool = create_pool(settings.database_url)
-    await pool.open()
-    try:
-        async with pool.connection() as conn:
-            yield conn
-    finally:
-        await pool.close()
+    async with request.app.state.pool.connection() as conn:
+        yield conn
 
 
 def get_user_repository(

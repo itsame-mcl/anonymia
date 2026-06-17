@@ -4,6 +4,7 @@ Utilise httpx.AsyncClient avec dependency_overrides pour court-circuiter la
 BDD et les détecteurs réels. Les services sont remplacés par des fakes simples.
 """
 import uuid
+from collections.abc import AsyncGenerator
 from unittest.mock import AsyncMock
 
 import pytest
@@ -12,6 +13,7 @@ from httpx import ASGITransport, AsyncClient
 from anonymia.presentation.dependencies import (
     get_anonymization_service,
     get_current_user,
+    get_db_conn,
     get_detection_service,
 )
 from anonymia.presentation.main import create_app
@@ -31,10 +33,15 @@ def _fake_current_user() -> CurrentUser:
     return CurrentUser(user_id=uuid.uuid4(), username="alice", role=UserRole.USER)
 
 
+async def _fake_db_conn() -> AsyncGenerator[AsyncMock, None]:
+    yield AsyncMock()
+
+
 @pytest.fixture
 def test_app():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _fake_current_user
+    app.dependency_overrides[get_db_conn] = _fake_db_conn
     return app
 
 
@@ -134,6 +141,7 @@ async def test_anonymize_empty_content_returns_422(client: AsyncClient) -> None:
 
 async def test_anonymize_requires_auth() -> None:
     app = create_app(lifespan=False)
+    app.dependency_overrides[get_db_conn] = _fake_db_conn
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as ac:

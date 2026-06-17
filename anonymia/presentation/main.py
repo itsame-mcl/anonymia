@@ -3,22 +3,25 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from anonymia.persistence.database import bootstrap_schema, create_pool
 from anonymia.presentation.routes import audit, auth, detection
 from anonymia.settings import get_settings
 
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Bootstrap du schéma Postgres au démarrage (si bootstrap_db=True)."""
+    """Cycle de vie de l'application : pool DB partagé + bootstrap optionnel du schéma."""
     settings = get_settings()
-    if settings.bootstrap_db:
-        import psycopg
-
-        from anonymia.persistence.database import bootstrap_schema
-
-        async with await psycopg.AsyncConnection.connect(settings.database_url) as conn:
-            await bootstrap_schema(conn)
-    yield
+    pool = create_pool(settings.database_url)
+    await pool.open()
+    app.state.pool = pool
+    try:
+        if settings.bootstrap_db:
+            async with pool.connection() as conn:
+                await bootstrap_schema(conn)
+        yield
+    finally:
+        await pool.close()
 
 
 def create_app(*, lifespan: bool = True) -> FastAPI:

@@ -22,5 +22,6 @@ class User:
 class CurrentUser:
     """Identité de l'utilisateur authentifié, extraite du JWT sans aller en BDD."""
 
+    user_id: UUID
     username: str
     role: UserRole

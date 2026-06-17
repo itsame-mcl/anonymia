@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import UUID
 
 import bcrypt
 from jose import JWTError, jwt
@@ -29,11 +30,16 @@ def decode_token(token: str, *, secret_key: str, algorithm: str) -> CurrentUser:
         raise AuthenticationError("Token invalide ou expiré.") from exc
 
     username = payload.get("sub")
+    uid_str = payload.get("uid")
     role_str = payload.get("role")
-    if not isinstance(username, str) or not isinstance(role_str, str):
+    if (
+        not isinstance(username, str)
+        or not isinstance(uid_str, str)
+        or not isinstance(role_str, str)
+    ):
         raise AuthenticationError("Token invalide : claims manquants.")
 
-    return CurrentUser(username=username, role=UserRole(role_str))
+    return CurrentUser(user_id=UUID(uid_str), username=username, role=UserRole(role_str))
 
 
 class AuthService:
@@ -84,6 +90,7 @@ class AuthService:
         expire = datetime.now(UTC) + timedelta(minutes=self._token_expire_minutes)
         payload: dict[str, Any] = {
             "sub": user.username,
+            "uid": str(user.id),
             "role": str(user.role),
             "exp": expire,
         }

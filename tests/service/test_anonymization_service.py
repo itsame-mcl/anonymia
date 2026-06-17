@@ -2,11 +2,15 @@
 
 Illustre la composition service/service : AnonymizationService délègue la
 détection à DetectionService et l'anonymisation à AnonymizationStrategy,
-tous deux mockés ici.
+tous deux mockés ici. L'AuditRepository est fakéé pour vérifier que le
+service journalise effectivement chaque traitement.
 """
+import uuid
+from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock
 
 from anonymia.service.anonymization_service import AnonymizationService
+from anonymia.service.entities.audit import AuditEntry
 from anonymia.service.entities.document import AnonymizedDocument
 from anonymia.service.entities.pii import PIISpan, PIIType
 
@@ -18,17 +22,44 @@ def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
     )
 
 
+class FakeAuditRepository:
+    """Faux dépôt d'audit en mémoire pour les tests unitaires."""
+
+    def __init__(self) -> None:
+        self.created: list[AuditEntry] = []
+
+    async def create(self, entry: AuditEntry) -> None:
+        self.created.append(entry)
+
+    async def find_all(
+        self,
+        *,
+        username: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+    ) -> list[AuditEntry]:
+        return list(self.created)
+
+
+_USER_ID = uuid.uuid4()
+
+
 def _make_service(
     spans: list[PIISpan],
     doc: AnonymizedDocument,
-) -> AnonymizationService:
+    audit_repo: FakeAuditRepository | None = None,
+) -> tuple[AnonymizationService, FakeAuditRepository]:
     detection = AsyncMock()
     detection.detect_all.return_value = spans
+    detection.detector_names = MagicMock(return_value=["mock"])
 
     strategy = MagicMock()
     strategy.apply.return_value = doc
+    strategy.name.return_value = doc.strategy
 
-    return AnonymizationService(detection_service=detection, strategy=strategy)
+    repo = audit_repo or FakeAuditRepository()
+    svc = AnonymizationService(detection_service=detection, audit_repository=repo)
+    return svc, repo
 
 
 async def test_anonymize_calls_detect_then_strategy() -> None:
@@ -37,25 +68,52 @@ async def test_anonymize_calls_detect_then_strategy() -> None:
         source_id="abc123", content="[EMAIL_1]", strategy="masking",
         pii_count={PIIType.EMAIL: 1},
     )
-    svc = _make_service([span], doc)
+    svc, _ = _make_service([span], doc)
 
-    result = await svc.anonymize("a@test.com")
+    strategy = MagicMock()
+    strategy.apply.return_value = doc
+
+    result = await svc.anonymize("a@test.com", strategy=strategy, user_id=_USER_ID)
 
     assert result is doc
     svc._detection_service.detect_all.assert_awaited_once_with("a@test.com")
-    svc._strategy.apply.assert_called_once_with("a@test.com", [span])
+    strategy.apply.assert_called_once_with("a@test.com", [span])
 
 
-async def test_anonymize_no_spans_passes_empty_list_to_strategy() -> None:
+async def test_anonymize_logs_audit_entry() -> None:
     doc = AnonymizedDocument(
-        source_id="abc123", content="texte propre", strategy="masking",
+        source_id="abc123", content="[EMAIL_1]", strategy="masking",
+        pii_count={PIIType.EMAIL: 1},
     )
-    svc = _make_service([], doc)
+    svc, repo = _make_service([_span(PIIType.EMAIL, 0, 10, "a@test.com")], doc)
 
-    result = await svc.anonymize("texte propre")
+    strategy = MagicMock()
+    strategy.apply.return_value = doc
 
-    assert result is doc
-    svc._strategy.apply.assert_called_once_with("texte propre", [])
+    await svc.anonymize("a@test.com", strategy=strategy, user_id=_USER_ID)
+
+    assert len(repo.created) == 1
+    entry = repo.created[0]
+    assert entry.user_id == _USER_ID
+    assert entry.strategy == "masking"
+    assert entry.injection_attempt is False
+    assert entry.detectors_used == ["mock"]
+
+
+async def test_anonymize_source_hash_is_sha256_of_content() -> None:
+    import hashlib
+
+    content = "a@test.com"
+    doc = AnonymizedDocument(source_id="x", content="[EMAIL_1]", strategy="masking")
+    svc, repo = _make_service([], doc)
+
+    strategy = MagicMock()
+    strategy.apply.return_value = doc
+
+    await svc.anonymize(content, strategy=strategy, user_id=_USER_ID)
+
+    entry = repo.created[0]
+    assert entry.source_hash == hashlib.sha256(content.encode()).hexdigest()
 
 
 async def test_anonymize_returns_strategy_result() -> None:
@@ -63,9 +121,12 @@ async def test_anonymize_returns_strategy_result() -> None:
         source_id="deadbeef", content="[NIR_1]", strategy="masking",
         pii_count={PIIType.NIR: 1},
     )
-    svc = _make_service([_span(PIIType.NIR, 0, 15, "185067505600132")], doc)
+    svc, _ = _make_service([_span(PIIType.NIR, 0, 15, "185067505600132")], doc)
 
-    result = await svc.anonymize("185067505600132")
+    strategy = MagicMock()
+    strategy.apply.return_value = doc
+
+    result = await svc.anonymize("185067505600132", strategy=strategy, user_id=_USER_ID)
 
     assert result.source_id == "deadbeef"
     assert result.content == "[NIR_1]"

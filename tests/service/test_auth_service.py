@@ -113,10 +113,11 @@ async def test_login_unknown_user_raises_authentication_error() -> None:
 
 async def test_decode_token_returns_current_user() -> None:
     svc = _service()
-    await svc.register("alice", "motdepasse123")
+    user = await svc.register("alice", "motdepasse123")
     token = await svc.login("alice", "motdepasse123")
     current = svc.decode_token(token)
     assert isinstance(current, CurrentUser)
+    assert current.user_id == user.id
     assert current.username == "alice"
     assert current.role == UserRole.USER
 

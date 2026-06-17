@@ -6,13 +6,14 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
 from anonymia.infrastructure.detectors.regex_detector import RegexDetector
-from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
 from anonymia.persistence.database import create_pool
+from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.anonymization_service import AnonymizationService
+from anonymia.service.audit_service import AuditService
 from anonymia.service.auth_service import AuthService, decode_token
 from anonymia.service.detection_service import DetectionService
-from anonymia.service.entities.user import CurrentUser
+from anonymia.service.entities.user import CurrentUser, UserRole
 from anonymia.service.exceptions import AuthenticationError
 from anonymia.settings import Settings, get_settings
 
@@ -37,6 +38,12 @@ def get_user_repository(
     return PostgresUserRepository(conn)
 
 
+def get_audit_repository(
+    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
+) -> PostgresAuditRepository:
+    return PostgresAuditRepository(conn)
+
+
 def get_auth_service(
     repo: Annotated[PostgresUserRepository, Depends(get_user_repository)],
     settings: Annotated[Settings, Depends(get_settings)],
@@ -53,15 +60,20 @@ def get_detection_service() -> DetectionService:
     return DetectionService(detectors=[RegexDetector()])
 
 
-def get_masking_strategy() -> MaskingStrategy:
-    return MaskingStrategy()
-
-
 def get_anonymization_service(
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
-    strategy: Annotated[MaskingStrategy, Depends(get_masking_strategy)],
+    audit_repository: Annotated[PostgresAuditRepository, Depends(get_audit_repository)],
 ) -> AnonymizationService:
-    return AnonymizationService(detection_service=detection_service, strategy=strategy)
+    return AnonymizationService(
+        detection_service=detection_service,
+        audit_repository=audit_repository,
+    )
+
+
+def get_audit_service(
+    audit_repository: Annotated[PostgresAuditRepository, Depends(get_audit_repository)],
+) -> AuditService:
+    return AuditService(repo=audit_repository)
 
 
 async def get_current_user(
@@ -84,3 +96,18 @@ async def get_current_user(
             detail=str(exc),
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
+
+
+async def require_supervisor(
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> CurrentUser:
+    """Vérifie que l'utilisateur a le rôle supervisor ou admin.
+
+    Lève 403 sinon.
+    """
+    if current_user.role not in (UserRole.SUPERVISOR, UserRole.ADMIN):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accès réservé aux superviseurs.",
+        )
+    return current_user

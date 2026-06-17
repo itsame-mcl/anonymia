@@ -17,6 +17,10 @@ class DetectionService:
     def __init__(self, detectors: list[PIIDetector]) -> None:
         self._detectors = detectors
 
+    def detector_names(self) -> list[str]:
+        """Noms des détecteurs configurés, dans l'ordre d'exécution."""
+        return [d.name() for d in self._detectors]
+
     async def detect_all(self, content: str) -> list[PIISpan]:
         """Lance tous les détecteurs en parallèle et fusionne les spans.
 

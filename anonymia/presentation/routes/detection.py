@@ -2,6 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
+from anonymia.infrastructure.strategies.pseudonymization_strategy import (
+    PseudonymizationStrategy,
+)
 from anonymia.presentation.dependencies import (
     get_anonymization_service,
     get_current_user,
@@ -17,6 +21,7 @@ from anonymia.presentation.schemas.detection import (
 from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.user import CurrentUser
+from anonymia.service.interfaces.anonymization_strategy import AnonymizationStrategy
 
 router = APIRouter(tags=["detection"])
 
@@ -47,9 +52,16 @@ async def detect(
 async def anonymize(
     body: AnonymizeRequest,
     anonymization_service: Annotated[AnonymizationService, Depends(get_anonymization_service)],
-    _current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> AnonymizeResponse:
-    doc = await anonymization_service.anonymize(body.content)
+    strategy: AnonymizationStrategy = (
+        PseudonymizationStrategy() if body.strategy == "pseudonymization" else MaskingStrategy()
+    )
+    doc = await anonymization_service.anonymize(
+        body.content,
+        strategy=strategy,
+        user_id=current_user.user_id,
+    )
     return AnonymizeResponse(
         source_id=doc.source_id,
         content=doc.content,

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, field_validator
 
 from anonymia.service.entities.pii import PIIType
@@ -29,6 +31,7 @@ class DetectResponse(BaseModel):
 
 class AnonymizeRequest(BaseModel):
     content: str
+    strategy: Literal["masking", "pseudonymization"] = "masking"
 
     @field_validator("content")
     @classmethod

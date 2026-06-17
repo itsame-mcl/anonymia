@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from anonymia.presentation.routes import auth, detection
+from anonymia.presentation.routes import audit, auth, detection
 from anonymia.settings import get_settings
 
 
@@ -30,6 +30,7 @@ def create_app(*, lifespan: bool = True) -> FastAPI:
     )
     app.include_router(auth.router)
     app.include_router(detection.router)
+    app.include_router(audit.router)
     return app
 
 

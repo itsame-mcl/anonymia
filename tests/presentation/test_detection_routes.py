@@ -3,6 +3,7 @@
 Utilise httpx.AsyncClient avec dependency_overrides pour court-circuiter la
 BDD et les détecteurs réels. Les services sont remplacés par des fakes simples.
 """
+import uuid
 from unittest.mock import AsyncMock
 
 import pytest
@@ -27,7 +28,7 @@ def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
 
 
 def _fake_current_user() -> CurrentUser:
-    return CurrentUser(username="alice", role=UserRole.USER)
+    return CurrentUser(user_id=uuid.uuid4(), username="alice", role=UserRole.USER)
 
 
 @pytest.fixture

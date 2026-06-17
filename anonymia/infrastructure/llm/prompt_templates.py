@@ -15,7 +15,9 @@ Tu reçois un DOCUMENT entre balises <document>...</document>.
 Tu produis EXCLUSIVEMENT un objet JSON conforme à ce schéma :
 {
   "spans": [
-    {"start": int, "end": int, "type": "PERSON"|"LOCATION"|"ORG"|"ADDRESS_FULL"|"DATE_OF_BIRTH"}
+    {"start": int, "end": int,
+     "type": "PERSON"|"EMAIL"|"PHONE"|"NIR"|"IBAN"|"ADDRESS_FULL"
+            |"LOCATION"|"DATE_OF_BIRTH"|"LICENSE_PLATE"|"PASSPORT"|"ORG"}
   ]
 }
 

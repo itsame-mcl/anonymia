@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.entities.audit import AuditEntry
+from anonymia.service.entities.detection_result import DetectionResult
 from anonymia.service.entities.document import AnonymizedDocument
 from anonymia.service.entities.pii import PIISpan, PIIType
 from anonymia.service.exceptions import PersistenceError
@@ -51,7 +52,7 @@ def _make_service(
     audit_repo: FakeAuditRepository | None = None,
 ) -> tuple[AnonymizationService, FakeAuditRepository]:
     detection = AsyncMock()
-    detection.detect_all.return_value = spans
+    detection.detect_all.return_value = DetectionResult(spans=spans)
     detection.detector_names = MagicMock(return_value=["mock"])
 
     strategy = MagicMock()
@@ -146,7 +147,7 @@ async def test_anonymize_returns_doc_even_if_audit_fails() -> None:
             return []
 
     detection = AsyncMock()
-    detection.detect_all.return_value = []
+    detection.detect_all.return_value = DetectionResult(spans=[])
     detection.detector_names = MagicMock(return_value=["mock"])
 
     svc = AnonymizationService(

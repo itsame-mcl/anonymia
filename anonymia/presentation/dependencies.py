@@ -5,7 +5,10 @@ import psycopg
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 
+from anonymia.infrastructure.detectors.llm_detector import LLMDetector
 from anonymia.infrastructure.detectors.regex_detector import RegexDetector
+from anonymia.infrastructure.llm.injection_filter import InjectionFilter
+from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.anonymization_service import AnonymizationService
@@ -50,8 +53,18 @@ def get_auth_service(
     )
 
 
-def get_detection_service() -> DetectionService:
-    return DetectionService(detectors=[RegexDetector()])
+def get_detection_service(request: Request) -> DetectionService:
+    detectors: list = [RegexDetector()]
+    llm_client = getattr(request.app.state, "llm_client", None)
+    if llm_client is not None:
+        detectors.append(
+            LLMDetector(
+                client=llm_client,
+                injection_filter=InjectionFilter(),
+                output_verifier=OutputVerifier(),
+            )
+        )
+    return DetectionService(detectors=detectors)
 
 
 def get_anonymization_service(

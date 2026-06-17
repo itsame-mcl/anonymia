@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +10,15 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     bootstrap_db: bool = False
+
+    # ── LLM (SSPCloud ou Ollama local) ────────────────────────────────────────
+    # Mettre llm_enabled=true et renseigner llm_api_key + llm_model dans .env
+    # pour activer la détection LLM. Sans ces variables, l'application tourne
+    # en mode dégradé (regex seules).
+    llm_enabled: bool = False
+    llm_base_url: str = "https://llm.lab.sspcloud.fr/api"
+    llm_api_key: SecretStr = SecretStr("")
+    llm_model: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

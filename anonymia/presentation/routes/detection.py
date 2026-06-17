@@ -32,7 +32,7 @@ async def detect(
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
     _current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> DetectResponse:
-    spans = await detection_service.detect_all(body.content)
+    result = await detection_service.detect_all(body.content)
     return DetectResponse(
         spans=[
             PIISpanOut(
@@ -43,7 +43,7 @@ async def detect(
                 confidence=s.confidence,
                 detector_name=s.detector_name,
             )
-            for s in spans
+            for s in result.spans
         ]
     )
 

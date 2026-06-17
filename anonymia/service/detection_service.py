@@ -1,10 +1,39 @@
 import asyncio
 import logging
 
+from anonymia.service.entities.detection_result import DetectionResult
 from anonymia.service.entities.pii import PIISpan
 from anonymia.service.interfaces.pii_detector import PIIDetector
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_overlaps(spans: list[PIISpan]) -> list[PIISpan]:
+    """Résout les chevauchements entre spans par confiance décroissante.
+
+    Algorithme glouton : les spans sont triés par position de début (puis
+    confiance décroissante pour les ex-aequo). On conserve le premier span
+    rencontré à chaque position ; si le span suivant chevauche le dernier
+    conservé, on garde celui qui a la confiance la plus haute.
+
+    Valeur pédagogique : illustre qu'un algorithme glouton simple est suffisant
+    ici — la complexité d'un algorithme optimal n'est pas justifiée.
+    """
+    if not spans:
+        return []
+
+    ordered = sorted(spans, key=lambda s: (s.start, -s.confidence))
+    result: list[PIISpan] = [ordered[0]]
+
+    for span in ordered[1:]:
+        last = result[-1]
+        if span.start < last.end:
+            if span.confidence > last.confidence:
+                result[-1] = span
+        else:
+            result.append(span)
+
+    return result
 
 
 class DetectionService:
@@ -21,19 +50,22 @@ class DetectionService:
         """Noms des détecteurs configurés, dans l'ordre d'exécution."""
         return [d.name() for d in self._detectors]
 
-    async def detect_all(self, content: str) -> list[PIISpan]:
+    async def detect_all(self, content: str) -> DetectionResult:
         """Lance tous les détecteurs en parallèle et fusionne les spans.
 
         Mode dégradé : si un détecteur lève une exception, son résultat est
         ignoré et les autres continuent. Le pipeline ne s'arrête jamais sur
         une défaillance partielle.
 
-        Note YAGNI : les chevauchements inter-détecteurs sont ignorés pour
-        l'instant (un seul détecteur en Sprint 2). La gestion sera ajoutée
-        au Sprint 4 avec l'arrivée du LLMDetector.
+        Overlaps : quand deux détecteurs trouvent la même zone, le span avec
+        la confiance la plus haute est conservé (résolution gloutonne).
+
+        Returns:
+            DetectionResult contenant les spans fusionnés et un flag
+            `injection_detected` agrégé sur tous les détecteurs.
         """
         if not self._detectors:
-            return []
+            return DetectionResult()
 
         results = await asyncio.gather(
             *(d.detect(content) for d in self._detectors),
@@ -51,4 +83,8 @@ class DetectionService:
             else:
                 spans.extend(result)
 
-        return sorted(spans, key=lambda s: s.start)
+        injection = any(d.injection_detected() for d in self._detectors)
+        return DetectionResult(
+            spans=_resolve_overlaps(spans),
+            injection_detected=injection,
+        )

@@ -10,11 +10,24 @@ from anonymia.settings import get_settings
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Cycle de vie de l'application : pool DB partagé + bootstrap optionnel du schéma."""
+    """Cycle de vie de l'application : pool DB partagé + client LLM optionnel."""
     settings = get_settings()
+
     pool = create_pool(settings.database_url)
     await pool.open()
     app.state.pool = pool
+
+    if settings.llm_enabled:
+        from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
+
+        app.state.llm_client = SSPCloudClient(
+            base_url=settings.llm_base_url,
+            api_key=settings.llm_api_key.get_secret_value(),
+            model=settings.llm_model,
+        )
+    else:
+        app.state.llm_client = None
+
     try:
         if settings.bootstrap_db:
             async with pool.connection() as conn:

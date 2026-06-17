@@ -28,3 +28,11 @@ class PIIDetector(Protocol):
         Utilisé dans les logs d'audit (F4) et les métadonnées des spans.
         """
         ...
+
+    def injection_detected(self) -> bool:
+        """Indique si la dernière détection a repéré une tentative d'injection.
+
+        Doit être appelé APRÈS detect(). Les détecteurs qui ne font pas de
+        pré-filtrage retournent toujours False.
+        """
+        return False

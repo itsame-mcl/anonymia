@@ -144,6 +144,9 @@ class RegexDetector:
     def name(self) -> str:
         return "regex"
 
+    def injection_detected(self) -> bool:
+        return False
+
     async def detect(self, content: str) -> list[PIISpan]:
         """Détecte toutes les PII regex dans `content`.
 

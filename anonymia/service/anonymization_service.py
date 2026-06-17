@@ -32,8 +32,8 @@ class AnonymizationService:
         strategy: AnonymizationStrategy,
         user_id: UUID,
     ) -> AnonymizedDocument:
-        spans = await self._detection_service.detect_all(content)
-        doc = strategy.apply(content, spans)
+        detection = await self._detection_service.detect_all(content)
+        doc = strategy.apply(content, detection.spans)
 
         source_hash = hashlib.sha256(content.encode()).hexdigest()
         pii_summary = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
@@ -45,7 +45,7 @@ class AnonymizationService:
             source_hash=source_hash,
             pii_summary=pii_summary,
             detectors_used=self._detection_service.detector_names(),
-            injection_attempt=False,
+            injection_attempt=detection.injection_detected,
             strategy=doc.strategy,
         )
         # Mode dégradé : un échec de persistance de l'audit ne bloque pas la

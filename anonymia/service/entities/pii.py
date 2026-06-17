@@ -30,6 +30,9 @@ class PIIType(StrEnum):
     PASSPORT = "PASSPORT"
     ORG = "ORG"
 
+    # Fallback pour les types renvoyés par le LLM qui ne sont pas (encore) dans l'enum
+    UNKNOWN = "UNKNOWN"
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PIISpan:

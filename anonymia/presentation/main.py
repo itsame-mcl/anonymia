@@ -22,7 +22,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
         app.state.llm_client = SSPCloudClient(
             base_url=settings.llm_base_url,
-            api_key=settings.llm_api_key.get_secret_value(),
+            api_key=settings.sspcloud_api_key.get_secret_value(),
             model=settings.llm_model,
         )
     else:

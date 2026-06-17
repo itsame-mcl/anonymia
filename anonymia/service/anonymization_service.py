@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import uuid
 from datetime import UTC, datetime
 from uuid import UUID
@@ -6,8 +7,11 @@ from uuid import UUID
 from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.audit import AuditEntry
 from anonymia.service.entities.document import AnonymizedDocument
+from anonymia.service.exceptions import PersistenceError
 from anonymia.service.interfaces.anonymization_strategy import AnonymizationStrategy
 from anonymia.service.interfaces.audit_repository import AuditRepository
+
+logger = logging.getLogger(__name__)
 
 
 class AnonymizationService:
@@ -44,6 +48,14 @@ class AnonymizationService:
             injection_attempt=False,
             strategy=doc.strategy,
         )
-        await self._audit_repository.create(entry)
+        # Mode dégradé : un échec de persistance de l'audit ne bloque pas la
+        # réponse — le document anonymisé est retourné dans tous les cas.
+        try:
+            await self._audit_repository.create(entry)
+        except PersistenceError:
+            logger.error(
+                "audit_write_failed",
+                extra={"source_hash": entry.source_hash, "user_id": str(entry.user_id)},
+            )
 
         return doc

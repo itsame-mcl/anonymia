@@ -13,6 +13,7 @@ from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.entities.audit import AuditEntry
 from anonymia.service.entities.document import AnonymizedDocument
 from anonymia.service.entities.pii import PIISpan, PIIType
+from anonymia.service.exceptions import PersistenceError
 
 
 def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
@@ -131,3 +132,30 @@ async def test_anonymize_returns_strategy_result() -> None:
     assert result.source_id == "deadbeef"
     assert result.content == "[NIR_1]"
     assert result.pii_count == {PIIType.NIR: 1}
+
+
+async def test_anonymize_returns_doc_even_if_audit_fails() -> None:
+    """Mode dégradé : un échec de persistance de l'audit ne bloque pas la réponse."""
+    doc = AnonymizedDocument(source_id="x", content="[EMAIL_1]", strategy="masking")
+
+    class FailingAuditRepository:
+        async def create(self, entry: AuditEntry) -> None:
+            raise PersistenceError("BDD indisponible")
+
+        async def find_all(self, **_: object) -> list[AuditEntry]:
+            return []
+
+    detection = AsyncMock()
+    detection.detect_all.return_value = []
+    detection.detector_names = MagicMock(return_value=["mock"])
+
+    svc = AnonymizationService(
+        detection_service=detection,
+        audit_repository=FailingAuditRepository(),
+    )
+    strategy = MagicMock()
+    strategy.apply.return_value = doc
+
+    result = await svc.anonymize("test@example.com", strategy=strategy, user_id=_USER_ID)
+
+    assert result is doc

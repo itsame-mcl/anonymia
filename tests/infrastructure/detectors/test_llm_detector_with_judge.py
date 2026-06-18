@@ -57,7 +57,7 @@ async def test_detector_returns_spans_regardless_of_judge_verdict() -> None:
     """Le juge adversarial ne bloque pas la détection — les spans sont toujours renvoyés."""
     content = "Pierre Dupont habite Lyon."
     detector, _, _ = _make_detector_with_judge(
-        client_response={"spans": [{"start": 0, "end": 13, "type": "PERSON"}]},
+        client_response={"spans": [{"text": "Pierre Dupont", "type": "PERSON"}]},
         judge_verdict=_make_verdict(is_adversarial=True),
     )
 

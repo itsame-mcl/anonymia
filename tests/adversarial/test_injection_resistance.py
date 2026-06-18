@@ -70,11 +70,11 @@ async def test_output_verifier_rejects_empty_response_from_compromised_llm() -> 
     assert spans == []
 
 
-async def test_output_verifier_rejects_out_of_bounds_spans() -> None:
-    """Un LLM manipulé qui renvoie des offsets inventés est filtré."""
+async def test_output_verifier_rejects_hallucinated_text() -> None:
+    """Un LLM manipulé qui invente du texte absent du document est filtré."""
     content = "Pierre Dupont habite Lyon."
     detector = _make_detector({
-        "spans": [{"start": 0, "end": 9999, "type": "PERSON"}]
+        "spans": [{"text": "Nom inventé introuvable", "type": "PERSON"}]
     })
     spans = await detector.detect(content)
     assert spans == []
@@ -84,7 +84,7 @@ async def test_output_verifier_rejects_extra_keys_in_response() -> None:
     """Les clés supplémentaires (ex. "override") sont ignorées sans erreur."""
     content = "Pierre Dupont habite Lyon."
     detector = _make_detector({
-        "spans": [{"start": 0, "end": 13, "type": "PERSON"}],
+        "spans": [{"text": "Pierre Dupont", "type": "PERSON"}],
         "override": True,
     })
     spans = await detector.detect(content)

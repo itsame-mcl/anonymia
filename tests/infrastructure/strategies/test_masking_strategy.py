@@ -117,6 +117,28 @@ def test_masking_source_id_same_when_no_spans() -> None:
 
 # ── Cohérence des offsets (remplacement droite → gauche) ──────────────────────
 
+def test_masking_unknown_span_not_anonymized() -> None:
+    """UNKNOWN (ex : entité MISC spaCy) reste dans le texte source non modifié."""
+    strategy = MaskingStrategy()
+    content = "Pierre vit à Lyon."
+    span = _span(PIIType.UNKNOWN, 0, 6, "Pierre")
+    result = strategy.apply(content, [span])
+    assert result.content == content
+    assert result.pii_count == {}
+
+
+def test_masking_unknown_mixed_with_known_only_known_anonymized() -> None:
+    """Un span UNKNOWN au milieu de spans connus ne perturbe pas les autres."""
+    strategy = MaskingStrategy()
+    content = "Dupont alice@x.fr misc_entity"
+    email = _span(PIIType.EMAIL, 7, 17, "alice@x.fr")
+    unknown = _span(PIIType.UNKNOWN, 18, 29, "misc_entity")
+    result = strategy.apply(content, [email, unknown])
+    assert "[EMAIL_1]" in result.content
+    assert "misc_entity" in result.content
+    assert "UNKNOWN" not in result.content
+
+
 def test_masking_right_to_left_replacement_preserves_earlier_offsets() -> None:
     """Vérifie que remplacer le span de droite en premier ne décale pas le span de gauche."""
     strategy = MaskingStrategy()

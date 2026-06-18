@@ -24,7 +24,10 @@ class MaskingStrategy:
         """
         source_id = hashlib.sha256(content.encode()).hexdigest()
 
-        if not spans:
+        # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
+        effective_spans = [s for s in spans if s.type != PIIType.UNKNOWN]
+
+        if not effective_spans:
             return AnonymizedDocument(
                 source_id=source_id,
                 content=content,
@@ -34,14 +37,14 @@ class MaskingStrategy:
         # Assigne un label ordinal à chaque span (gauche → droite)
         type_counters: dict[PIIType, int] = {}
         labels: list[str] = []
-        for span in spans:
+        for span in effective_spans:
             n = type_counters.get(span.type, 0) + 1
             type_counters[span.type] = n
             labels.append(f"[{span.type}_{n}]")
 
         # Remplace de droite à gauche pour ne pas décaler les offsets amont
         result = content
-        for span, label in zip(reversed(spans), reversed(labels), strict=True):
+        for span, label in zip(reversed(effective_spans), reversed(labels), strict=True):
             result = result[: span.start] + label + result[span.end :]
 
         return AnonymizedDocument(

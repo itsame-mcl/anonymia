@@ -146,28 +146,40 @@ col_sec, col_pii, col_anon = st.columns([1, 2, 1], gap="large")
 # ── Colonne 1 : Sécurité LLM ─────────────────────────────────────────────────
 
 with col_sec:
-    st.subheader("🛡️ Sécurité LLM")
+    st.subheader("🛡️ Détecteurs actifs")
 
-    llm_active: bool = result.get("llm_active", False)
-    if not llm_active:
-        st.info("LLM non activé — détection regex uniquement.")
-    else:
-        st.success("LLM actif")
+    detectors_active: dict = result.get("detectors_active", {})
+    llm_active: bool = detectors_active.get("llm", False)
+    spacy_active: bool = detectors_active.get("spacy", False)
 
+    st.markdown(
+        "🔤 **regex** — "
+        + ("✅ actif" if detectors_active.get("regex", True) else "⬜ inactif")
+    )
+    st.markdown(
+        "🤖 **LLM** — " + ("✅ actif" if llm_active else "⬜ inactif")
+    )
+    st.markdown(
+        "🏷️ **spaCy** — " + ("✅ actif" if spacy_active else "⬜ inactif")
+    )
+
+    if llm_active:
+        st.markdown("---")
+        st.markdown("**🔍 Filtre d'injection**")
         threats: list[str] = result.get("injection_threats", [])
         if threats:
-            st.warning(f"**{len(threats)} pattern(s) d'injection détecté(s)**")
+            st.warning(f"**{len(threats)} pattern(s) détecté(s)**")
             for t in threats:
                 st.markdown(f"- `{t}`")
         else:
-            st.markdown("✅ Filtre d'injection : aucune menace")
+            st.markdown("✅ Aucune menace détectée")
 
         verdict = result.get("llm_judge_verdict")
         if verdict is not None:
             st.markdown("**Verdict du juge LLM**")
             if verdict["is_adversarial"]:
                 st.error(
-                    f"⚠️ Contenu adversarial détecté  \n"
+                    f"⚠️ Contenu adversarial  \n"
                     f"Confiance : {verdict['confidence']:.0%}  \n"
                     f"Raison : {verdict['reason']}"
                 )
@@ -182,8 +194,8 @@ with col_sec:
 
     st.markdown("---")
     st.caption(
-        "La vérification de sortie (OutputVerifier) filtre automatiquement "
-        "les spans invalides produits par le LLM."
+        "Les spans de type UNKNOWN (entités MISC spaCy) sont visibles "
+        "dans la trace mais non anonymisés."
     )
 
 # ── Colonne 2 : PII détectées ─────────────────────────────────────────────────

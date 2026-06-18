@@ -63,7 +63,13 @@ async def detect_trace(
         PseudonymizationStrategy() if body.strategy == "pseudonymization" else MaskingStrategy()
     )
 
-    llm_active = detection_service.has_llm()
+    active_names = set(detection_service.detector_names())
+    detectors_active = {
+        "regex": "regex" in active_names,
+        "llm": "llm" in active_names,
+        "spacy": "spacy" in active_names,
+    }
+
     detection = await detection_service.detect_all(body.content)
     llm_threats, llm_verdict = detection_service.get_llm_trace()
 
@@ -72,7 +78,7 @@ async def detect_trace(
     pii_count = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
 
     return TraceResponse(
-        llm_active=llm_active,
+        detectors_active=detectors_active,
         injection_threats=llm_threats,
         llm_judge_verdict=(
             JudgeVerdictOut(

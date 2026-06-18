@@ -38,8 +38,8 @@ def _regular_user() -> CurrentUser:
 class _FakeDetectionServiceNoLLM:
     """Fake sans détecteur LLM (mode dégradé regex seules)."""
 
-    def has_llm(self) -> bool:
-        return False
+    def detector_names(self) -> list[str]:
+        return ["regex"]
 
     async def detect_all(self, content: str) -> DetectionResult:
         return DetectionResult(spans=(_span(PIIType.EMAIL, 7, 22, "alice@example.fr"),))
@@ -59,8 +59,8 @@ class _FakeDetectionServiceWithLLM:
         self._threats = threats
         self._verdict = verdict
 
-    def has_llm(self) -> bool:
-        return True
+    def detector_names(self) -> list[str]:
+        return ["regex", "llm"]
 
     async def detect_all(self, content: str) -> DetectionResult:
         return DetectionResult(
@@ -129,7 +129,9 @@ async def test_detect_trace_llm_inactive(
 
     assert response.status_code == 200
     data = response.json()
-    assert data["llm_active"] is False
+    assert data["detectors_active"]["regex"] is True
+    assert data["detectors_active"]["llm"] is False
+    assert data["detectors_active"]["spacy"] is False
     assert data["injection_threats"] == []
     assert data["llm_judge_verdict"] is None
     assert len(data["spans"]) == 1
@@ -151,7 +153,8 @@ async def test_detect_trace_llm_active_no_threats(
 
     assert response.status_code == 200
     data = response.json()
-    assert data["llm_active"] is True
+    assert data["detectors_active"]["llm"] is True
+    assert data["detectors_active"]["spacy"] is False
     assert data["injection_threats"] == []
     assert data["llm_judge_verdict"] is None
     assert data["spans"][0]["detector_name"] == "llm"
@@ -176,7 +179,7 @@ async def test_detect_trace_llm_with_injection(
 
     assert response.status_code == 200
     data = response.json()
-    assert data["llm_active"] is True
+    assert data["detectors_active"]["llm"] is True
     assert set(data["injection_threats"]) == {"ignore_instructions", "fake_tag"}
     assert data["llm_judge_verdict"]["is_adversarial"] is True
     assert data["llm_judge_verdict"]["confidence"] == pytest.approx(0.95)

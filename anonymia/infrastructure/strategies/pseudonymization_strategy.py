@@ -36,7 +36,10 @@ class PseudonymizationStrategy:
     def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
         source_id = hashlib.sha256(content.encode()).hexdigest()
 
-        if not spans:
+        # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
+        effective_spans = [s for s in spans if s.type != PIIType.UNKNOWN]
+
+        if not effective_spans:
             return AnonymizedDocument(
                 source_id=source_id,
                 content=content,
@@ -59,16 +62,16 @@ class PseudonymizationStrategy:
             return pseudonym
 
         # Passe 1 : assigner les pseudonymes de gauche à droite (compteurs ordonnés)
-        labels = [_get_pseudonym(s.text, s.type) for s in spans]
+        labels = [_get_pseudonym(s.text, s.type) for s in effective_spans]
 
         # Passe 2 : substituer de droite à gauche pour ne pas décaler les offsets
         result = content
-        for span, label in zip(reversed(spans), reversed(labels), strict=True):
+        for span, label in zip(reversed(effective_spans), reversed(labels), strict=True):
             result = result[: span.start] + label + result[span.end :]
 
         # pii_count : occurrences totales par type (cohérent avec MaskingStrategy)
         pii_count: dict[PIIType, int] = {}
-        for span in spans:
+        for span in effective_spans:
             pii_count[span.type] = pii_count.get(span.type, 0) + 1
 
         return AnonymizedDocument(

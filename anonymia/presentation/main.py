@@ -41,6 +41,20 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     else:
         app.state.llm_client = None
 
+    if settings.spacy_enabled:
+        try:
+            import spacy
+
+            app.state.spacy_model = spacy.load("fr_core_news_lg")
+            logger.info("Modèle spaCy fr_core_news_lg chargé.")
+        except (ImportError, OSError) as exc:
+            logger.warning(
+                "spaCy indisponible (%s) — mode dégradé sans détecteur NER.", exc
+            )
+            app.state.spacy_model = None
+    else:
+        app.state.spacy_model = None
+
     try:
         if settings.bootstrap_db:
             async with pool.connection() as conn:

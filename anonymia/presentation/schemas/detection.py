@@ -24,7 +24,7 @@ class TraceRequest(BaseModel):
 
 
 class TraceResponse(BaseModel):
-    llm_active: bool
+    detectors_active: dict[str, bool]
     injection_threats: list[str]
     llm_judge_verdict: JudgeVerdictOut | None
     spans: list["PIISpanOut"]

@@ -82,6 +82,26 @@ def test_pii_count_reflects_total_occurrences() -> None:
     assert doc.pii_count[PIIType.PERSON] == 2
 
 
+def test_unknown_span_not_pseudonymized() -> None:
+    """UNKNOWN (ex : entité MISC spaCy) reste dans le texte source non modifié."""
+    content = "Quelque chose de mystérieux."
+    spans = [_span(PIIType.UNKNOWN, 0, 8, "Quelque")]
+    doc = PseudonymizationStrategy().apply(content, spans)
+    assert doc.content == content
+    assert doc.pii_count == {}
+
+
+def test_unknown_mixed_with_known_only_known_pseudonymized() -> None:
+    content = "Alice foo_entity"
+    spans = [
+        _span(PIIType.PERSON, 0, 5, "Alice"),
+        _span(PIIType.UNKNOWN, 6, 16, "foo_entity"),
+    ]
+    doc = PseudonymizationStrategy().apply(content, spans)
+    assert doc.content == "Jean Martin foo_entity"
+    assert PIIType.UNKNOWN not in doc.pii_count
+
+
 def test_mixed_types_counted_separately() -> None:
     content = "alice@x.fr 0612345678"
     spans = [

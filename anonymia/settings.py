@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     bootstrap_admin_username: str = ""
     bootstrap_admin_password: SecretStr = SecretStr("")
 
+    # ── NLP local (FO1) ──────────────────────────────────────────────────────
+    # Mettre spacy_enabled=true et lancer `python -m spacy download fr_core_news_lg`
+    # pour activer le détecteur NER. Sans ces prérequis, l'application démarre
+    # en mode dégradé (sans SpacyDetector).
+    spacy_enabled: bool = False
+
     # ── LLM (SSPCloud ou Ollama local) ────────────────────────────────────────
     # Mettre llm_enabled=true et renseigner sspcloud_api_key + llm_model dans
     # .env pour activer la détection LLM. Sans ces variables, l'application

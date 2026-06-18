@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordBearer
 
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
 from anonymia.infrastructure.detectors.regex_detector import RegexDetector
+from anonymia.infrastructure.detectors.spacy_detector import SpacyDetector
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
@@ -67,6 +68,9 @@ def get_detection_service(request: Request) -> DetectionService:
                 judge=LLMInjectionJudge(client=llm_client),
             )
         )
+    spacy_model = getattr(request.app.state, "spacy_model", None)
+    if spacy_model is not None:
+        detectors.append(SpacyDetector(nlp=spacy_model))
     return DetectionService(detectors=detectors)
 
 

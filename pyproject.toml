@@ -39,6 +39,11 @@ dashboard = [
     "plotly>=5.22",
     "httpx>=0.27",
 ]
+# FO1 : détecteur NER local. Après pip install anonymia[nlp] :
+#   python -m spacy download fr_core_news_lg
+nlp = [
+    "spacy>=3.7",
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

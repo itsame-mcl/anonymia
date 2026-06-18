@@ -2,6 +2,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
 from anonymia.persistence.database import bootstrap_schema, create_pool
 from anonymia.presentation.routes import audit, auth, detection
@@ -44,6 +45,11 @@ def create_app(*, lifespan: bool = True) -> FastAPI:
         version="0.1.0",
         lifespan=_lifespan if lifespan else None,
     )
+
+    @app.get("/health", include_in_schema=False)
+    async def health() -> JSONResponse:
+        return JSONResponse({"status": "ok"})
+
     app.include_router(auth.router)
     app.include_router(detection.router)
     app.include_router(audit.router)

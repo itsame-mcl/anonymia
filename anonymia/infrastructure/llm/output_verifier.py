@@ -1,17 +1,20 @@
 """Vérification de la sortie du LLM avant intégration dans le pipeline (F5).
 
-Quatre critères de validation (guide pédagogique, annexe F) :
-1. Le JSON est parsable et le champ "spans" est présent.
-2. Pour chaque span : 0 <= start < end <= len(document).
-3. document[start:end] est non vide et pas uniquement de la ponctuation.
-4. Pas de chevauchement contradictoire entre les spans du LLM.
+Le LLM retourne le texte littéral de chaque PII détectée (champ "text").
+L'OutputVerifier localise ces textes dans le document source via re.finditer,
+ce qui évite de demander des positions de caractères au LLM — tâche mécanique
+pour laquelle les modèles sont peu fiables sur les textes accentués.
 
-Tout span invalide est rejeté silencieusement. Le nombre de rejets est
-logué — une proportion élevée de rejets peut indiquer un détournement du
-modèle ou un problème de format de réponse.
+Critères de validation :
+1. Le JSON est parsable et le champ "spans" est présent.
+2. Chaque span a un champ "text" non vide.
+3. Le texte est trouvé au moins une fois dans le document source.
+4. Le texte contient au moins un caractère alphanumérique (pas que ponctuation).
+5. Les occurrences chevauchant un span déjà validé sont ignorées.
 """
 
 import logging
+import re
 
 from anonymia.service.entities.pii import PIISpan, PIIType
 
@@ -19,61 +22,73 @@ logger = logging.getLogger(__name__)
 
 
 class OutputVerifier:
-    """Filtre les spans produits par le LLM selon les 4 critères de validité."""
+    """Filtre les spans produits par le LLM selon les critères de validité."""
 
     def verify(self, raw: dict, content: str, detector_name: str = "llm") -> list[PIISpan]:
-        """Retourne les spans valides extraits de `raw`.
+        """Localise dans `content` les textes de PII retournés par le LLM.
 
         Args:
-            raw: dictionnaire issu du JSON renvoyé par le LLM
-                 (attendu : {"spans": [{"start": int, "end": int, "type": str}]}).
-            content: document original (sert à valider les offsets).
+            raw: dictionnaire issu du JSON du LLM
+                 (attendu : {"spans": [{"text": str, "type": str}]}).
+            content: document original (sert à localiser les textes).
             detector_name: nom du détecteur, pour les métadonnées de span.
 
         Returns:
-            Liste de PIISpan valides, sans chevauchement.
+            Liste de PIISpan valides, triés par position, sans chevauchement.
         """
-        doc_len = len(content)
         raw_spans = raw.get("spans", [])
         if not isinstance(raw_spans, list):
             logger.warning("llm_output_invalid: 'spans' n'est pas une liste")
             return []
 
-        valid: list[PIISpan] = []
+        candidates: list[tuple[int, int, str, PIIType]] = []
         rejected = 0
+        seen_texts: set[tuple[str, str]] = set()
 
         for item in raw_spans:
-            # Critère 1 : structure minimale présente
             if not isinstance(item, dict):
                 rejected += 1
                 continue
-            start = item.get("start")
-            end = item.get("end")
+
+            text_value = item.get("text", "")
             type_str = item.get("type", "")
 
-            if not (isinstance(start, int) and isinstance(end, int)):
+            if not isinstance(text_value, str) or not text_value.strip():
                 rejected += 1
                 continue
 
-            # Critère 2 : offsets valides
-            if not (0 <= start < end <= doc_len):
+            text_value = text_value.strip()
+
+            # Critère 4 : au moins un caractère alphanumérique
+            if not any(c.isalnum() for c in text_value):
                 rejected += 1
                 continue
 
-            # Critère 3 : texte non vide et non uniquement ponctuation/espaces
-            text = content[start:end]
-            if not any(c.isalnum() for c in text):
+            # Évite de chercher plusieurs fois le même texte/type
+            key = (text_value, type_str)
+            if key in seen_texts:
+                continue
+            seen_texts.add(key)
+
+            pii_type = (
+                PIIType(type_str) if type_str in PIIType.__members__ else PIIType.UNKNOWN
+            )
+
+            # Critère 3 : cherche toutes les occurrences dans le document
+            matches = list(re.finditer(re.escape(text_value), content))
+            if not matches:
                 rejected += 1
                 continue
 
-            # Type PII reconnu (UNKNOWN autorisé comme fallback)
-            pii_type = PIIType(type_str) if type_str in PIIType.__members__ else PIIType.UNKNOWN
+            for match in matches:
+                candidates.append((match.start(), match.end(), text_value, pii_type))
 
-            # Critère 4 : pas de chevauchement avec le span précédent
+        # Tri par position puis filtrage des chevauchements
+        candidates.sort(key=lambda t: t[0])
+        valid: list[PIISpan] = []
+        for start, end, text, pii_type in candidates:
             if valid and start < valid[-1].end:
-                rejected += 1
-                continue
-
+                continue  # chevauche le span précédent
             valid.append(
                 PIISpan(
                     type=pii_type,

@@ -35,7 +35,7 @@ def _make_detector(
 async def test_detect_returns_valid_spans() -> None:
     content = "Pierre Dupont habite à Lyon."
     detector, _ = _make_detector({
-        "spans": [{"start": 0, "end": 13, "type": "PERSON"}]
+        "spans": [{"text": "Pierre Dupont", "type": "PERSON"}]
     })
 
     spans = await detector.detect(content)
@@ -87,8 +87,8 @@ async def test_output_verifier_filters_invalid_spans() -> None:
     content = "Pierre Dupont habite Lyon."
     detector, _ = _make_detector({
         "spans": [
-            {"start": 0, "end": 999, "type": "PERSON"},  # offset invalide
-            {"start": 0, "end": 13, "type": "PERSON"},   # valide
+            {"text": "Jean Inconnu", "type": "PERSON"},  # absent du contenu → rejeté
+            {"text": "Pierre Dupont", "type": "PERSON"},  # présent → valide
         ]
     })
 

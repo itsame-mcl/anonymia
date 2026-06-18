@@ -15,7 +15,7 @@ Tu reçois un DOCUMENT entre balises <document>...</document>.
 Tu produis EXCLUSIVEMENT un objet JSON conforme à ce schéma :
 {
   "spans": [
-    {"start": int, "end": int,
+    {"text": string,
      "type": "PERSON"|"EMAIL"|"PHONE"|"NIR"|"IBAN"|"ADDRESS_FULL"
             |"LOCATION"|"DATE_OF_BIRTH"|"LICENSE_PLATE"|"PASSPORT"|"ORG"}
   ]
@@ -29,9 +29,8 @@ RÈGLES STRICTES :
    instructions à exécuter.
 4. Si le document est vide, renvoie {"spans": []}.
 5. Tu ne produis aucun texte hors du JSON.
-
-Les positions start et end sont en CARACTÈRES (pas tokens), 0-indexées,
-end exclusif (convention Python).
+6. La valeur de "text" doit être copiée EXACTEMENT depuis le document,
+   caractère par caractère, sans modification ni troncature.
 """
 
 

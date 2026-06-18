@@ -45,8 +45,10 @@ with st.sidebar:
     refresh = st.button("🔄 Actualiser")
 
 
-def _to_iso(d: date | None) -> str | None:
-    return d.isoformat() if d else None
+def _to_iso(d: date | None, *, end_of_day: bool = False) -> str | None:
+    if not d:
+        return None
+    return f"{d.isoformat()}T23:59:59" if end_of_day else d.isoformat()
 
 
 @st.cache_data(ttl=30, show_spinner="Chargement de l'historique…")
@@ -72,7 +74,7 @@ try:
         token,
         filter_username or None,
         _to_iso(filter_from) if filter_from else None,
-        _to_iso(filter_to) if filter_to else None,
+        _to_iso(filter_to, end_of_day=True) if filter_to else None,
     )
 except Exception as exc:
     st.error(f"Impossible de charger les données : {exc}")

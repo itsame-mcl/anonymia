@@ -28,6 +28,7 @@ class TraceResponse(BaseModel):
     injection_threats: list[str]
     llm_judge_verdict: JudgeVerdictOut | None
     spans: list["PIISpanOut"]
+    raw_spans: list["PIISpanOut"]
     anonymized: str
     strategy: str
     pii_count: dict[str, int]

@@ -108,7 +108,9 @@ class DetectionService:
             for d in self._detectors
             if hasattr(d, "injection_detected")
         )
+        raw = tuple(sorted(spans, key=lambda s: s.start))
         return DetectionResult(
             spans=tuple(_resolve_overlaps(spans)),
+            raw_spans=raw,
             injection_detected=injection,
         )

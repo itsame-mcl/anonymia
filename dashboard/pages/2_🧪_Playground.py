@@ -55,8 +55,24 @@ _DETECTOR_BADGE: dict[str, str] = {
 }
 
 
-def _highlight_text(content: str, spans: list[dict]) -> str:
-    """Produit du HTML avec les spans mis en évidence par type de PII."""
+def _overlapping_detectors(span: dict, raw_spans: list[dict]) -> list[str]:
+    """Détecteurs ayant produit un span chevauchant `span` (avant résolution)."""
+    seen: list[str] = []
+    for r in raw_spans:
+        if r["start"] < span["end"] and r["end"] > span["start"]:
+            det = r.get("detector_name", "")
+            if det and det not in seen:
+                seen.append(det)
+    return seen
+
+
+def _highlight_text(content: str, spans: list[dict], raw_spans: list[dict]) -> str:
+    """HTML avec spans mis en évidence.
+
+    Chaque span fusionné affiche les badges de TOUS les détecteurs qui ont
+    voté pour lui (via raw_spans), y compris ceux éliminés par la résolution
+    des chevauchements (confiance plus faible).
+    """
     if not spans:
         return f"<pre style='white-space:pre-wrap'>{html.escape(content)}</pre>"
 
@@ -70,11 +86,12 @@ def _highlight_text(content: str, spans: list[dict]) -> str:
             parts.append(html.escape(content[cursor:start]))
 
         pii_type = span.get("type", "UNKNOWN")
-        detector = span.get("detector_name", "")
-        badge = _DETECTOR_BADGE.get(detector, "❓")
         color = _PII_COLORS.get(pii_type, "#EAECEE")
-        label = f"{pii_type} {badge}"
         text = html.escape(content[start:end])
+
+        detectors = _overlapping_detectors(span, raw_spans)
+        badges = " ".join(_DETECTOR_BADGE.get(d, "❓") for d in detectors)
+        label = f"{pii_type} {badges}"
 
         parts.append(
             f'<mark style="background:{color};border-radius:3px;padding:1px 4px;'
@@ -204,7 +221,9 @@ with col_pii:
     st.subheader("🔍 PII détectées")
 
     spans: list[dict] = result.get("spans", [])
-    legend = ", ".join(f"{b} {d}" for d, b in _DETECTOR_BADGE.items())
+    raw_spans: list[dict] = result.get("raw_spans", [])
+    legend = " · ".join(f"{b} {d}" for d, b in _DETECTOR_BADGE.items())
+
     if not spans:
         st.info("Aucune PII détectée dans ce texte.")
         st.markdown(
@@ -213,22 +232,59 @@ with col_pii:
             unsafe_allow_html=True,
         )
     else:
-        st.markdown(f"**{len(spans)} PII détectée(s)** — légende : {legend}")
-        st.markdown(_highlight_text(content, spans), unsafe_allow_html=True)
+        multi = sum(1 for s in spans if len(_overlapping_detectors(s, raw_spans)) > 1)
+        caption = f"**{len(spans)} PII détectée(s)**"
+        if multi:
+            caption += f" dont **{multi} multi-détectée(s)**"
+        caption += f" — légende : {legend}"
+        st.markdown(caption)
+        st.markdown(_highlight_text(content, spans, raw_spans), unsafe_allow_html=True)
 
         with st.expander("Détail des spans"):
-            rows = [
-                {
-                    "Type": s["type"],
-                    "Texte": s["text"],
-                    "Début": s["start"],
-                    "Fin": s["end"],
-                    "Confiance": f"{s['confidence']:.0%}",
-                    "Détecteur": s["detector_name"],
-                }
-                for s in spans
-            ]
-            st.dataframe(rows, use_container_width=True, hide_index=True)
+            tab_merged, tab_raw = st.tabs(["Spans fusionnés", "Par détecteur"])
+
+            with tab_merged:
+                st.caption(
+                    "Un span peut porter les badges de plusieurs détecteurs "
+                    "si chacun a voté pour la même zone (le plus confiant a gagné)."
+                )
+                rows = []
+                for s in spans:
+                    dets = _overlapping_detectors(s, raw_spans)
+                    badges = " ".join(_DETECTOR_BADGE.get(d, "❓") for d in dets)
+                    rows.append({
+                        "Type": s["type"],
+                        "Texte": s["text"],
+                        "Début": s["start"],
+                        "Fin": s["end"],
+                        "Confiance": f"{s['confidence']:.0%}",
+                        "Détecteur (gagnant)": s["detector_name"],
+                        "Votes": badges,
+                    })
+                st.dataframe(rows, use_container_width=True, hide_index=True)
+
+            with tab_raw:
+                st.caption(
+                    "Tous les spans produits par chaque détecteur, avant résolution "
+                    "des chevauchements. Permet de voir ce que chaque détecteur "
+                    "a trouvé indépendamment."
+                )
+                for det_name, badge in _DETECTOR_BADGE.items():
+                    det_spans = [r for r in raw_spans if r.get("detector_name") == det_name]
+                    if not det_spans:
+                        continue
+                    st.markdown(f"**{badge} {det_name}** — {len(det_spans)} span(s)")
+                    rows_raw = [
+                        {
+                            "Type": r["type"],
+                            "Texte": r["text"],
+                            "Confiance": f"{r['confidence']:.0%}",
+                            "Début": r["start"],
+                            "Fin": r["end"],
+                        }
+                        for r in det_spans
+                    ]
+                    st.dataframe(rows_raw, use_container_width=True, hide_index=True)
 
 # ── Colonne 3 : Résultat anonymisé ───────────────────────────────────────────
 

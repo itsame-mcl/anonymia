@@ -24,6 +24,7 @@ from anonymia.presentation.schemas.detection import (
 )
 from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.detection_service import DetectionService
+from anonymia.service.entities.pii import PIISpan
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.interfaces.anonymization_strategy import AnonymizationStrategy
 
@@ -77,6 +78,16 @@ async def detect_trace(
 
     pii_count = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
 
+    def _to_span_out(s: PIISpan) -> PIISpanOut:
+        return PIISpanOut(
+            type=s.type,
+            start=s.start,
+            end=s.end,
+            text=s.text,
+            confidence=s.confidence,
+            detector_name=s.detector_name,
+        )
+
     return TraceResponse(
         detectors_active=detectors_active,
         injection_threats=llm_threats,
@@ -89,17 +100,8 @@ async def detect_trace(
             if llm_verdict is not None
             else None
         ),
-        spans=[
-            PIISpanOut(
-                type=s.type,
-                start=s.start,
-                end=s.end,
-                text=s.text,
-                confidence=s.confidence,
-                detector_name=s.detector_name,
-            )
-            for s in detection.spans
-        ],
+        spans=[_to_span_out(s) for s in detection.spans],
+        raw_spans=[_to_span_out(s) for s in detection.raw_spans],
         anonymized=doc.content,
         strategy=doc.strategy,
         pii_count=pii_count,

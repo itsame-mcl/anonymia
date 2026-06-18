@@ -26,7 +26,7 @@ from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 from anonymia.infrastructure.llm.prompt_templates import SYSTEM_PROMPT, build_user_message
 from anonymia.service.entities.pii import PIISpan
-from anonymia.service.interfaces.injection_judge import InjectionJudge
+from anonymia.service.interfaces.injection_judge import InjectionJudge, JudgeVerdict
 from anonymia.service.interfaces.llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -47,6 +47,8 @@ class LLMDetector:
         self._verifier = output_verifier
         self._judge = judge
         self._injection_detected: bool | None = None
+        self._injection_threats: list[str] = []
+        self._judge_verdict: JudgeVerdict | None = None
 
     def name(self) -> str:
         return "llm"
@@ -56,6 +58,14 @@ class LLMDetector:
         if self._injection_detected is None:
             raise RuntimeError("injection_detected() appelé avant detect()")
         return self._injection_detected
+
+    def injection_threats(self) -> list[str]:
+        """Noms des patterns d'injection détectés par l'InjectionFilter."""
+        return self._injection_threats
+
+    def judge_verdict(self) -> JudgeVerdict | None:
+        """Verdict du juge LLM, ou None si le juge n'est pas configuré."""
+        return self._judge_verdict
 
     async def detect(self, content: str) -> list[PIISpan]:
         """Détecte les PII à format libre dans `content`.
@@ -69,6 +79,7 @@ class LLMDetector:
           est max(juge, détection) au lieu de leur somme.
         """
         static_threats = self._filter.scan(content)
+        self._injection_threats = static_threats
         user_message = build_user_message(content)
 
         if self._judge is not None:
@@ -76,6 +87,7 @@ class LLMDetector:
                 self._judge.judge(content),
                 self._client.complete(SYSTEM_PROMPT, user_message),
             )
+            self._judge_verdict = judge_verdict
             self._injection_detected = bool(static_threats) or judge_verdict.is_adversarial
             if judge_verdict.is_adversarial:
                 logger.warning(
@@ -87,6 +99,7 @@ class LLMDetector:
                 )
         else:
             raw = await self._client.complete(SYSTEM_PROMPT, user_message)
+            self._judge_verdict = None
             self._injection_detected = bool(static_threats)
 
         return self._verifier.verify(raw, content, detector_name=self.name())

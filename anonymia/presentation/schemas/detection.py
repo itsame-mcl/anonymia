@@ -5,6 +5,34 @@ from pydantic import BaseModel, field_validator
 from anonymia.service.entities.pii import PIIType
 
 
+class JudgeVerdictOut(BaseModel):
+    is_adversarial: bool
+    confidence: float
+    reason: str
+
+
+class TraceRequest(BaseModel):
+    content: str
+    strategy: Literal["masking", "pseudonymization"] = "masking"
+
+    @field_validator("content")
+    @classmethod
+    def content_not_empty(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Le contenu ne peut pas être vide.")
+        return v
+
+
+class TraceResponse(BaseModel):
+    llm_active: bool
+    injection_threats: list[str]
+    llm_judge_verdict: JudgeVerdictOut | None
+    spans: list["PIISpanOut"]
+    anonymized: str
+    strategy: str
+    pii_count: dict[str, int]
+
+
 class DetectRequest(BaseModel):
     content: str
 

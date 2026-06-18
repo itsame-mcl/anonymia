@@ -1,0 +1,247 @@
+"""Playground interactif — trace complète du pipeline Anonymia.
+
+Soumet un texte à l'API et affiche le résultat en trois panneaux :
+- Sécurité LLM : filtre d'injection, verdict du juge
+- PII détectées : texte original avec surlignage par type et détecteur
+- Résultat : texte anonymisé et décompte des PII remplacées
+
+Réservé aux superviseurs (l'endpoint /detect/trace l'exige côté API).
+"""
+
+import html
+import os
+import sys
+
+import streamlit as st
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from api_client import AnonymiaClient
+
+st.set_page_config(page_title="Playground — Anonymia", page_icon="🧪", layout="wide")
+
+# ── Garde ─────────────────────────────────────────────────────────────────────
+
+if "token" not in st.session_state:
+    st.warning("Veuillez vous connecter depuis la page d'accueil.")
+    st.stop()
+
+if st.session_state.get("role") not in ("supervisor", "admin"):
+    st.error("Accès réservé aux superviseurs.")
+    st.stop()
+
+token: str = st.session_state["token"]
+client = AnonymiaClient()
+
+# ── Couleurs par type de PII ──────────────────────────────────────────────────
+
+_PII_COLORS: dict[str, str] = {
+    "EMAIL": "#AED6F1",
+    "PHONE": "#A9DFBF",
+    "NIR": "#F9E79F",
+    "IBAN": "#FAD7A0",
+    "DATE_OF_BIRTH": "#D7BDE2",
+    "LICENSE_PLATE": "#F5CBA7",
+    "PERSON": "#FADBD8",
+    "LOCATION": "#D5F5E3",
+    "ORG": "#D6EAF8",
+    "ADDRESS_FULL": "#FDEBD0",
+    "UNKNOWN": "#EAECEE",
+}
+
+_DETECTOR_BADGE: dict[str, str] = {
+    "regex": "🔤",
+    "llm": "🤖",
+    "spacy": "🏷️",
+}
+
+
+def _highlight_text(content: str, spans: list[dict]) -> str:
+    """Produit du HTML avec les spans mis en évidence par type de PII."""
+    if not spans:
+        return f"<pre style='white-space:pre-wrap'>{html.escape(content)}</pre>"
+
+    sorted_spans = sorted(spans, key=lambda s: s["start"])
+    parts: list[str] = []
+    cursor = 0
+
+    for span in sorted_spans:
+        start, end = span["start"], span["end"]
+        if start > cursor:
+            parts.append(html.escape(content[cursor:start]))
+
+        pii_type = span.get("type", "UNKNOWN")
+        detector = span.get("detector_name", "")
+        badge = _DETECTOR_BADGE.get(detector, "❓")
+        color = _PII_COLORS.get(pii_type, "#EAECEE")
+        label = f"{pii_type} {badge}"
+        text = html.escape(content[start:end])
+
+        parts.append(
+            f'<mark style="background:{color};border-radius:3px;padding:1px 4px;'
+            f'font-weight:600" title="{label}">{text}'
+            f'<sup style="font-size:0.65em;color:#555"> {label}</sup></mark>'
+        )
+        cursor = end
+
+    if cursor < len(content):
+        parts.append(html.escape(content[cursor:]))
+
+    return (
+        "<div style='font-family:monospace;line-height:1.8;"
+        "white-space:pre-wrap;padding:0.5rem'>"
+        + "".join(parts)
+        + "</div>"
+    )
+
+
+# ── Interface ─────────────────────────────────────────────────────────────────
+
+st.title("🧪 Playground")
+st.caption(
+    "Soumettez un texte pour observer chaque étape du pipeline : "
+    "filtre d'injection, détection des PII et anonymisation."
+)
+
+
+def _strategy_label(s: str) -> str:
+    return "Masquage [TYPE_N]" if s == "masking" else "Pseudonymisation cohérente"
+
+
+with st.form("playground_form"):
+    content = st.text_area(
+        "Texte à analyser",
+        height=200,
+        placeholder="Saisissez un document administratif contenant des données personnelles…",
+    )
+    strategy = st.radio(
+        "Stratégie d'anonymisation",
+        options=["masking", "pseudonymization"],
+        format_func=_strategy_label,
+        horizontal=True,
+    )
+    submitted = st.form_submit_button("▶ Analyser", use_container_width=True)
+
+if not submitted:
+    st.stop()
+
+if not content.strip():
+    st.warning("Le texte ne peut pas être vide.")
+    st.stop()
+
+# ── Appel API ─────────────────────────────────────────────────────────────────
+
+with st.spinner("Analyse en cours…"):
+    try:
+        result = client.detect_trace(token, content, strategy=strategy)
+    except Exception as exc:
+        st.error(f"Erreur lors de l'analyse : {exc}")
+        st.stop()
+
+st.divider()
+
+# ── Trois colonnes de résultats ───────────────────────────────────────────────
+
+col_sec, col_pii, col_anon = st.columns([1, 2, 1], gap="large")
+
+# ── Colonne 1 : Sécurité LLM ─────────────────────────────────────────────────
+
+with col_sec:
+    st.subheader("🛡️ Sécurité LLM")
+
+    llm_active: bool = result.get("llm_active", False)
+    if not llm_active:
+        st.info("LLM non activé — détection regex uniquement.")
+    else:
+        st.success("LLM actif")
+
+        threats: list[str] = result.get("injection_threats", [])
+        if threats:
+            st.warning(f"**{len(threats)} pattern(s) d'injection détecté(s)**")
+            for t in threats:
+                st.markdown(f"- `{t}`")
+        else:
+            st.markdown("✅ Filtre d'injection : aucune menace")
+
+        verdict = result.get("llm_judge_verdict")
+        if verdict is not None:
+            st.markdown("**Verdict du juge LLM**")
+            if verdict["is_adversarial"]:
+                st.error(
+                    f"⚠️ Contenu adversarial détecté  \n"
+                    f"Confiance : {verdict['confidence']:.0%}  \n"
+                    f"Raison : {verdict['reason']}"
+                )
+            else:
+                st.success(
+                    f"✅ Contenu légitime  \n"
+                    f"Confiance : {verdict['confidence']:.0%}  \n"
+                    f"Raison : {verdict['reason']}"
+                )
+        else:
+            st.markdown("🔎 Juge LLM : non configuré")
+
+    st.markdown("---")
+    st.caption(
+        "La vérification de sortie (OutputVerifier) filtre automatiquement "
+        "les spans invalides produits par le LLM."
+    )
+
+# ── Colonne 2 : PII détectées ─────────────────────────────────────────────────
+
+with col_pii:
+    st.subheader("🔍 PII détectées")
+
+    spans: list[dict] = result.get("spans", [])
+    legend = ", ".join(f"{b} {d}" for d, b in _DETECTOR_BADGE.items())
+    if not spans:
+        st.info("Aucune PII détectée dans ce texte.")
+        st.markdown(
+            f"<div style='font-family:monospace;white-space:pre-wrap;"
+            f"padding:0.5rem'>{html.escape(content)}</div>",
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(f"**{len(spans)} PII détectée(s)** — légende : {legend}")
+        st.markdown(_highlight_text(content, spans), unsafe_allow_html=True)
+
+        with st.expander("Détail des spans"):
+            rows = [
+                {
+                    "Type": s["type"],
+                    "Texte": s["text"],
+                    "Début": s["start"],
+                    "Fin": s["end"],
+                    "Confiance": f"{s['confidence']:.0%}",
+                    "Détecteur": s["detector_name"],
+                }
+                for s in spans
+            ]
+            st.dataframe(rows, use_container_width=True, hide_index=True)
+
+# ── Colonne 3 : Résultat anonymisé ───────────────────────────────────────────
+
+with col_anon:
+    st.subheader("✅ Résultat")
+
+    anonymized: str = result.get("anonymized", "")
+    st.text_area(
+        "Texte anonymisé",
+        value=anonymized,
+        height=200,
+        disabled=True,
+    )
+
+    pii_count: dict = result.get("pii_count", {})
+    if pii_count:
+        st.markdown("**PII remplacées**")
+        for pii_type, count in sorted(pii_count.items()):
+            color = _PII_COLORS.get(pii_type, "#EAECEE")
+            st.markdown(
+                f'<span style="background:{color};border-radius:3px;'
+                f'padding:2px 6px">{pii_type}</span> x{count}',
+                unsafe_allow_html=True,
+            )
+    else:
+        st.info("Aucun remplacement effectué.")
+
+    st.caption(f"Stratégie : {_strategy_label(result.get('strategy', 'masking'))}")

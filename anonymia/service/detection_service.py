@@ -3,6 +3,7 @@ import logging
 
 from anonymia.service.entities.detection_result import DetectionResult
 from anonymia.service.entities.pii import PIISpan
+from anonymia.service.interfaces.injection_judge import JudgeVerdict
 from anonymia.service.interfaces.pii_detector import PIIDetector
 
 logger = logging.getLogger(__name__)
@@ -49,6 +50,25 @@ class DetectionService:
     def detector_names(self) -> list[str]:
         """Noms des détecteurs configurés, dans l'ordre d'exécution."""
         return [d.name() for d in self._detectors]
+
+    def has_llm(self) -> bool:
+        """True si au moins un détecteur LLM (avec trace) est configuré."""
+        return any(
+            hasattr(d, "injection_threats") and hasattr(d, "judge_verdict")
+            for d in self._detectors
+        )
+
+    def get_llm_trace(self) -> tuple[list[str], JudgeVerdict | None]:
+        """Retourne la trace de sécurité du détecteur LLM après detect_all().
+
+        Utilise le duck typing : fonctionne avec tout détecteur exposant
+        `injection_threats()` et `judge_verdict()`, sans importer LLMDetector.
+        Retourne ([], None) si aucun détecteur LLM n'est présent.
+        """
+        for d in self._detectors:
+            if hasattr(d, "injection_threats") and hasattr(d, "judge_verdict"):
+                return d.injection_threats(), d.judge_verdict()
+        return [], None
 
     async def detect_all(self, content: str) -> DetectionResult:
         """Lance tous les détecteurs en parallèle et fusionne les spans.

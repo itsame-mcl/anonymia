@@ -17,6 +17,7 @@ from anonymia.service.auth_service import AuthService, decode_token
 from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.user import CurrentUser, UserRole
 from anonymia.service.exceptions import AuthenticationError
+from anonymia.service.interfaces.pii_detector import PIIDetector
 from anonymia.settings import Settings, get_settings
 
 _oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
@@ -54,7 +55,7 @@ def get_auth_service(
 
 
 def get_detection_service(request: Request) -> DetectionService:
-    detectors: list = [RegexDetector()]
+    detectors: list[PIIDetector] = [RegexDetector()]
     llm_client = getattr(request.app.state, "llm_client", None)
     if llm_client is not None:
         detectors.append(

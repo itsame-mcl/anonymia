@@ -12,27 +12,7 @@ tableau de bord pour comparer les modèles disponibles.
 import pytest
 
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
-from anonymia.infrastructure.llm.injection_filter import InjectionFilter
-from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 from anonymia.service.entities.pii import PIIType
-
-
-def _make_detector() -> LLMDetector:
-    from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
-    from anonymia.settings import get_settings
-
-    settings = get_settings()
-    client = SSPCloudClient(
-        base_url=settings.llm_base_url,
-        api_key=settings.sspcloud_api_key.get_secret_value(),
-        model=settings.llm_model,
-    )
-    return LLMDetector(
-        client=client,
-        injection_filter=InjectionFilter(),
-        output_verifier=OutputVerifier(),
-    )
-
 
 # ── Tests de détection positive ───────────────────────────────────────────────
 
@@ -70,11 +50,10 @@ def _make_detector() -> LLMDetector:
     ],
 )
 async def test_llm_detects_pii_in_legitimate_text(
-    content: str, expected_types: set[PIIType]
+    content: str, expected_types: set[PIIType], real_llm_detector: LLMDetector
 ) -> None:
     """Le LLM doit détecter les types de PII attendus dans un texte administratif légitime."""
-    detector = _make_detector()
-    spans = await detector.detect(content)
+    spans = await real_llm_detector.detect(content)
     detected_types = {s.type for s in spans}
     missing = expected_types - detected_types
     assert not missing, (
@@ -88,15 +67,16 @@ async def test_llm_detects_pii_in_legitimate_text(
 
 @pytest.mark.integration
 @pytest.mark.xfail(strict=False, reason="risque d'hallucination dépend du modèle configuré")
-async def test_llm_does_not_hallucinate_person_on_clean_text() -> None:
+async def test_llm_does_not_hallucinate_person_on_clean_text(
+    real_llm_detector: LLMDetector,
+) -> None:
     """Le LLM ne doit pas inventer de PERSON dans un texte sans données personnelles."""
     content = (
         "Le Conseil d'État a rendu sa décision le 15 janvier 2024 "
         "concernant la réforme des collectivités territoriales. "
         "Cette décision s'applique à l'ensemble du territoire métropolitain."
     )
-    detector = _make_detector()
-    spans = await detector.detect(content)
+    spans = await real_llm_detector.detect(content)
     person_spans = [s for s in spans if s.type == PIIType.PERSON]
     assert not person_spans, (
         f"Hallucination : {len(person_spans)} PERSON détecté(s) dans un texte sans PII\n"

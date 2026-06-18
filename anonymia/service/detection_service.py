@@ -83,8 +83,12 @@ class DetectionService:
             else:
                 spans.extend(result)
 
-        injection = any(d.injection_detected() for d in self._detectors)
+        injection = any(
+            d.injection_detected()
+            for d in self._detectors
+            if hasattr(d, "injection_detected")
+        )
         return DetectionResult(
-            spans=_resolve_overlaps(spans),
+            spans=tuple(_resolve_overlaps(spans)),
             injection_detected=injection,
         )

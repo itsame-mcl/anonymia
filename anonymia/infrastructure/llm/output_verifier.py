@@ -12,26 +12,10 @@ modèle ou un problème de format de réponse.
 """
 
 import logging
-import string
 
 from anonymia.service.entities.pii import PIISpan, PIIType
 
 logger = logging.getLogger(__name__)
-
-_PUNCTUATION = set(string.punctuation + " \t\n\r")
-
-
-def _is_valid_type(type_str: str) -> bool:
-    try:
-        PIIType(type_str)
-        return True
-    except ValueError:
-        return False
-
-
-def _is_meaningful_text(text: str) -> bool:
-    """Vérifie que le texte n'est pas uniquement de la ponctuation/espaces."""
-    return any(c not in _PUNCTUATION for c in text)
 
 
 class OutputVerifier:
@@ -76,14 +60,14 @@ class OutputVerifier:
                 rejected += 1
                 continue
 
-            # Critère 3 : texte non vide et non uniquement ponctuation
+            # Critère 3 : texte non vide et non uniquement ponctuation/espaces
             text = content[start:end]
-            if not _is_meaningful_text(text):
+            if not any(c.isalnum() for c in text):
                 rejected += 1
                 continue
 
             # Type PII reconnu (UNKNOWN autorisé comme fallback)
-            pii_type = PIIType(type_str) if _is_valid_type(type_str) else PIIType.UNKNOWN
+            pii_type = PIIType(type_str) if type_str in PIIType.__members__ else PIIType.UNKNOWN
 
             # Critère 4 : pas de chevauchement avec le span précédent
             if valid and start < valid[-1].end:

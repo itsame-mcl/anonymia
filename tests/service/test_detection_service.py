@@ -50,9 +50,6 @@ class _FailingDetector:
     async def detect(self, content: str) -> list[PIISpan]:
         raise Exception("service indisponible")
 
-    def injection_detected(self) -> bool:
-        return False
-
 
 # ── Résolution d'overlaps (fonction utilitaire) ───────────────────────────────
 
@@ -89,7 +86,7 @@ def test_resolve_overlaps_empty_input() -> None:
 async def test_detect_all_no_detectors_returns_empty() -> None:
     service = DetectionService(detectors=[])
     result = await service.detect_all("texte quelconque")
-    assert result.spans == []
+    assert result.spans == ()
     assert result.injection_detected is False
 
 
@@ -97,7 +94,7 @@ async def test_detect_all_empty_content_returns_empty() -> None:
     detector = _mock_detector("regex", [])
     service = DetectionService(detectors=[detector])
     result = await service.detect_all("")
-    assert result.spans == []
+    assert result.spans == ()
 
 
 async def test_detect_all_single_detector_returns_its_spans() -> None:
@@ -107,7 +104,7 @@ async def test_detect_all_single_detector_returns_its_spans() -> None:
 
     result = await service.detect_all("a@test.com texte")
 
-    assert result.spans == [span]
+    assert result.spans == (span,)
     detector.detect.assert_awaited_once_with("a@test.com texte")
 
 
@@ -173,7 +170,7 @@ async def test_detect_all_failing_detector_does_not_stop_pipeline() -> None:
 
     result = await service.detect_all("a@test.com texte")
 
-    assert result.spans == [span]
+    assert result.spans == (span,)
 
 
 async def test_detect_all_all_detectors_fail_returns_empty() -> None:
@@ -184,7 +181,7 @@ async def test_detect_all_all_detectors_fail_returns_empty() -> None:
 
     result = await service.detect_all("texte")
 
-    assert result.spans == []
+    assert result.spans == ()
 
 
 async def test_detect_all_calls_all_detectors_in_parallel() -> None:

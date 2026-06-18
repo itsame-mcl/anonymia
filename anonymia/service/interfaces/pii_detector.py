@@ -29,10 +29,19 @@ class PIIDetector(Protocol):
         """
         ...
 
-    def injection_detected(self) -> bool:
-        """Indique si la dernière détection a repéré une tentative d'injection.
 
-        Doit être appelé APRÈS detect(). Les détecteurs qui ne font pas de
-        pré-filtrage retournent toujours False.
+
+@runtime_checkable
+class InjectionAwareDetector(PIIDetector, Protocol):
+    """Variante de PIIDetector qui surveille les tentatives d'injection (F5).
+
+    Seul LLMDetector l'implémente. Utiliser isinstance() dans DetectionService
+    pour n'appeler injection_detected() que sur les détecteurs qui le supportent.
+    """
+
+    def injection_detected(self) -> bool:
+        """True si la dernière détection a repéré une tentative d'injection.
+
+        Doit être appelé APRÈS detect().
         """
-        return False
+        ...

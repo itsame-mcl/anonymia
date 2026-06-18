@@ -60,7 +60,7 @@ async def test_detect_returns_spans(test_app, client: AsyncClient) -> None:
     email_span = _span(PIIType.EMAIL, 7, 22, "alice@example.fr")
 
     fake_detection = AsyncMock()
-    fake_detection.detect_all.return_value = DetectionResult(spans=[email_span])
+    fake_detection.detect_all.return_value = DetectionResult(spans=(email_span,))
     test_app.dependency_overrides[get_detection_service] = lambda: fake_detection
 
     response = await client.post("/detect", json={"content": "Email: alice@example.fr"})
@@ -74,7 +74,7 @@ async def test_detect_returns_spans(test_app, client: AsyncClient) -> None:
 
 async def test_detect_no_pii_returns_empty_list(test_app, client: AsyncClient) -> None:
     fake_detection = AsyncMock()
-    fake_detection.detect_all.return_value = DetectionResult(spans=[])
+    fake_detection.detect_all.return_value = DetectionResult(spans=())
     test_app.dependency_overrides[get_detection_service] = lambda: fake_detection
 
     response = await client.post("/detect", json={"content": "Texte sans données personnelles."})

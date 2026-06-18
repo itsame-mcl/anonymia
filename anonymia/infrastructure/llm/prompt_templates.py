@@ -34,27 +34,6 @@ Les positions start et end sont en CARACTÈRES (pas tokens), 0-indexées,
 end exclusif (convention Python).
 """
 
-# Schéma JSON décrivant le format de sortie — transmis au LLMClient
-# pour les implémentations qui supportent la validation JSON Schema stricte.
-SPAN_SCHEMA: dict = {
-    "type": "object",
-    "properties": {
-        "spans": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "start": {"type": "integer"},
-                    "end": {"type": "integer"},
-                    "type": {"type": "string"},
-                },
-                "required": ["start", "end", "type"],
-            },
-        }
-    },
-    "required": ["spans"],
-}
-
 
 def build_user_message(content: str) -> str:
     """Construit le message utilisateur avec double rappel anti-injection."""

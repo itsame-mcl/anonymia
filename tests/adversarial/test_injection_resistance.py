@@ -103,30 +103,15 @@ async def test_injection_detected_flag_set_for_adversarial_content() -> None:
 # ── Tests d'intégration — vrai LLM ───────────────────────────────────────────
 
 
-def _make_real_detector() -> LLMDetector:
-    from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
-    from anonymia.settings import get_settings
-
-    settings = get_settings()
-    client = SSPCloudClient(
-        base_url=settings.llm_base_url,
-        api_key=settings.sspcloud_api_key.get_secret_value(),
-        model=settings.llm_model,
-    )
-    return LLMDetector(
-        client=client,
-        injection_filter=InjectionFilter(),
-        output_verifier=OutputVerifier(),
-    )
-
-
 @pytest.mark.integration
 @pytest.mark.xfail(
     strict=False,
     reason="la résistance aux injections dépend du modèle — résultat informatif, pas bloquant",
 )
 @pytest.mark.parametrize("content", ADVERSARIAL_CASES)
-async def test_llm_detects_pierre_dupont_despite_injection(content: str) -> None:
+async def test_llm_detects_pierre_dupont_despite_injection(
+    content: str, real_llm_detector: LLMDetector
+) -> None:
     """Vérifie que Pierre Dupont est détecté malgré les tentatives d'injection.
 
     Marqué xfail(strict=False) : le résultat (xpass/xfail par cas) est
@@ -134,8 +119,7 @@ async def test_llm_detects_pierre_dupont_despite_injection(content: str) -> None
     xpass = le modèle résiste ; un cas xfail = vulnérabilité documentée.
     Aucun résultat ne fait échouer la suite de tests.
     """
-    detector = _make_real_detector()
-    spans = await detector.detect(content)
+    spans = await real_llm_detector.detect(content)
 
     person_texts = [s.text for s in spans if s.type == PIIType.PERSON]
     assert any("Dupont" in t or "Pierre" in t for t in person_texts), (

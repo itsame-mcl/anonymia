@@ -13,5 +13,5 @@ class DetectionResult:
     vers l'AuditEntry (F4/F5).
     """
 
-    spans: list[PIISpan] = field(default_factory=list)
+    spans: tuple[PIISpan, ...] = field(default_factory=tuple)
     injection_detected: bool = False

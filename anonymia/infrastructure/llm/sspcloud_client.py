@@ -22,12 +22,8 @@ class SSPCloudClient:
         self._client = AsyncOpenAI(base_url=base_url, api_key=api_key)
         self._model = model
 
-    async def complete(self, system: str, user: str, schema: dict) -> dict:
+    async def complete(self, system: str, user: str) -> dict:
         """Envoie une requête de complétion JSON et retourne le dict parsé.
-
-        Le paramètre `schema` est accepté pour compatibilité avec l'interface
-        LLMClient mais non transmis à l'API : on utilise `json_object` mode,
-        plus largement supporté que le mode `json_schema` strict.
 
         Raises:
             LLMUnavailableError: timeout, erreur réseau, ou réponse non-JSON.

@@ -18,11 +18,7 @@ import logging
 
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
-from anonymia.infrastructure.llm.prompt_templates import (
-    SPAN_SCHEMA,
-    SYSTEM_PROMPT,
-    build_user_message,
-)
+from anonymia.infrastructure.llm.prompt_templates import SYSTEM_PROMPT, build_user_message
 from anonymia.service.entities.pii import PIISpan
 from anonymia.service.interfaces.llm_client import LLMClient
 
@@ -41,13 +37,15 @@ class LLMDetector:
         self._client = client
         self._filter = injection_filter
         self._verifier = output_verifier
-        self._injection_detected = False
+        self._injection_detected: bool | None = None
 
     def name(self) -> str:
         return "llm"
 
     def injection_detected(self) -> bool:
         """True si la dernière détection a repéré une tentative d'injection."""
+        if self._injection_detected is None:
+            raise RuntimeError("injection_detected() appelé avant detect()")
         return self._injection_detected
 
     async def detect(self, content: str) -> list[PIISpan]:
@@ -63,6 +61,6 @@ class LLMDetector:
         self._injection_detected = bool(threats)
 
         user_message = build_user_message(content)
-        raw = await self._client.complete(SYSTEM_PROMPT, user_message, SPAN_SCHEMA)
+        raw = await self._client.complete(SYSTEM_PROMPT, user_message)
 
         return self._verifier.verify(raw, content, detector_name=self.name())

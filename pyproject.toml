@@ -39,10 +39,13 @@ dashboard = [
     "plotly>=5.22",
     "httpx>=0.27",
 ]
-# FO1 : détecteur NER local. Après pip install anonymia[nlp] :
+# FO1 : détecteur NER local. Requiert Python 3.13 (spaCy n'a pas encore de
+# wheel pour Python 3.14+). Après uv sync --extra nlp :
 #   python -m spacy download fr_core_news_lg
+# Le marqueur python_version évite un échec d'install sur Python 3.14 :
+# spaCy est simplement absent, et SpacyDetector bascule en mode dégradé.
 nlp = [
-    "spacy>=3.7",
+    "spacy>=3.7; python_version < '3.14'",
 ]
 
 [tool.pytest.ini_options]

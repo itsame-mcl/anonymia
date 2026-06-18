@@ -35,6 +35,7 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       SSPCLOUD_API_KEY: ${SSPCLOUD_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      SPACY_ENABLED: ${SPACY_ENABLED:-false}
     ports:
       - "8000:8000"
     healthcheck:

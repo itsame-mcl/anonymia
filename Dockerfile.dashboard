@@ -1,0 +1,20 @@
+FROM python:3.11-slim
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+# Couche dépendances : dépendances principales + extra dashboard
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --extra dashboard --no-install-project
+
+# Couche code
+COPY anonymia/ anonymia/
+COPY dashboard/ dashboard/
+RUN uv sync --frozen --no-dev --extra dashboard
+
+EXPOSE 8501
+
+CMD ["uv", "run", "streamlit", "run", "dashboard/app.py", \
+     "--server.port=8501", "--server.address=0.0.0.0", \
+     "--server.headless=true"]

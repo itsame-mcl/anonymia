@@ -8,6 +8,7 @@ from fastapi.security import OAuth2PasswordBearer
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
 from anonymia.infrastructure.detectors.regex_detector import RegexDetector
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
+from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
@@ -63,6 +64,7 @@ def get_detection_service(request: Request) -> DetectionService:
                 client=llm_client,
                 injection_filter=InjectionFilter(),
                 output_verifier=OutputVerifier(),
+                judge=LLMInjectionJudge(client=llm_client),
             )
         )
     return DetectionService(detectors=detectors)

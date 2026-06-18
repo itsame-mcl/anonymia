@@ -10,13 +10,17 @@ from anonymia.presentation.dependencies import (
     get_anonymization_service,
     get_current_user,
     get_detection_service,
+    require_supervisor,
 )
 from anonymia.presentation.schemas.detection import (
     AnonymizeRequest,
     AnonymizeResponse,
     DetectRequest,
     DetectResponse,
+    JudgeVerdictOut,
     PIISpanOut,
+    TraceRequest,
+    TraceResponse,
 )
 from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.detection_service import DetectionService
@@ -45,6 +49,54 @@ async def detect(
             )
             for s in result.spans
         ]
+    )
+
+
+@router.post("/detect/trace", response_model=TraceResponse)
+async def detect_trace(
+    body: TraceRequest,
+    detection_service: Annotated[DetectionService, Depends(get_detection_service)],
+    _supervisor: Annotated[CurrentUser, Depends(require_supervisor)],
+) -> TraceResponse:
+    """Pipeline complet avec trace de sécurité. Réservé aux superviseurs."""
+    strategy: AnonymizationStrategy = (
+        PseudonymizationStrategy() if body.strategy == "pseudonymization" else MaskingStrategy()
+    )
+
+    llm_active = detection_service.has_llm()
+    detection = await detection_service.detect_all(body.content)
+    llm_threats, llm_verdict = detection_service.get_llm_trace()
+
+    doc = strategy.apply(body.content, list(detection.spans))
+
+    pii_count = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
+
+    return TraceResponse(
+        llm_active=llm_active,
+        injection_threats=llm_threats,
+        llm_judge_verdict=(
+            JudgeVerdictOut(
+                is_adversarial=llm_verdict.is_adversarial,
+                confidence=llm_verdict.confidence,
+                reason=llm_verdict.reason,
+            )
+            if llm_verdict is not None
+            else None
+        ),
+        spans=[
+            PIISpanOut(
+                type=s.type,
+                start=s.start,
+                end=s.end,
+                text=s.text,
+                confidence=s.confidence,
+                detector_name=s.detector_name,
+            )
+            for s in detection.spans
+        ],
+        anonymized=doc.content,
+        strategy=doc.strategy,
+        pii_count=pii_count,
     )
 
 

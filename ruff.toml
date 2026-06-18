@@ -15,8 +15,12 @@ select = [
 ]
 ignore = []
 
+[lint.isort]
+known-first-party = ["api_client"]  # module local du dashboard Streamlit
+
 [lint.per-file-ignores]
-"tests/*" = ["ANN"]   # les tests n'ont pas besoin d'annotations complètes
+"tests/*" = ["ANN"]       # les tests n'ont pas besoin d'annotations complètes
+"dashboard/*" = ["E402"]  # sys.path.insert avant les imports locaux (Streamlit multi-page)
 
 [format]
 quote-style = "double"

@@ -70,7 +70,11 @@ class DetectionService:
                 return d.injection_threats(), d.judge_verdict()
         return [], None
 
-    async def detect_all(self, content: str) -> DetectionResult:
+    async def detect_all(
+        self,
+        content: str,
+        enabled_detectors: list[str] | None = None,
+    ) -> DetectionResult:
         """Lance tous les détecteurs en parallèle et fusionne les spans.
 
         Mode dégradé : si un détecteur lève une exception, son résultat est
@@ -80,20 +84,28 @@ class DetectionService:
         Overlaps : quand deux détecteurs trouvent la même zone, le span avec
         la confiance la plus haute est conservé (résolution gloutonne).
 
+        enabled_detectors : si fourni, seuls les détecteurs dont le nom est
+        dans cette liste sont invoqués. None = tous les détecteurs actifs.
+
         Returns:
             DetectionResult contenant les spans fusionnés et un flag
             `injection_detected` agrégé sur tous les détecteurs.
         """
-        if not self._detectors:
+        detectors = (
+            [d for d in self._detectors if d.name() in enabled_detectors]
+            if enabled_detectors is not None
+            else self._detectors
+        )
+        if not detectors:
             return DetectionResult()
 
         results = await asyncio.gather(
-            *(d.detect(content) for d in self._detectors),
+            *(d.detect(content) for d in detectors),
             return_exceptions=True,
         )
 
         spans: list[PIISpan] = []
-        for detector, result in zip(self._detectors, results, strict=True):
+        for detector, result in zip(detectors, results, strict=True):
             if isinstance(result, Exception):
                 logger.warning(
                     "Détecteur '%s' en échec : %s — résultats ignorés.",
@@ -105,7 +117,7 @@ class DetectionService:
 
         injection = any(
             d.injection_detected()
-            for d in self._detectors
+            for d in detectors
             if hasattr(d, "injection_detected")
         )
         raw = tuple(sorted(spans, key=lambda s: s.start))

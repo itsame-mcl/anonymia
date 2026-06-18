@@ -17,6 +17,7 @@ from anonymia.presentation.schemas.detection import (
     AnonymizeResponse,
     DetectRequest,
     DetectResponse,
+    DetectorsResponse,
     JudgeVerdictOut,
     PIISpanOut,
     TraceRequest,
@@ -31,13 +32,24 @@ from anonymia.service.interfaces.anonymization_strategy import AnonymizationStra
 router = APIRouter(tags=["detection"])
 
 
+@router.get("/detect/detectors", response_model=DetectorsResponse)
+async def list_detectors(
+    detection_service: Annotated[DetectionService, Depends(get_detection_service)],
+    _current_user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> DetectorsResponse:
+    """Liste les détecteurs disponibles sur cette instance."""
+    return DetectorsResponse(detectors=detection_service.detector_names())
+
+
 @router.post("/detect", response_model=DetectResponse)
 async def detect(
     body: DetectRequest,
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
     _current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> DetectResponse:
-    result = await detection_service.detect_all(body.content)
+    result = await detection_service.detect_all(
+        body.content, enabled_detectors=body.enabled_detectors
+    )
     return DetectResponse(
         spans=[
             PIISpanOut(
@@ -64,15 +76,22 @@ async def detect_trace(
         PseudonymizationStrategy() if body.strategy == "pseudonymization" else MaskingStrategy()
     )
 
-    active_names = set(detection_service.detector_names())
-    detectors_active = {
-        "regex": "regex" in active_names,
-        "llm": "llm" in active_names,
-        "spacy": "spacy" in active_names,
-    }
+    available_names = set(detection_service.detector_names())
+    if body.enabled_detectors is not None:
+        effective_names = set(body.enabled_detectors) & available_names
+        enabled_param: list[str] | None = list(effective_names)
+    else:
+        effective_names = available_names
+        enabled_param = None
 
-    detection = await detection_service.detect_all(body.content)
-    llm_threats, llm_verdict = detection_service.get_llm_trace()
+    detectors_active = {name: (name in effective_names) for name in available_names}
+
+    detection = await detection_service.detect_all(body.content, enabled_detectors=enabled_param)
+
+    if "llm" in effective_names:
+        llm_threats, llm_verdict = detection_service.get_llm_trace()
+    else:
+        llm_threats, llm_verdict = [], None
 
     doc = strategy.apply(body.content, list(detection.spans))
 

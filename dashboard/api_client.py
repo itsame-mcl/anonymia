@@ -68,29 +68,54 @@ class AnonymiaClient:
             resp.raise_for_status()
             return resp.json()
 
-    def detect(self, token: str, content: str) -> dict:
+    def get_detectors(self, token: str) -> list[str]:
+        """Retourne la liste des détecteurs disponibles sur cette instance."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(
+                f"{self._base}/detect/detectors",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()["detectors"]
+
+    def detect(
+        self,
+        token: str,
+        content: str,
+        enabled_detectors: list[str] | None = None,
+    ) -> dict:
         """Lance la détection PII et retourne {"spans": [...]}."""
+        body: dict = {"content": content}
+        if enabled_detectors is not None:
+            body["enabled_detectors"] = enabled_detectors
         with httpx.Client(timeout=_TIMEOUT) as c:
             resp = c.post(
                 f"{self._base}/detect",
-                json={"content": content},
+                json=body,
                 headers={"Authorization": f"Bearer {token}"},
             )
             resp.raise_for_status()
             return resp.json()
 
     def detect_trace(
-        self, token: str, content: str, strategy: str = "masking"
+        self,
+        token: str,
+        content: str,
+        strategy: str = "masking",
+        enabled_detectors: list[str] | None = None,
     ) -> dict:
         """Lance la trace complète du pipeline (supervisor uniquement).
 
-        Retourne llm_active, injection_threats, llm_judge_verdict, spans,
-        anonymized, strategy, pii_count.
+        Retourne detectors_active, injection_threats, llm_judge_verdict, spans,
+        raw_spans, anonymized, strategy, pii_count.
         """
+        body: dict = {"content": content, "strategy": strategy}
+        if enabled_detectors is not None:
+            body["enabled_detectors"] = enabled_detectors
         with httpx.Client(timeout=_TIMEOUT) as c:
             resp = c.post(
                 f"{self._base}/detect/trace",
-                json={"content": content, "strategy": strategy},
+                json=body,
                 headers={"Authorization": f"Bearer {token}"},
             )
             resp.raise_for_status()

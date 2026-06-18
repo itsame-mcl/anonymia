@@ -14,6 +14,7 @@ class JudgeVerdictOut(BaseModel):
 class TraceRequest(BaseModel):
     content: str
     strategy: Literal["masking", "pseudonymization"] = "masking"
+    enabled_detectors: list[str] | None = None
 
     @field_validator("content")
     @classmethod
@@ -36,6 +37,7 @@ class TraceResponse(BaseModel):
 
 class DetectRequest(BaseModel):
     content: str
+    enabled_detectors: list[str] | None = None
 
     @field_validator("content")
     @classmethod
@@ -43,6 +45,10 @@ class DetectRequest(BaseModel):
         if not v.strip():
             raise ValueError("Le contenu ne peut pas être vide.")
         return v
+
+
+class DetectorsResponse(BaseModel):
+    detectors: list[str]
 
 
 class PIISpanOut(BaseModel):

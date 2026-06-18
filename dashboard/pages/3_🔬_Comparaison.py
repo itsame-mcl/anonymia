@@ -15,7 +15,6 @@ import os
 import re
 import sys
 
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -227,21 +226,49 @@ st.caption(
     "— Rappel : le regex ne peut pas détecter PERSON ; un FN sur ce type est normal."
 )
 
-if "cmp_annotations" not in st.session_state:
-    st.session_state["cmp_annotations"] = pd.DataFrame(
-        {"Texte exact": [""], "Type PII": ["PERSON"]}
-    )
+if "n_annotations" not in st.session_state:
+    st.session_state["n_annotations"] = 3
 
-df_annot: pd.DataFrame = st.data_editor(
-    st.session_state["cmp_annotations"],
-    column_config={
-        "Type PII": st.column_config.SelectboxColumn(options=PII_TYPES, required=True),
-    },
-    num_rows="dynamic",
-    use_container_width=True,
-    key="annotation_editor",
-)
-st.session_state["cmp_annotations"] = df_annot
+# En-têtes des colonnes
+h1, h2 = st.columns([3, 2])
+h1.markdown("**Texte exact**")
+h2.markdown("**Type de PII**")
+
+for i in range(st.session_state["n_annotations"]):
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        st.text_input(
+            f"Texte exact #{i + 1}",
+            key=f"ann_text_{i}",
+            label_visibility="collapsed",
+            placeholder="ex : Pierre Dupont",
+        )
+    with c2:
+        st.selectbox(
+            f"Type #{i + 1}",
+            options=PII_TYPES,
+            key=f"ann_type_{i}",
+            label_visibility="collapsed",
+        )
+
+col_add, col_del, _ = st.columns([1, 1, 4])
+with col_add:
+    if st.button("＋ Ligne"):
+        st.session_state["n_annotations"] += 1
+with col_del:
+    if st.button("－ Ligne") and st.session_state["n_annotations"] > 1:
+        last = st.session_state["n_annotations"] - 1
+        st.session_state.pop(f"ann_text_{last}", None)
+        st.session_state.pop(f"ann_type_{last}", None)
+        st.session_state["n_annotations"] -= 1
+
+annotation_rows = [
+    {
+        "Texte exact": st.session_state.get(f"ann_text_{i}", ""),
+        "Type PII": st.session_state.get(f"ann_type_{i}", PII_TYPES[0]),
+    }
+    for i in range(st.session_state["n_annotations"])
+]
 
 compute = st.button("📊 Calculer les métriques", use_container_width=True, type="primary")
 
@@ -250,7 +277,7 @@ if not compute:
 
 # ── Étape 3 : Métriques ───────────────────────────────────────────────────────
 
-annotations = _resolve_annotations(text, df_annot.to_dict(orient="records"))
+annotations = _resolve_annotations(text, annotation_rows)
 
 if not annotations:
     st.warning(

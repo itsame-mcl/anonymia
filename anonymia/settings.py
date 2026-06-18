@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     bootstrap_db: bool = False
+    bootstrap_admin_username: str = ""
+    bootstrap_admin_password: SecretStr = SecretStr("")
 
     # ── LLM (SSPCloud ou Ollama local) ────────────────────────────────────────
     # Mettre llm_enabled=true et renseigner sspcloud_api_key + llm_model dans

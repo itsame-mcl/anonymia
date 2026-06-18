@@ -1,12 +1,16 @@
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from psycopg_pool import PoolTimeout
 
-from anonymia.persistence.database import bootstrap_schema, create_pool
+from anonymia.persistence.database import bootstrap_admin, bootstrap_schema, create_pool
 from anonymia.presentation.routes import audit, auth, detection
 from anonymia.settings import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -15,7 +19,15 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     settings = get_settings()
 
     pool = create_pool(settings.database_url)
-    await pool.open()
+    try:
+        await pool.open(wait=True, timeout=10)
+    except PoolTimeout as exc:
+        logger.critical(
+            "Impossible de se connecter à la base de données (%s). "
+            "Vérifiez que PostgreSQL est démarré et que DATABASE_URL est correcte.",
+            settings.database_url,
+        )
+        raise RuntimeError("Base de données inaccessible au démarrage") from exc
     app.state.pool = pool
 
     if settings.llm_enabled:
@@ -33,6 +45,11 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         if settings.bootstrap_db:
             async with pool.connection() as conn:
                 await bootstrap_schema(conn)
+            admin_user = settings.bootstrap_admin_username
+            admin_pass = settings.bootstrap_admin_password.get_secret_value()
+            if admin_user and admin_pass:
+                async with pool.connection() as conn:
+                    await bootstrap_admin(conn, admin_user, admin_pass)
         yield
     finally:
         await pool.close()

@@ -15,6 +15,6 @@ RUN uv sync --frozen --no-dev --extra dashboard
 
 EXPOSE 8501
 
-CMD ["uv", "run", "streamlit", "run", "dashboard/app.py", \
+CMD ["uv", "run", "streamlit", "run", "dashboard/Accueil.py", \
      "--server.port=8501", "--server.address=0.0.0.0", \
      "--server.headless=true"]

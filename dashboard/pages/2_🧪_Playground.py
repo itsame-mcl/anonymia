@@ -189,7 +189,8 @@ st.divider()
 # ── Vue simplifiée (utilisateurs) ────────────────────────────────────────────
 
 if not is_supervisor:
-    anonymized: str = result.get("anonymized", "")
+    # /anonymize renvoie le champ "content" (AnonymizeResponse)
+    anonymized: str = result.get("content", "")
     pii_count: dict = result.get("pii_count", {})
     total = sum(pii_count.values())
 

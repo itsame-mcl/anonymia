@@ -96,10 +96,35 @@ def test_non_dict_item_in_list_rejected() -> None:
     assert spans[0].start == 0
 
 
-def test_confidence_is_085() -> None:
+def test_confidence_default_085_when_missing() -> None:
     raw = {"spans": [{"text": "Pierre Dupont", "type": "PERSON"}]}
     spans = _ov().verify(raw, _CONTENT)
     assert spans[0].confidence == 0.85
+
+
+def test_confidence_read_from_span() -> None:
+    raw = {"spans": [{"text": "Pierre Dupont", "type": "PERSON", "confidence": 0.6}]}
+    spans = _ov().verify(raw, _CONTENT)
+    assert spans[0].confidence == 0.6
+
+
+def test_confidence_clamped_above_1() -> None:
+    raw = {"spans": [{"text": "Pierre Dupont", "type": "PERSON", "confidence": 1.5}]}
+    spans = _ov().verify(raw, _CONTENT)
+    assert spans[0].confidence == 1.0
+
+
+def test_confidence_clamped_below_0() -> None:
+    raw = {"spans": [{"text": "Pierre Dupont", "type": "PERSON", "confidence": -0.2}]}
+    spans = _ov().verify(raw, _CONTENT)
+    assert spans[0].confidence == 0.0
+
+
+def test_confidence_invalid_type_fallback() -> None:
+    for bad in ("high", None, True, False, []):
+        raw = {"spans": [{"text": "Pierre Dupont", "type": "PERSON", "confidence": bad}]}
+        spans = _ov().verify(raw, _CONTENT)
+        assert spans[0].confidence == 0.85, f"attendu fallback 0.85 pour confidence={bad!r}"
 
 
 def test_detector_name_propagated() -> None:

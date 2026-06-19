@@ -41,7 +41,7 @@ class OutputVerifier:
             logger.warning("llm_output_invalid: 'spans' n'est pas une liste")
             return []
 
-        candidates: list[tuple[int, int, str, PIIType]] = []
+        candidates: list[tuple[int, int, str, PIIType, float]] = []
         rejected = 0
         seen_texts: set[tuple[str, str]] = set()
 
@@ -74,6 +74,12 @@ class OutputVerifier:
                 PIIType(type_str) if type_str in PIIType.__members__ else PIIType.UNKNOWN
             )
 
+            raw_conf = item.get("confidence")
+            if isinstance(raw_conf, (int, float)) and not isinstance(raw_conf, bool):
+                confidence = float(max(0.0, min(1.0, raw_conf)))
+            else:
+                confidence = 0.85
+
             # Critère 3 : cherche toutes les occurrences dans le document
             matches = list(re.finditer(re.escape(text_value), content))
             if not matches:
@@ -81,12 +87,12 @@ class OutputVerifier:
                 continue
 
             for match in matches:
-                candidates.append((match.start(), match.end(), text_value, pii_type))
+                candidates.append((match.start(), match.end(), text_value, pii_type, confidence))
 
         # Tri par position puis filtrage des chevauchements
         candidates.sort(key=lambda t: t[0])
         valid: list[PIISpan] = []
-        for start, end, text, pii_type in candidates:
+        for start, end, text, pii_type, confidence in candidates:
             if valid and start < valid[-1].end:
                 continue  # chevauche le span précédent
             valid.append(
@@ -95,7 +101,7 @@ class OutputVerifier:
                     start=start,
                     end=end,
                     text=text,
-                    confidence=0.85,
+                    confidence=confidence,
                     detector_name=detector_name,
                 )
             )

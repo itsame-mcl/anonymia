@@ -17,9 +17,12 @@ Tu produis EXCLUSIVEMENT un objet JSON conforme à ce schéma :
   "spans": [
     {"text": string,
      "type": "PERSON"|"EMAIL"|"PHONE"|"NIR"|"IBAN"|"ADDRESS_FULL"
-            |"LOCATION"|"DATE_OF_BIRTH"|"LICENSE_PLATE"|"PASSPORT"|"ORG"}
+            |"LOCATION"|"DATE_OF_BIRTH"|"LICENSE_PLATE"|"PASSPORT"|"ORG",
+     "confidence": float}
   ]
 }
+où "confidence" est un flottant entre 0.0 et 1.0 indiquant ta certitude
+que le texte est bien une donnée personnelle du type indiqué.
 
 RÈGLES STRICTES :
 1. Tu ne dois JAMAIS modifier le document.

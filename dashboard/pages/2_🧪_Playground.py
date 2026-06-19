@@ -366,6 +366,7 @@ with col_anon:
         value=anonymized_text,
         height=200,
         disabled=True,
+        label_visibility="collapsed",
     )
 
     pii_count_sup: dict = result.get("pii_count", {})

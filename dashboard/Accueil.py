@@ -5,7 +5,7 @@ st.session_state. La navigation vers les autres pages est gérée par Streamlit
 (dossier pages/).
 
 Lancement :
-    streamlit run dashboard/app.py
+    streamlit run dashboard/Accueil.py
 """
 
 import streamlit as st

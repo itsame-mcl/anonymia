@@ -74,6 +74,11 @@ def get_detection_service(request: Request) -> DetectionService:
     return DetectionService(detectors=detectors)
 
 
+def get_llm_client(request: Request) -> object:
+    """Retourne le client LLM configuré au démarrage, ou None."""
+    return getattr(request.app.state, "llm_client", None)
+
+
 def get_anonymization_service(
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
     audit_repository: Annotated[PostgresAuditRepository, Depends(get_audit_repository)],

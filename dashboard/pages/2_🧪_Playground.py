@@ -1,7 +1,7 @@
 """Playground interactif — trace complète du pipeline Anonymia.
 
 Soumet un texte à l'API et affiche le résultat en trois panneaux :
-- Sécurité LLM : filtre d'injection, verdict du juge
+- Sécurité LLM : filtre d'injection, verdict du juge, fallback FO3
 - PII détectées : texte original avec surlignage par type et détecteur
 - Résultat : texte anonymisé et décompte des PII remplacées
 
@@ -121,7 +121,15 @@ st.caption(
 
 
 def _strategy_label(s: str) -> str:
-    return "Masquage [TYPE_N]" if s == "masking" else "Pseudonymisation cohérente"
+    match s:
+        case "masking":
+            return "Masquage [TYPE_N]"
+        case "pseudonymization":
+            return "Pseudonymisation cohérente"
+        case "llm_direct":
+            return "Anonymisation directe par LLM (FO3)"
+        case _:
+            return s
 
 
 with st.form("playground_form"):
@@ -132,7 +140,7 @@ with st.form("playground_form"):
     )
     strategy = st.radio(
         "Stratégie d'anonymisation",
-        options=["masking", "pseudonymization"],
+        options=["masking", "pseudonymization", "llm_direct"],
         format_func=_strategy_label,
         horizontal=True,
     )
@@ -208,6 +216,30 @@ with col_sec:
                 )
         else:
             st.markdown("🔎 Juge LLM : non configuré")
+
+    # ── Indicateur de fallback FO3 ─────────────────────────────────────────
+
+    result_strategy: str = result.get("strategy", "")
+    if result_strategy in ("llm_direct", "llm_direct_fallback"):
+        st.markdown("---")
+        st.markdown("**🤖 Anonymisation directe (FO3)**")
+
+        if result.get("llm_anon_fallback", False):
+            leaks: list[str] = result.get("llm_anon_leaks", [])
+            leak_detail = ""
+            if leaks:
+                leak_detail = "\n\nPII ayant fui : " + ", ".join(
+                    f"`{t}`" for t in leaks[:5]
+                )
+                if len(leaks) > 5:
+                    leak_detail += f" … (+{len(leaks) - 5})"
+            st.error(
+                "⚠️ **Fallback déclenché** — vérification oracle a échoué.  \n"
+                "Le masquage regex a été appliqué en substitution."
+                + leak_detail
+            )
+        else:
+            st.success("✅ Anonymisation LLM validée par l'oracle regex.")
 
     st.markdown("---")
     st.caption(

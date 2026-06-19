@@ -15,7 +15,7 @@ from anonymia.service.entities.pii import PIISpan
 class AnonymizationStrategy(Protocol):
     """Applique une stratégie d'anonymisation à un document."""
 
-    def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
+    async def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
         """Produit un document anonymisé à partir du contenu source et des spans détectés.
 
         Les spans doivent être triés par ordre croissant de `start`. Les

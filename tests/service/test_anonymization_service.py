@@ -55,7 +55,7 @@ def _make_service(
     detection.detect_all.return_value = DetectionResult(spans=tuple(spans))
     detection.detector_names = MagicMock(return_value=["mock"])
 
-    strategy = MagicMock()
+    strategy = AsyncMock()
     strategy.apply.return_value = doc
     strategy.name.return_value = doc.strategy
 
@@ -72,14 +72,14 @@ async def test_anonymize_calls_detect_then_strategy() -> None:
     )
     svc, _ = _make_service([span], doc)
 
-    strategy = MagicMock()
+    strategy = AsyncMock()
     strategy.apply.return_value = doc
 
     result = await svc.anonymize("a@test.com", strategy=strategy, user_id=_USER_ID)
 
     assert result is doc
     svc._detection_service.detect_all.assert_awaited_once_with("a@test.com")
-    strategy.apply.assert_called_once_with("a@test.com", (span,))
+    strategy.apply.assert_awaited_once_with("a@test.com", (span,))
 
 
 async def test_anonymize_logs_audit_entry() -> None:
@@ -89,7 +89,7 @@ async def test_anonymize_logs_audit_entry() -> None:
     )
     svc, repo = _make_service([_span(PIIType.EMAIL, 0, 10, "a@test.com")], doc)
 
-    strategy = MagicMock()
+    strategy = AsyncMock()
     strategy.apply.return_value = doc
 
     await svc.anonymize("a@test.com", strategy=strategy, user_id=_USER_ID)
@@ -109,7 +109,7 @@ async def test_anonymize_source_hash_is_sha256_of_content() -> None:
     doc = AnonymizedDocument(source_id="x", content="[EMAIL_1]", strategy="masking")
     svc, repo = _make_service([], doc)
 
-    strategy = MagicMock()
+    strategy = AsyncMock()
     strategy.apply.return_value = doc
 
     await svc.anonymize(content, strategy=strategy, user_id=_USER_ID)
@@ -125,7 +125,7 @@ async def test_anonymize_returns_strategy_result() -> None:
     )
     svc, _ = _make_service([_span(PIIType.NIR, 0, 15, "185067505600132")], doc)
 
-    strategy = MagicMock()
+    strategy = AsyncMock()
     strategy.apply.return_value = doc
 
     result = await svc.anonymize("185067505600132", strategy=strategy, user_id=_USER_ID)
@@ -154,7 +154,7 @@ async def test_anonymize_returns_doc_even_if_audit_fails() -> None:
         detection_service=detection,
         audit_repository=FailingAuditRepository(),
     )
-    strategy = MagicMock()
+    strategy = AsyncMock()
     strategy.apply.return_value = doc
 
     result = await svc.anonymize("test@example.com", strategy=strategy, user_id=_USER_ID)

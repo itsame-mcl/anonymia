@@ -13,7 +13,7 @@ class JudgeVerdictOut(BaseModel):
 
 class TraceRequest(BaseModel):
     content: str
-    strategy: Literal["masking", "pseudonymization"] = "masking"
+    strategy: Literal["masking", "pseudonymization", "llm_direct"] = "masking"
     enabled_detectors: list[str] | None = None
 
     @field_validator("content")
@@ -33,6 +33,8 @@ class TraceResponse(BaseModel):
     anonymized: str
     strategy: str
     pii_count: dict[str, int]
+    llm_anon_fallback: bool = False
+    llm_anon_leaks: list[str] = []
 
 
 class DetectRequest(BaseModel):
@@ -66,7 +68,7 @@ class DetectResponse(BaseModel):
 
 class AnonymizeRequest(BaseModel):
     content: str
-    strategy: Literal["masking", "pseudonymization"] = "masking"
+    strategy: Literal["masking", "pseudonymization", "llm_direct"] = "masking"
 
     @field_validator("content")
     @classmethod
@@ -81,3 +83,4 @@ class AnonymizeResponse(BaseModel):
     content: str
     strategy: str
     pii_count: dict[PIIType, int]
+    llm_anon_fallback: bool = False

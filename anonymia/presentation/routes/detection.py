@@ -1,7 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from anonymia.infrastructure.llm.anonymization_output_verifier import LLMAnonymizationVerifier
+from anonymia.infrastructure.llm.injection_filter import InjectionFilter
+from anonymia.infrastructure.strategies.llm_anonymization_strategy import (
+    LLMAnonymizationStrategy,
+)
 from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
 from anonymia.infrastructure.strategies.pseudonymization_strategy import (
     PseudonymizationStrategy,
@@ -10,14 +15,15 @@ from anonymia.presentation.dependencies import (
     get_anonymization_service,
     get_current_user,
     get_detection_service,
+    get_llm_client,
     require_supervisor,
 )
 from anonymia.presentation.schemas.detection import (
     AnonymizeRequest,
     AnonymizeResponse,
+    DetectorsResponse,
     DetectRequest,
     DetectResponse,
-    DetectorsResponse,
     JudgeVerdictOut,
     PIISpanOut,
     TraceRequest,
@@ -30,6 +36,34 @@ from anonymia.service.entities.user import CurrentUser
 from anonymia.service.interfaces.anonymization_strategy import AnonymizationStrategy
 
 router = APIRouter(tags=["detection"])
+
+
+def _select_strategy(name: str, llm_client: object = None) -> AnonymizationStrategy:
+    """Résout le nom de stratégie en instance, en injectant le LLM si requis."""
+    match name:
+        case "masking":
+            return MaskingStrategy()
+        case "pseudonymization":
+            return PseudonymizationStrategy()
+        case "llm_direct":
+            if llm_client is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=(
+                        "La stratégie 'llm_direct' requiert un LLM configuré"
+                        " (LLM_ENABLED=true)."
+                    ),
+                )
+            return LLMAnonymizationStrategy(
+                client=llm_client,  # type: ignore[arg-type]
+                injection_filter=InjectionFilter(),
+                output_verifier=LLMAnonymizationVerifier(),
+            )
+        case _:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Stratégie inconnue : {name!r}.",
+            )
 
 
 @router.get("/detect/detectors", response_model=DetectorsResponse)
@@ -69,12 +103,11 @@ async def detect(
 async def detect_trace(
     body: TraceRequest,
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
+    llm_client: Annotated[object, Depends(get_llm_client)],
     _supervisor: Annotated[CurrentUser, Depends(require_supervisor)],
 ) -> TraceResponse:
     """Pipeline complet avec trace de sécurité. Réservé aux superviseurs."""
-    strategy: AnonymizationStrategy = (
-        PseudonymizationStrategy() if body.strategy == "pseudonymization" else MaskingStrategy()
-    )
+    strategy = _select_strategy(body.strategy, llm_client=llm_client)
 
     available_names = set(detection_service.detector_names())
     if body.enabled_detectors is not None:
@@ -93,7 +126,13 @@ async def detect_trace(
     else:
         llm_threats, llm_verdict = [], None
 
-    doc = strategy.apply(body.content, list(detection.spans))
+    doc = await strategy.apply(body.content, list(detection.spans))
+
+    # Trace FO3 : fallback déclenché et PII ayant fui (supervisor only)
+    llm_anon_fallback = doc.strategy == "llm_direct_fallback"
+    llm_anon_leaks: list[str] = []
+    if hasattr(strategy, "last_verification") and strategy.last_verification is not None:
+        llm_anon_leaks = strategy.last_verification.leaks
 
     pii_count = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
 
@@ -124,6 +163,8 @@ async def detect_trace(
         anonymized=doc.content,
         strategy=doc.strategy,
         pii_count=pii_count,
+        llm_anon_fallback=llm_anon_fallback,
+        llm_anon_leaks=llm_anon_leaks,
     )
 
 
@@ -131,11 +172,10 @@ async def detect_trace(
 async def anonymize(
     body: AnonymizeRequest,
     anonymization_service: Annotated[AnonymizationService, Depends(get_anonymization_service)],
+    llm_client: Annotated[object, Depends(get_llm_client)],
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> AnonymizeResponse:
-    strategy: AnonymizationStrategy = (
-        PseudonymizationStrategy() if body.strategy == "pseudonymization" else MaskingStrategy()
-    )
+    strategy = _select_strategy(body.strategy, llm_client=llm_client)
     doc = await anonymization_service.anonymize(
         body.content,
         strategy=strategy,
@@ -146,4 +186,5 @@ async def anonymize(
         content=doc.content,
         strategy=doc.strategy,
         pii_count=doc.pii_count,
+        llm_anon_fallback=(doc.strategy == "llm_direct_fallback"),
     )

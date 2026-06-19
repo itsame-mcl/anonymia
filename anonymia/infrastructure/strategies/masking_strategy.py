@@ -15,7 +15,7 @@ class MaskingStrategy:
     def name(self) -> str:
         return "masking"
 
-    def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
+    async def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
         """Anonymise `content` en remplaçant les spans par leurs labels.
 
         Les spans doivent être triés par ordre croissant de `start`.

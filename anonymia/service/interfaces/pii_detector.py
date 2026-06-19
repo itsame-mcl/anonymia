@@ -8,6 +8,7 @@ sur ce type pour injecter le bon détecteur au moment du démarrage.
 from typing import Protocol, runtime_checkable
 
 from anonymia.service.entities.pii import PIISpan
+from anonymia.service.interfaces.injection_judge import JudgeVerdict
 
 
 @runtime_checkable
@@ -36,12 +37,18 @@ class InjectionAwareDetector(PIIDetector, Protocol):
     """Variante de PIIDetector qui surveille les tentatives d'injection (F5).
 
     Seul LLMDetector l'implémente. Utiliser isinstance() dans DetectionService
-    pour n'appeler injection_detected() que sur les détecteurs qui le supportent.
+    pour n'appeler ces méthodes que sur les détecteurs qui le supportent.
+    Toutes doivent être appelées APRÈS detect().
     """
 
     def injection_detected(self) -> bool:
-        """True si la dernière détection a repéré une tentative d'injection.
+        """True si la dernière détection a repéré une tentative d'injection."""
+        ...
 
-        Doit être appelé APRÈS detect().
-        """
+    def injection_threats(self) -> list[str]:
+        """Noms des patterns d'injection détectés par l'InjectionFilter."""
+        ...
+
+    def judge_verdict(self) -> JudgeVerdict | None:
+        """Verdict du juge LLM, ou None si le juge n'est pas configuré."""
         ...

@@ -21,8 +21,8 @@ Modèle de menace (différence clé avec F5) :
 import hashlib
 import logging
 
+from anonymia.infrastructure.detectors.regex_detector import DETECTOR_NAME as _REGEX_DETECTOR_NAME
 from anonymia.infrastructure.llm.anonymization_output_verifier import (
-    AnonymizationVerification,
     LLMAnonymizationVerifier,
 )
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
@@ -35,6 +35,8 @@ from anonymia.service.entities.document import AnonymizedDocument
 from anonymia.service.entities.pii import PIISpan, PIIType
 from anonymia.service.exceptions import LLMUnavailableError
 from anonymia.service.interfaces.llm_client import LLMClient
+
+FALLBACK_STRATEGY_NAME: str = "llm_direct_fallback"
 
 logger = logging.getLogger(__name__)
 
@@ -51,15 +53,9 @@ class LLMAnonymizationStrategy:
         self._client = client
         self._injection_filter = injection_filter
         self._output_verifier = output_verifier
-        self._last_verification: AnonymizationVerification | None = None
 
     def name(self) -> str:
         return "llm_direct"
-
-    @property
-    def last_verification(self) -> AnonymizationVerification | None:
-        """Résultat de la dernière vérification oracle (None si LLM indisponible)."""
-        return self._last_verification
 
     async def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
         source_id = hashlib.sha256(content.encode()).hexdigest()
@@ -73,7 +69,7 @@ class LLMAnonymizationStrategy:
             )
 
         # Oracle = spans produits par le détecteur regex (confiance 1.0, non LLM)
-        oracle_spans = [s for s in spans if s.detector_name == "regex"]
+        oracle_spans = [s for s in spans if s.detector_name == _REGEX_DETECTOR_NAME]
 
         # Comptage global des PII pour l'audit (tous détecteurs confondus)
         pii_count: dict[PIIType, int] = {}
@@ -94,7 +90,6 @@ class LLMAnonymizationStrategy:
 
         # Vérification oracle
         verification = self._output_verifier.verify(raw_output, content, oracle_spans)
-        self._last_verification = verification
 
         if not verification.is_valid:
             logger.error(
@@ -105,7 +100,9 @@ class LLMAnonymizationStrategy:
                     "length_ratio": verification.length_ratio,
                 },
             )
-            return await self._fallback(content, oracle_spans, source_id, pii_count)
+            return await self._fallback(
+                content, oracle_spans, source_id, pii_count, leaks=verification.leaks
+            )
 
         return AnonymizedDocument(
             source_id=source_id,
@@ -120,16 +117,21 @@ class LLMAnonymizationStrategy:
         oracle_spans: list[PIISpan],
         source_id: str,
         pii_count: dict[PIIType, int],
+        leaks: list[str] | None = None,
     ) -> AnonymizedDocument:
         """Masquage de secours sur les seules détections regex.
 
-        Retourne strategy='llm_direct_fallback' pour visibilité dans l'audit
-        et le tableau de bord superviseur.
+        Retourne strategy='llm_direct_fallback' et used_fallback=True pour
+        visibilité dans l'audit et le tableau de bord superviseur.
+        `leaks` contient les PII oracle qui ont causé l'échec de vérification
+        (vide si le fallback est dû à une indisponibilité LLM).
         """
         fallback_doc = await MaskingStrategy().apply(content, oracle_spans)
         return AnonymizedDocument(
             source_id=source_id,
             content=fallback_doc.content,
-            strategy="llm_direct_fallback",
+            strategy=FALLBACK_STRATEGY_NAME,
             pii_count=pii_count,
+            used_fallback=True,
+            leaks=leaks or [],
         )

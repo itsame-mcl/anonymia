@@ -11,10 +11,8 @@ class JudgeVerdictOut(BaseModel):
     reason: str
 
 
-class TraceRequest(BaseModel):
+class _ContentRequest(BaseModel):
     content: str
-    strategy: Literal["masking", "pseudonymization", "llm_direct"] = "masking"
-    enabled_detectors: list[str] | None = None
 
     @field_validator("content")
     @classmethod
@@ -22,6 +20,11 @@ class TraceRequest(BaseModel):
         if not v.strip():
             raise ValueError("Le contenu ne peut pas être vide.")
         return v
+
+
+class TraceRequest(_ContentRequest):
+    strategy: Literal["masking", "pseudonymization", "llm_direct"] = "masking"
+    enabled_detectors: list[str] | None = None
 
 
 class TraceResponse(BaseModel):
@@ -37,16 +40,8 @@ class TraceResponse(BaseModel):
     llm_anon_leaks: list[str] = []
 
 
-class DetectRequest(BaseModel):
-    content: str
+class DetectRequest(_ContentRequest):
     enabled_detectors: list[str] | None = None
-
-    @field_validator("content")
-    @classmethod
-    def content_not_empty(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Le contenu ne peut pas être vide.")
-        return v
 
 
 class DetectorsResponse(BaseModel):
@@ -66,16 +61,8 @@ class DetectResponse(BaseModel):
     spans: list[PIISpanOut]
 
 
-class AnonymizeRequest(BaseModel):
-    content: str
+class AnonymizeRequest(_ContentRequest):
     strategy: Literal["masking", "pseudonymization", "llm_direct"] = "masking"
-
-    @field_validator("content")
-    @classmethod
-    def content_not_empty(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Le contenu ne peut pas être vide.")
-        return v
 
 
 class AnonymizeResponse(BaseModel):

@@ -39,7 +39,10 @@ def decode_token(token: str, *, secret_key: str, algorithm: str) -> CurrentUser:
     ):
         raise AuthenticationError("Token invalide : claims manquants.")
 
-    return CurrentUser(user_id=UUID(uid_str), username=username, role=UserRole(role_str))
+    try:
+        return CurrentUser(user_id=UUID(uid_str), username=username, role=UserRole(role_str))
+    except ValueError as exc:
+        raise AuthenticationError("Token invalide : claims malformés.") from exc
 
 
 class AuthService:
@@ -84,7 +87,8 @@ class AuthService:
             raise AuthenticationError("Identifiants incorrects.")
 
         user = await self._repo.find_by_username(username)
-        assert user is not None  # le hash existe → l'utilisateur existe
+        if user is None or not user.is_active:
+            raise AuthenticationError("Identifiants incorrects.")
         return self._encode_token(user)
 
     def decode_token(self, token: str) -> CurrentUser:

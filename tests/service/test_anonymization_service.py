@@ -102,11 +102,12 @@ async def test_anonymize_logs_audit_entry() -> None:
     assert entry.detectors_used == ["mock"]
 
 
-async def test_anonymize_source_hash_is_sha256_of_content() -> None:
+async def test_anonymize_source_hash_comes_from_doc_source_id() -> None:
     import hashlib
 
     content = "a@test.com"
-    doc = AnonymizedDocument(source_id="x", content="[EMAIL_1]", strategy="masking")
+    expected_hash = hashlib.sha256(content.encode()).hexdigest()
+    doc = AnonymizedDocument(source_id=expected_hash, content="[EMAIL_1]", strategy="masking")
     svc, repo = _make_service([], doc)
 
     strategy = AsyncMock()
@@ -115,7 +116,7 @@ async def test_anonymize_source_hash_is_sha256_of_content() -> None:
     await svc.anonymize(content, strategy=strategy, user_id=_USER_ID)
 
     entry = repo.created[0]
-    assert entry.source_hash == hashlib.sha256(content.encode()).hexdigest()
+    assert entry.source_hash == doc.source_id
 
 
 async def test_anonymize_returns_strategy_result() -> None:

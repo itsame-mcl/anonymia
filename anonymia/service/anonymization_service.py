@@ -1,4 +1,3 @@
-import hashlib
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -35,7 +34,7 @@ class AnonymizationService:
         detection = await self._detection_service.detect_all(content)
         doc = await strategy.apply(content, detection.spans)
 
-        source_hash = hashlib.sha256(content.encode()).hexdigest()
+        source_hash = doc.source_id
         pii_summary = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
 
         entry = AuditEntry(

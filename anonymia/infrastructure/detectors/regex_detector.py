@@ -130,6 +130,9 @@ _RULES: list[_Rule] = [
 
 # ── Détecteur ────────────────────────────────────────────────────────────────
 
+DETECTOR_NAME: str = "regex"
+
+
 class RegexDetector:
     """Détecte les PII à format fixe par expressions régulières.
 
@@ -142,7 +145,7 @@ class RegexDetector:
     """
 
     def name(self) -> str:
-        return "regex"
+        return DETECTOR_NAME
 
     async def detect(self, content: str) -> list[PIISpan]:
         """Détecte toutes les PII regex dans `content`.

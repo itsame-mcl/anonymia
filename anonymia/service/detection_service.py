@@ -4,7 +4,7 @@ import logging
 from anonymia.service.entities.detection_result import DetectionResult
 from anonymia.service.entities.pii import PIISpan
 from anonymia.service.interfaces.injection_judge import JudgeVerdict
-from anonymia.service.interfaces.pii_detector import PIIDetector
+from anonymia.service.interfaces.pii_detector import InjectionAwareDetector, PIIDetector
 
 logger = logging.getLogger(__name__)
 
@@ -52,21 +52,16 @@ class DetectionService:
         return [d.name() for d in self._detectors]
 
     def has_llm(self) -> bool:
-        """True si au moins un détecteur LLM (avec trace) est configuré."""
-        return any(
-            hasattr(d, "injection_threats") and hasattr(d, "judge_verdict")
-            for d in self._detectors
-        )
+        """True si au moins un détecteur LLM (InjectionAwareDetector) est configuré."""
+        return any(isinstance(d, InjectionAwareDetector) for d in self._detectors)
 
     def get_llm_trace(self) -> tuple[list[str], JudgeVerdict | None]:
         """Retourne la trace de sécurité du détecteur LLM après detect_all().
 
-        Utilise le duck typing : fonctionne avec tout détecteur exposant
-        `injection_threats()` et `judge_verdict()`, sans importer LLMDetector.
-        Retourne ([], None) si aucun détecteur LLM n'est présent.
+        Retourne ([], None) si aucun InjectionAwareDetector n'est présent.
         """
         for d in self._detectors:
-            if hasattr(d, "injection_threats") and hasattr(d, "judge_verdict"):
+            if isinstance(d, InjectionAwareDetector):
                 return d.injection_threats(), d.judge_verdict()
         return [], None
 
@@ -105,6 +100,7 @@ class DetectionService:
         )
 
         spans: list[PIISpan] = []
+        injection = False
         for detector, result in zip(detectors, results, strict=True):
             if isinstance(result, Exception):
                 logger.warning(
@@ -114,12 +110,8 @@ class DetectionService:
                 )
             else:
                 spans.extend(result)
-
-        injection = any(
-            d.injection_detected()
-            for d in detectors
-            if hasattr(d, "injection_detected")
-        )
+                if isinstance(detector, InjectionAwareDetector) and detector.injection_detected():
+                    injection = True
         raw = tuple(sorted(spans, key=lambda s: s.start))
         return DetectionResult(
             spans=tuple(_resolve_overlaps(spans)),

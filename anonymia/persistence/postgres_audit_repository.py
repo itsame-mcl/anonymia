@@ -52,7 +52,6 @@ class PostgresAuditRepository:
                         entry.strategy,
                     ),
                 )
-                await self._conn.commit()
         except psycopg.Error as exc:
             raise PersistenceError("Erreur lors de la création de l'entrée d'audit") from exc
 

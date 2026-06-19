@@ -38,6 +38,17 @@ from anonymia.service.interfaces.anonymization_strategy import AnonymizationStra
 router = APIRouter(tags=["detection"])
 
 
+def _to_span_out(s: PIISpan) -> PIISpanOut:
+    return PIISpanOut(
+        type=s.type,
+        start=s.start,
+        end=s.end,
+        text=s.text,
+        confidence=s.confidence,
+        detector_name=s.detector_name,
+    )
+
+
 def _select_strategy(name: str, llm_client: object = None) -> AnonymizationStrategy:
     """Résout le nom de stratégie en instance, en injectant le LLM si requis."""
     match name:
@@ -84,19 +95,7 @@ async def detect(
     result = await detection_service.detect_all(
         body.content, enabled_detectors=body.enabled_detectors
     )
-    return DetectResponse(
-        spans=[
-            PIISpanOut(
-                type=s.type,
-                start=s.start,
-                end=s.end,
-                text=s.text,
-                confidence=s.confidence,
-                detector_name=s.detector_name,
-            )
-            for s in result.spans
-        ]
-    )
+    return DetectResponse(spans=[_to_span_out(s) for s in result.spans])
 
 
 @router.post("/detect/trace", response_model=TraceResponse)
@@ -129,22 +128,10 @@ async def detect_trace(
     doc = await strategy.apply(body.content, list(detection.spans))
 
     # Trace FO3 : fallback déclenché et PII ayant fui (supervisor only)
-    llm_anon_fallback = doc.strategy == "llm_direct_fallback"
-    llm_anon_leaks: list[str] = []
-    if hasattr(strategy, "last_verification") and strategy.last_verification is not None:
-        llm_anon_leaks = strategy.last_verification.leaks
+    llm_anon_fallback = doc.used_fallback
+    llm_anon_leaks = doc.leaks
 
     pii_count = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
-
-    def _to_span_out(s: PIISpan) -> PIISpanOut:
-        return PIISpanOut(
-            type=s.type,
-            start=s.start,
-            end=s.end,
-            text=s.text,
-            confidence=s.confidence,
-            detector_name=s.detector_name,
-        )
 
     return TraceResponse(
         detectors_active=detectors_active,
@@ -186,5 +173,5 @@ async def anonymize(
         content=doc.content,
         strategy=doc.strategy,
         pii_count=doc.pii_count,
-        llm_anon_fallback=(doc.strategy == "llm_direct_fallback"),
+        llm_anon_fallback=doc.used_fallback,
     )

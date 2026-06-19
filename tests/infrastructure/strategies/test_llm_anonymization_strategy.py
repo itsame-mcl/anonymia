@@ -82,17 +82,17 @@ async def test_success_pii_count_from_input_spans() -> None:
     assert doc.pii_count == {PIIType.EMAIL: 1}
 
 
-async def test_success_verification_stored() -> None:
+async def test_success_no_fallback_no_leaks() -> None:
     content = "alice@example.fr"
     spans = [_span(PIIType.EMAIL, 0, 16, "alice@example.fr")]
     strategy = _make_strategy(
         llm_response={"anonymized": "jean.martin@example.fr"}
     )
 
-    await strategy.apply(content, spans)
+    doc = await strategy.apply(content, spans)
 
-    assert strategy.last_verification is not None
-    assert strategy.last_verification.is_valid
+    assert doc.used_fallback is False
+    assert doc.leaks == []
 
 
 # ── Fallback LLM indisponible ─────────────────────────────────────────────────
@@ -109,10 +109,11 @@ async def test_fallback_on_llm_unavailable() -> None:
     assert "[EMAIL_1]" in doc.content
 
 
-async def test_fallback_last_verification_is_none_on_llm_unavailable() -> None:
+async def test_fallback_used_fallback_true_on_llm_unavailable() -> None:
     strategy = _make_strategy(llm_raises=LLMUnavailableError("timeout"))
-    await strategy.apply("alice@example.fr", [_span(PIIType.EMAIL, 0, 16, "alice@example.fr")])
-    assert strategy.last_verification is None
+    doc = await strategy.apply("alice@example.fr", [_span(PIIType.EMAIL, 0, 16, "alice@example.fr")])
+    assert doc.used_fallback is True
+    assert doc.leaks == []
 
 
 # ── Fallback vérification oracle ──────────────────────────────────────────────
@@ -133,18 +134,17 @@ async def test_fallback_when_oracle_pii_survives_in_output() -> None:
     assert "alice@example.fr" not in doc.content
 
 
-async def test_fallback_leaks_recorded_in_verification() -> None:
+async def test_fallback_leaks_recorded_in_doc() -> None:
     content = "alice@example.fr"
     spans = [_span(PIIType.EMAIL, 0, 16, "alice@example.fr")]
     strategy = _make_strategy(
         llm_response={"anonymized": "alice@example.fr"}  # fuite
     )
 
-    await strategy.apply(content, spans)
+    doc = await strategy.apply(content, spans)
 
-    assert strategy.last_verification is not None
-    assert not strategy.last_verification.is_valid
-    assert "alice@example.fr" in strategy.last_verification.leaks
+    assert doc.used_fallback is True
+    assert "alice@example.fr" in doc.leaks
 
 
 async def test_fallback_on_empty_llm_output() -> None:

@@ -42,6 +42,37 @@ class FakeUserRepository:
     async def get_password_hash(self, username: str) -> str | None:
         return self._hashes.get(username)
 
+    async def find_all(self) -> list[User]:
+        return list(self._users.values())
+
+    async def update(
+        self,
+        user_id: uuid.UUID,
+        *,
+        role: UserRole | None = None,
+        is_active: bool | None = None,
+    ) -> User | None:
+        for uname, u in self._users.items():
+            if u.id == user_id:
+                from dataclasses import replace
+
+                updated = replace(
+                    u,
+                    role=role if role is not None else u.role,
+                    is_active=is_active if is_active is not None else u.is_active,
+                )
+                self._users[uname] = updated
+                return updated
+        return None
+
+    async def delete(self, user_id: uuid.UUID) -> bool:
+        for uname, u in list(self._users.items()):
+            if u.id == user_id:
+                del self._users[uname]
+                self._hashes.pop(uname, None)
+                return True
+        return False
+
 
 # Vérifie à la construction que FakeUserRepository respecte le protocole.
 assert isinstance(FakeUserRepository(), UserRepository)

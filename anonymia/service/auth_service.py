@@ -58,13 +58,17 @@ class AuthService:
         self._token_expire_minutes = token_expire_minutes
 
     async def register(self, username: str, password: str) -> User:
-        """Crée un compte utilisateur avec le rôle USER.
+        """Crée un compte utilisateur public avec le rôle USER."""
+        return await self.create_user(username, password, UserRole.USER)
+
+    async def create_user(self, username: str, password: str, role: UserRole) -> User:
+        """Crée un compte avec le rôle spécifié (usage admin).
 
         Lève AuthenticationError si le nom d'utilisateur est déjà pris.
         """
         password_hash = _hash_password(password)
         try:
-            return await self._repo.create(username, password_hash, UserRole.USER)
+            return await self._repo.create(username, password_hash, role)
         except PersistenceError as exc:
             raise AuthenticationError(str(exc)) from exc
 

@@ -1,7 +1,7 @@
 """Point d'entrée du dashboard Anonymia.
 
-Page de connexion : stocke le JWT et le rôle dans st.session_state.
-La navigation vers les autres pages est automatiquement gérée par Streamlit
+Page de connexion et d'enregistrement : stocke le JWT et le rôle dans
+st.session_state. La navigation vers les autres pages est gérée par Streamlit
 (dossier pages/).
 
 Lancement :
@@ -35,20 +35,46 @@ def _do_login(username: str, password: str) -> None:
 
 def _show_login() -> None:
     st.title("🔏 Anonymia")
-    st.subheader("Connexion")
 
-    with st.form("login_form"):
-        username = st.text_input("Identifiant")
-        password = st.text_input("Mot de passe", type="password")
-        submitted = st.form_submit_button("Se connecter")
+    tab_login, tab_register = st.tabs(["Connexion", "Créer un compte"])
 
-    if submitted:
-        if not username or not password:
-            st.warning("Renseignez votre identifiant et votre mot de passe.")
-        else:
-            _do_login(username, password)
-            if "token" in st.session_state:
-                st.rerun()
+    with tab_login:
+        with st.form("login_form"):
+            username = st.text_input("Identifiant")
+            password = st.text_input("Mot de passe", type="password")
+            login_submitted = st.form_submit_button("Se connecter", use_container_width=True)
+
+        if login_submitted:
+            if not username or not password:
+                st.warning("Renseignez votre identifiant et votre mot de passe.")
+            else:
+                _do_login(username, password)
+                if "token" in st.session_state:
+                    st.rerun()
+
+    with tab_register:
+        st.caption("Créez un compte utilisateur pour accéder à l'anonymisation de documents.")
+        with st.form("register_form"):
+            reg_username = st.text_input("Identifiant souhaité")
+            reg_password = st.text_input(
+                "Mot de passe", type="password", help="8 caractères minimum"
+            )
+            reg_password2 = st.text_input("Confirmer le mot de passe", type="password")
+            reg_submitted = st.form_submit_button("Créer mon compte", use_container_width=True)
+
+        if reg_submitted:
+            if not reg_username or not reg_password:
+                st.warning("Renseignez un identifiant et un mot de passe.")
+            elif reg_password != reg_password2:
+                st.error("Les mots de passe ne correspondent pas.")
+            else:
+                try:
+                    _client.register(reg_username, reg_password)
+                    st.success(
+                        "✅ Compte créé avec succès ! Rendez-vous dans l'onglet **Connexion**."
+                    )
+                except Exception as exc:
+                    st.error(f"Création échouée : {exc}")
 
 
 def _show_home() -> None:
@@ -58,15 +84,23 @@ def _show_home() -> None:
     st.title("🔏 Anonymia — Dashboard")
     st.write(f"Connecté en tant que **{username}** (rôle : `{role}`)")
 
-    st.markdown("""
-Utilisez la barre de navigation à gauche pour accéder aux pages :
+    nav_lines = [
+        "Utilisez la barre de navigation à gauche pour accéder aux pages :\n",
+        "- **🧪 Playground** — anonymisez un document",
+        "- **⚙️ Préférences** — personnalisez vos paramètres par défaut",
+    ]
+    if role in ("supervisor", "admin"):
+        nav_lines += [
+            "- **📊 Tableau de bord** — visualisation de l'activité *(superviseur)*",
+            "- **🔬 Comparaison** — comparez les détecteurs *(superviseur)*",
+        ]
+    if role == "admin":
+        nav_lines.append("- **👑 Administration** — gestion des comptes *(admin)*")
 
-- **📊 Tableau de bord** — visualisation de l'activité d'anonymisation *(superviseur)*
-- **🧪 Playground** — analysez un texte étape par étape *(superviseur)*
-""")
+    st.markdown("\n".join(nav_lines))
 
     if st.button("Se déconnecter"):
-        for key in ("token", "username", "role"):
+        for key in ("token", "username", "role", "preferences"):
             st.session_state.pop(key, None)
         st.rerun()
 

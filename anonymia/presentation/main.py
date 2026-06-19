@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
 from anonymia.persistence.database import bootstrap_admin, bootstrap_schema, create_pool
-from anonymia.presentation.routes import audit, auth, detection
+from anonymia.presentation.routes import admin, audit, auth, detection, preferences
 from anonymia.settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -84,6 +84,8 @@ def create_app(*, lifespan: bool = True) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(detection.router)
     app.include_router(audit.router)
+    app.include_router(admin.router)
+    app.include_router(preferences.router)
     return app
 
 

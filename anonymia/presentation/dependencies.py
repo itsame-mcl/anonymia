@@ -12,6 +12,9 @@ from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
+from anonymia.persistence.postgres_user_preferences_repository import (
+    PostgresUserPreferencesRepository,
+)
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.audit_service import AuditService
@@ -42,6 +45,12 @@ def get_audit_repository(
     conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
 ) -> PostgresAuditRepository:
     return PostgresAuditRepository(conn)
+
+
+def get_preferences_repository(
+    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
+) -> PostgresUserPreferencesRepository:
+    return PostgresUserPreferencesRepository(conn)
 
 
 def get_auth_service(
@@ -120,13 +129,22 @@ async def get_current_user(
 async def require_supervisor(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> CurrentUser:
-    """Vérifie que l'utilisateur a le rôle supervisor ou admin.
-
-    Lève 403 sinon.
-    """
+    """Vérifie que l'utilisateur a le rôle supervisor ou admin. Lève 403 sinon."""
     if current_user.role not in (UserRole.SUPERVISOR, UserRole.ADMIN):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès réservé aux superviseurs.",
+        )
+    return current_user
+
+
+async def require_admin(
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> CurrentUser:
+    """Vérifie que l'utilisateur a le rôle admin. Lève 403 sinon."""
+    if current_user.role is not UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accès réservé aux administrateurs.",
         )
     return current_user

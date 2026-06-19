@@ -16,6 +16,7 @@ class User:
     username: str
     role: UserRole
     created_at: datetime
+    is_active: bool = True
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

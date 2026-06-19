@@ -104,11 +104,7 @@ class AnonymiaClient:
         strategy: str = "masking",
         enabled_detectors: list[str] | None = None,
     ) -> dict:
-        """Lance la trace complète du pipeline (supervisor uniquement).
-
-        Retourne detectors_active, injection_threats, llm_judge_verdict, spans,
-        raw_spans, anonymized, strategy, pii_count.
-        """
+        """Lance la trace complète du pipeline (supervisor uniquement)."""
         body: dict = {"content": content, "strategy": strategy}
         if enabled_detectors is not None:
             body["enabled_detectors"] = enabled_detectors
@@ -120,3 +116,114 @@ class AnonymiaClient:
             )
             resp.raise_for_status()
             return resp.json()
+
+    def anonymize(
+        self,
+        token: str,
+        content: str,
+        strategy: str = "masking",
+        enabled_detectors: list[str] | None = None,
+    ) -> dict:
+        """Anonymise un texte (accessible à tous les utilisateurs authentifiés)."""
+        body: dict = {"content": content, "strategy": strategy}
+        if enabled_detectors is not None:
+            body["enabled_detectors"] = enabled_detectors
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.post(
+                f"{self._base}/anonymize",
+                json=body,
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def register(self, username: str, password: str) -> dict:
+        """Crée un compte utilisateur public (rôle user)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.post(
+                f"{self._base}/auth/register",
+                json={"username": username, "password": password},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def get_preferences(self, token: str) -> dict:
+        """Retourne les préférences de l'utilisateur connecté."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(
+                f"{self._base}/users/preferences",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def set_preferences(
+        self,
+        token: str,
+        default_strategy: str,
+        default_detectors: list[str] | None = None,
+    ) -> dict:
+        """Sauvegarde les préférences de l'utilisateur connecté."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.put(
+                f"{self._base}/users/preferences",
+                json={"default_strategy": default_strategy, "default_detectors": default_detectors},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def admin_list_users(self, token: str) -> list[dict]:
+        """Liste tous les comptes (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(
+                f"{self._base}/admin/users",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def admin_create_user(
+        self, token: str, username: str, password: str, role: str = "user"
+    ) -> dict:
+        """Crée un compte avec le rôle spécifié (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.post(
+                f"{self._base}/admin/users",
+                json={"username": username, "password": password, "role": role},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def admin_update_user(
+        self,
+        token: str,
+        user_id: str,
+        *,
+        role: str | None = None,
+        is_active: bool | None = None,
+    ) -> dict:
+        """Modifie le rôle ou l'état d'un compte (admin uniquement)."""
+        body: dict = {}
+        if role is not None:
+            body["role"] = role
+        if is_active is not None:
+            body["is_active"] = is_active
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.patch(
+                f"{self._base}/admin/users/{user_id}",
+                json=body,
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def admin_delete_user(self, token: str, user_id: str) -> None:
+        """Supprime un compte et ses données associées (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.delete(
+                f"{self._base}/admin/users/{user_id}",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()

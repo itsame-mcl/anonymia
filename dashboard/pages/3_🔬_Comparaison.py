@@ -282,7 +282,8 @@ annotations = _resolve_annotations(text, annotation_rows)
 if not annotations:
     st.warning(
         "Aucune annotation valide. "
-        "Vérifiez que le texte saisi correspond exactement au texte source (casse et espaces inclus)."
+        "Vérifiez que le texte saisi correspond exactement "
+        "au texte source (casse et espaces inclus)."
     )
     st.stop()
 

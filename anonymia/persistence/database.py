@@ -19,11 +19,12 @@ def create_pool(dsn: str, *, min_size: int = 1, max_size: int = 10) -> AsyncConn
 
 
 async def bootstrap_schema(conn: AsyncConnection[Any]) -> None:
-    """Applique 001_initial.sql (idempotent — CREATE TABLE IF NOT EXISTS)."""
-    script = (_MIGRATIONS_DIR / "001_initial.sql").read_text(encoding="utf-8")
-    await conn.execute(script)
+    """Applique toutes les migrations SQL dans l'ordre (idempotentes)."""
+    migrations = sorted(_MIGRATIONS_DIR.glob("*.sql"))
+    for migration in migrations:
+        await conn.execute(migration.read_text(encoding="utf-8"))
     await conn.commit()
-    logger.info("Schéma Postgres initialisé.")
+    logger.info("Schéma Postgres initialisé (%d migrations).", len(migrations))
 
 
 async def bootstrap_admin(

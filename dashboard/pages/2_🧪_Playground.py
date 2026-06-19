@@ -1,11 +1,18 @@
-"""Playground interactif — trace complète du pipeline Anonymia.
+"""Playground Anonymia.
 
-Soumet un texte à l'API et affiche le résultat en trois panneaux :
-- Sécurité LLM : filtre d'injection, verdict du juge, fallback FO3
-- PII détectées : texte original avec surlignage par type et détecteur
-- Résultat : texte anonymisé et décompte des PII remplacées
+Accessible à tous les utilisateurs authentifiés.
 
-Réservé aux superviseurs (l'endpoint /detect/trace l'exige côté API).
+Comportement différencié selon le rôle (polymorphisme de présentation) :
+
+- **Superviseur / Admin** → appel à /detect/trace : trace complète du
+  pipeline (filtre d'injection, spans par détecteur, verdict du juge LLM,
+  indicateur de fallback).
+- **Utilisateur** → appel à /anonymize : résultat simplifié (texte
+  anonymisé + décompte des remplacements), sans exposer les mécanismes
+  internes.
+
+Les préférences utilisateur (stratégie par défaut, détecteurs) sont
+chargées depuis l'API et pré-remplissent le formulaire.
 """
 
 import html
@@ -25,14 +32,24 @@ if "token" not in st.session_state:
     st.warning("Veuillez vous connecter depuis la page d'accueil.")
     st.stop()
 
-if st.session_state.get("role") not in ("supervisor", "admin"):
-    st.error("Accès réservé aux superviseurs.")
-    st.stop()
-
 token: str = st.session_state["token"]
+role: str = st.session_state.get("role", "user")
+is_supervisor: bool = role in ("supervisor", "admin")
 client = AnonymiaClient()
 
-# ── Couleurs par type de PII ──────────────────────────────────────────────────
+# ── Préférences (chargées une fois par session) ───────────────────────────────
+
+if "preferences" not in st.session_state:
+    try:
+        st.session_state["preferences"] = client.get_preferences(token)
+    except Exception:
+        st.session_state["preferences"] = {"default_strategy": "masking", "default_detectors": None}
+
+prefs: dict = st.session_state["preferences"]
+_default_strategy: str = prefs.get("default_strategy", "masking")
+_default_detectors: list[str] | None = prefs.get("default_detectors")
+
+# ── Couleurs et badges ────────────────────────────────────────────────────────
 
 _PII_COLORS: dict[str, str] = {
     "EMAIL": "#AED6F1",
@@ -54,6 +71,20 @@ _DETECTOR_BADGE: dict[str, str] = {
     "spacy": "🏷️",
 }
 
+_STRATEGIES = ["masking", "pseudonymization", "llm_direct"]
+
+
+def _strategy_label(s: str) -> str:
+    match s:
+        case "masking":
+            return "Masquage [TYPE_N]"
+        case "pseudonymization":
+            return "Pseudonymisation cohérente"
+        case "llm_direct":
+            return "Anonymisation directe par LLM"
+        case _:
+            return s
+
 
 def _overlapping_detectors(span: dict, raw_spans: list[dict]) -> list[str]:
     """Détecteurs ayant produit un span chevauchant `span` (avant résolution)."""
@@ -67,12 +98,7 @@ def _overlapping_detectors(span: dict, raw_spans: list[dict]) -> list[str]:
 
 
 def _highlight_text(content: str, spans: list[dict], raw_spans: list[dict]) -> str:
-    """HTML avec spans mis en évidence.
-
-    Chaque span fusionné affiche les badges de TOUS les détecteurs qui ont
-    voté pour lui (via raw_spans), y compris ceux éliminés par la résolution
-    des chevauchements (confiance plus faible).
-    """
+    """HTML avec spans mis en évidence, badges de tous les détecteurs ayant voté."""
     if not spans:
         return f"<pre style='white-space:pre-wrap'>{html.escape(content)}</pre>"
 
@@ -114,23 +140,15 @@ def _highlight_text(content: str, spans: list[dict], raw_spans: list[dict]) -> s
 # ── Interface ─────────────────────────────────────────────────────────────────
 
 st.title("🧪 Playground")
-st.caption(
-    "Soumettez un texte pour observer chaque étape du pipeline : "
-    "filtre d'injection, détection des PII et anonymisation."
-)
+if is_supervisor:
+    st.caption(
+        "Soumettez un texte pour observer chaque étape du pipeline : "
+        "filtre d'injection, détection des PII et anonymisation."
+    )
+else:
+    st.caption("Soumettez un document pour obtenir une version anonymisée.")
 
-
-def _strategy_label(s: str) -> str:
-    match s:
-        case "masking":
-            return "Masquage [TYPE_N]"
-        case "pseudonymization":
-            return "Pseudonymisation cohérente"
-        case "llm_direct":
-            return "Anonymisation directe par LLM (FO3)"
-        case _:
-            return s
-
+_default_index = _STRATEGIES.index(_default_strategy) if _default_strategy in _STRATEGIES else 0
 
 with st.form("playground_form"):
     content = st.text_area(
@@ -140,8 +158,9 @@ with st.form("playground_form"):
     )
     strategy = st.radio(
         "Stratégie d'anonymisation",
-        options=["masking", "pseudonymization", "llm_direct"],
+        options=_STRATEGIES,
         format_func=_strategy_label,
+        index=_default_index,
         horizontal=True,
     )
     submitted = st.form_submit_button("▶ Analyser", use_container_width=True)
@@ -153,18 +172,40 @@ if not content.strip():
     st.warning("Le texte ne peut pas être vide.")
     st.stop()
 
-# ── Appel API ─────────────────────────────────────────────────────────────────
+# ── Appel API (branché sur le rôle) ──────────────────────────────────────────
 
 with st.spinner("Analyse en cours…"):
     try:
-        result = client.detect_trace(token, content, strategy=strategy)
+        if is_supervisor:
+            result = client.detect_trace(token, content, strategy=strategy)
+        else:
+            result = client.anonymize(token, content, strategy=strategy)
     except Exception as exc:
         st.error(f"Erreur lors de l'analyse : {exc}")
         st.stop()
 
 st.divider()
 
-# ── Trois colonnes de résultats ───────────────────────────────────────────────
+# ── Vue simplifiée (utilisateurs) ────────────────────────────────────────────
+
+if not is_supervisor:
+    anonymized: str = result.get("anonymized", "")
+    pii_count: dict = result.get("pii_count", {})
+    total = sum(pii_count.values())
+
+    st.subheader("✅ Document anonymisé")
+    st.text_area("", value=anonymized, height=250, disabled=True, label_visibility="collapsed")
+
+    if total:
+        st.info(
+            f"**{total} donnée(s) personnelle(s)** remplacée(s) "
+            f"— stratégie : {_strategy_label(strategy)}"
+        )
+    else:
+        st.info("Aucune donnée personnelle détectée dans ce texte.")
+    st.stop()
+
+# ── Vue trace complète (superviseurs / admins) ────────────────────────────────
 
 col_sec, col_pii, col_anon = st.columns([1, 2, 1], gap="large")
 
@@ -181,12 +222,8 @@ with col_sec:
         "🔤 **regex** — "
         + ("✅ actif" if detectors_active.get("regex", True) else "⬜ inactif")
     )
-    st.markdown(
-        "🤖 **LLM** — " + ("✅ actif" if llm_active else "⬜ inactif")
-    )
-    st.markdown(
-        "🏷️ **spaCy** — " + ("✅ actif" if spacy_active else "⬜ inactif")
-    )
+    st.markdown("🤖 **LLM** — " + ("✅ actif" if llm_active else "⬜ inactif"))
+    st.markdown("🏷️ **spaCy** — " + ("✅ actif" if spacy_active else "⬜ inactif"))
 
     if llm_active:
         st.markdown("---")
@@ -217,12 +254,12 @@ with col_sec:
         else:
             st.markdown("🔎 Juge LLM : non configuré")
 
-    # ── Indicateur de fallback FO3 ─────────────────────────────────────────
+    # ── Indicateur de fallback anonymisation LLM ───────────────────────────
 
     result_strategy: str = result.get("strategy", "")
     if result_strategy in ("llm_direct", "llm_direct_fallback"):
         st.markdown("---")
-        st.markdown("**🤖 Anonymisation directe (FO3)**")
+        st.markdown("**🤖 Anonymisation directe par LLM**")
 
         if result.get("llm_anon_fallback", False):
             leaks: list[str] = result.get("llm_anon_leaks", [])
@@ -298,8 +335,7 @@ with col_pii:
             with tab_raw:
                 st.caption(
                     "Tous les spans produits par chaque détecteur, avant résolution "
-                    "des chevauchements. Permet de voir ce que chaque détecteur "
-                    "a trouvé indépendamment."
+                    "des chevauchements."
                 )
                 for det_name, badge in _DETECTOR_BADGE.items():
                     det_spans = [r for r in raw_spans if r.get("detector_name") == det_name]
@@ -323,18 +359,18 @@ with col_pii:
 with col_anon:
     st.subheader("✅ Résultat")
 
-    anonymized: str = result.get("anonymized", "")
+    anonymized_text: str = result.get("anonymized", "")
     st.text_area(
         "Texte anonymisé",
-        value=anonymized,
+        value=anonymized_text,
         height=200,
         disabled=True,
     )
 
-    pii_count: dict = result.get("pii_count", {})
-    if pii_count:
+    pii_count_sup: dict = result.get("pii_count", {})
+    if pii_count_sup:
         st.markdown("**PII remplacées**")
-        for pii_type, count in sorted(pii_count.items()):
+        for pii_type, count in sorted(pii_count_sup.items()):
             color = _PII_COLORS.get(pii_type, "#EAECEE")
             st.markdown(
                 f'<span style="background:{color};border-radius:3px;'

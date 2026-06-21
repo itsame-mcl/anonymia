@@ -87,9 +87,9 @@ Synthèse :
 - F4 : Journalisation et consultation
 - F5 : Sécurisation du détecteur LLM (prompt système, anti-injection, vérification d'output)
 - FO1 : Détecteur spaCy NER
-- FO2 : Comparaison interactive des détecteurs
-- FO3 : Mode anonymisation directe par LLM
-- FO4 : Tableau de bord visuel
+- FO2 : Anonymisation directe par LLM
+- FO3 : Juge d'injection LLM
+- FO4 : Tableau de bord visuel (Streamlit), inclut les métriques par détecteur (TP/FP/FN) dans le Playground
 - FO5 : Pseudonymisation réversible chiffrée
 
 ## Discipline de développement

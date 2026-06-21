@@ -154,7 +154,7 @@ injection_attempt BOOLEAN DEFAULT false,
 de consultation).*
 
 **Partie 2 §D UML cas d'utilisation** : l'acteur `Admin` apparaît déjà
-(UC7 Comparaison, UC8 Gestion utilisateurs) — **la partie 1 et la partie 2
+(UC7 Métriques détecteurs (dans le Playground), UC8 Gestion utilisateurs) — **la partie 1 et la partie 2
 sont donc inconsistantes entre elles**.
 
 ### Ce que fait l'implémentation
@@ -527,7 +527,7 @@ Mettre à jour le critère :
 
 La **Partie 1** dit « deux rôles : utilisateur et superviseur ».
 Le **§D UML cas d'utilisation** (Partie 2) fait déjà apparaître un acteur
-`Admin` (UC7 Comparaison, UC8 Gestion utilisateurs).
+`Admin` (UC7 Métriques détecteurs (dans le Playground), UC8 Gestion utilisateurs).
 
 ### Ce que fait l'implémentation
 

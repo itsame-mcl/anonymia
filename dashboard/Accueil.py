@@ -86,13 +86,13 @@ def _show_home() -> None:
 
     nav_lines = [
         "Utilisez la barre de navigation à gauche pour accéder aux pages :\n",
-        "- **🧪 Playground** — anonymisez un document",
+        "- **🧪 Playground** — anonymisez un document"
+        + (" *(superviseur : trace complète + métriques par détecteur)*" if role in ("supervisor", "admin") else ""),
         "- **⚙️ Préférences** — personnalisez vos paramètres par défaut",
     ]
     if role in ("supervisor", "admin"):
         nav_lines += [
             "- **📊 Tableau de bord** — visualisation de l'activité *(superviseur)*",
-            "- **🔬 Comparaison** — comparez les détecteurs *(superviseur)*",
         ]
     if role == "admin":
         nav_lines.append("- **👑 Administration** — gestion des comptes *(admin)*")

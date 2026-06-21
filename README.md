@@ -188,9 +188,9 @@ curl http://localhost:8000/detect/detectors \
 | F4 | Journal d'audit (hash SHA-256, filtres superviseur) | Disponible |
 | F5 | Sécurisation LLM (prompt strict, anti-injection, vérification sortie) | Disponible |
 | FO1 | Détecteur NER spaCy (`fr_core_news_lg`) | Disponible (`SPACY_ENABLED=true`) |
-| FO2 | Comparaison interactive des détecteurs (TP/FP/FN) | Dashboard |
-| FO3 | Anonymisation directe par LLM | Disponible (`llm_direct`) |
-| FO4 | Tableau de bord visuel (Streamlit) | Dashboard |
+| FO2 | Anonymisation directe par LLM | Disponible (`llm_direct`) |
+| FO3 | Juge d'injection LLM | Disponible |
+| FO4 | Tableau de bord visuel (Streamlit) + métriques détecteurs dans le Playground | Dashboard |
 
 ---
 

@@ -17,7 +17,8 @@ from anonymia.service.entities.user import User, UserRole
 from anonymia.service.exceptions import PersistenceError
 from anonymia.settings import Settings, get_settings
 
-_TEST_SECRET = "test-secret"
+# ≥ 32 octets : PyJWT avertit en dessous (RFC 7518 §3.2, HMAC-SHA256)
+_TEST_SECRET = "test-secret-key-32-bytes-minimum-ok"
 
 
 class FakeUserRepository:

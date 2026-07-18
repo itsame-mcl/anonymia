@@ -16,8 +16,7 @@ dependencies = [
     "psycopg[binary,pool]>=3.1",
     # Sécurité
     "bcrypt>=4.1",
-    "cryptography>=42",
-    "python-jose[cryptography]>=3.3",
+    "pyjwt>=2.8",
     # LLM (client API OpenAI-compatible : SSPCloud ou Ollama)
     "openai>=1.30",
     # Validation des schémas d'entrée/sortie

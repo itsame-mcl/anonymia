@@ -6,8 +6,8 @@ Illustre comment tester la logique métier d'authentification de façon isolée.
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import jwt
 import pytest
-from jose import jwt
 
 from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import CurrentUser, User, UserRole
@@ -78,7 +78,8 @@ class FakeUserRepository:
 assert isinstance(FakeUserRepository(), UserRepository)
 
 
-_SECRET = "test-secret-key-for-unit-tests"
+# ≥ 32 octets : PyJWT avertit en dessous (RFC 7518 §3.2, HMAC-SHA256)
+_SECRET = "test-secret-key-for-unit-tests-ok"
 _ALGO = "HS256"
 _EXPIRE = 60
 
@@ -162,7 +163,7 @@ def test_decode_token_invalid_raises_authentication_error() -> None:
 def test_decode_token_wrong_secret_raises_authentication_error() -> None:
     svc_b = AuthService(
         repo=FakeUserRepository(),
-        secret_key="autre-secret",
+        secret_key="autre-secret-de-32-octets-minimum-x",
         algorithm=_ALGO,
         token_expire_minutes=_EXPIRE,
     )
@@ -172,6 +173,6 @@ def test_decode_token_wrong_secret_raises_authentication_error() -> None:
         "role": "user",
         "exp": datetime.now(UTC) + timedelta(minutes=5),
     }
-    token = str(jwt.encode(payload, _SECRET, algorithm=_ALGO))
+    token = jwt.encode(payload, _SECRET, algorithm=_ALGO)
     with pytest.raises(AuthenticationError):
         svc_b.decode_token(token)

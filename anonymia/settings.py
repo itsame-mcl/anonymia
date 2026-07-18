@@ -10,7 +10,7 @@ _INSECURE_DEFAULT_KEY = "changeme-generate-a-strong-key-in-production"
 
 class Settings(BaseSettings):
     database_url: str = "postgresql://anonymia:anonymia@localhost:5432/anonymia"
-    secret_key: str = _INSECURE_DEFAULT_KEY
+    secret_key: SecretStr = SecretStr(_INSECURE_DEFAULT_KEY)
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     bootstrap_db: bool = False
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _warn_insecure_defaults(self) -> "Settings":
-        if self.secret_key == _INSECURE_DEFAULT_KEY:
+        if self.secret_key.get_secret_value() == _INSECURE_DEFAULT_KEY:
             _logger.critical(
                 "SECRET_KEY utilise la valeur par défaut non sécurisée — "
                 "définissez SECRET_KEY dans votre .env avant tout déploiement."

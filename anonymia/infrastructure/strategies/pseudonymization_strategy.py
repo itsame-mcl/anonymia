@@ -110,17 +110,20 @@ class PseudonymizationStrategy:
                 strategy=self.name(),
             )
 
-        mapping: dict[str, str] = {}
+        # Clé (texte, type) : un même texte détecté sous deux types différents
+        # (ex. « Paris » LOCATION puis ORG) reçoit un pseudonyme par type.
+        mapping: dict[tuple[str, PIIType], str] = {}
         unique_counters: dict[PIIType, int] = {}
 
         def _get_pseudonym(text: str, pii_type: PIIType) -> str:
-            if text in mapping:
-                return mapping[text]
+            key = (text, pii_type)
+            if key in mapping:
+                return mapping[key]
             n = unique_counters.get(pii_type, 0) + 1
             unique_counters[pii_type] = n
             pool = _PSEUDONYMS_BY_TYPE.get(pii_type)
             pseudonym = pool[(n - 1) % len(pool)] if pool else f"[{pii_type}_{n}]"
-            mapping[text] = pseudonym
+            mapping[key] = pseudonym
             return pseudonym
 
         # Passe 1 : assigner les pseudonymes de gauche à droite (compteurs ordonnés)

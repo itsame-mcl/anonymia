@@ -35,7 +35,7 @@ anonymia/
 └── persistence/     # DAO maison
 ```
 
-Règle de dépendance simple : **présentation → service → persistance**. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage via le système d'injection de dépendance de FastAPI. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.**
+Règle de dépendance simple : **présentation → service → persistance**. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage via le système d'injection de dépendance de FastAPI. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.** Exception assumée : `bcrypt` et `pyjwt` dans `auth_service.py` — primitives cryptographiques pures, sans I/O ; la règle vise les dépendances d'infrastructure.
 
 Cette discipline rend le code testable (les services peuvent être testés avec des mocks) et permet le mode dégradé (le LLM peut tomber sans casser le pipeline).
 

@@ -28,7 +28,8 @@ services:
     environment:
       DATABASE_URL: postgresql://anonymia:anonymia@db:5432/anonymia
       BOOTSTRAP_DB: "true"
-      SECRET_KEY: ${SECRET_KEY:-changeme-not-for-production}
+      # Fallback ≥ 32 octets (PyJWT avertit en dessous, RFC 7518 §3.2)
+      SECRET_KEY: ${SECRET_KEY:-changeme-not-for-production-32-bytes-min}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       LLM_ENABLED: ${LLM_ENABLED:-false}

@@ -1,9 +1,17 @@
+"""Service d'authentification (F1).
+
+Exception assumée à la règle « pas de bibliothèque externe dans service/ » :
+bcrypt et PyJWT sont des primitives cryptographiques pures (sans I/O ni état),
+les isoler derrière un port n'apporterait ni testabilité ni mode dégradé.
+La règle vise les dépendances d'infrastructure (psycopg, openai, spaCy…).
+"""
+
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 
 from anonymia.service.entities.user import CurrentUser, User, UserRole
 from anonymia.service.exceptions import AuthenticationError, PersistenceError
@@ -26,7 +34,7 @@ def decode_token(token: str, *, secret_key: str, algorithm: str) -> CurrentUser:
     """
     try:
         payload: dict[str, Any] = jwt.decode(token, secret_key, algorithms=[algorithm])
-    except JWTError as exc:
+    except jwt.PyJWTError as exc:
         raise AuthenticationError("Token invalide ou expiré.") from exc
 
     username = payload.get("sub")
@@ -79,6 +87,10 @@ class AuthService:
         """Vérifie les identifiants et retourne un token JWT Bearer.
 
         Lève AuthenticationError si les identifiants sont incorrects.
+
+        Deux requêtes distinctes (hash puis profil) : choix de lisibilité
+        assumé — chaque méthode du port a une responsabilité unique, et le
+        surcoût d'un aller-retour BDD est négligeable sur un login.
         """
         stored_hash = await self._repo.get_password_hash(username)
         if stored_hash is None or not _verify_password(password, stored_hash):
@@ -102,4 +114,4 @@ class AuthService:
             "role": str(user.role),
             "exp": expire,
         }
-        return str(jwt.encode(payload, self._secret_key, algorithm=self._algorithm))
+        return jwt.encode(payload, self._secret_key, algorithm=self._algorithm)

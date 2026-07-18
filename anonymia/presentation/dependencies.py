@@ -8,9 +8,17 @@ from fastapi.security import OAuth2PasswordBearer
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
 from anonymia.infrastructure.detectors.regex_detector import RegexDetector
 from anonymia.infrastructure.detectors.spacy_detector import SpacyDetector
+from anonymia.infrastructure.llm.anonymization_output_verifier import LLMAnonymizationVerifier
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
+from anonymia.infrastructure.strategies.llm_anonymization_strategy import (
+    LLMAnonymizationStrategy,
+)
+from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
+from anonymia.infrastructure.strategies.pseudonymization_strategy import (
+    PseudonymizationStrategy,
+)
 from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
 from anonymia.persistence.postgres_user_preferences_repository import (
     PostgresUserPreferencesRepository,
@@ -22,6 +30,8 @@ from anonymia.service.auth_service import AuthService, decode_token
 from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.user import CurrentUser, UserRole
 from anonymia.service.exceptions import AuthenticationError
+from anonymia.service.interfaces.anonymization_strategy import AnonymizationStrategy
+from anonymia.service.interfaces.llm_client import LLMClient
 from anonymia.service.interfaces.pii_detector import PIIDetector
 from anonymia.settings import Settings, get_settings
 
@@ -59,7 +69,7 @@ def get_auth_service(
 ) -> AuthService:
     return AuthService(
         repo=repo,
-        secret_key=settings.secret_key,
+        secret_key=settings.secret_key.get_secret_value(),
         algorithm=settings.jwt_algorithm,
         token_expire_minutes=settings.access_token_expire_minutes,
     )
@@ -83,9 +93,42 @@ def get_detection_service(request: Request) -> DetectionService:
     return DetectionService(detectors=detectors)
 
 
-def get_llm_client(request: Request) -> object:
+def get_llm_client(request: Request) -> LLMClient | None:
     """Retourne le client LLM configuré au démarrage, ou None."""
     return getattr(request.app.state, "llm_client", None)
+
+
+def select_strategy(name: str, llm_client: LLMClient | None = None) -> AnonymizationStrategy:
+    """Résout le nom de stratégie en instance, en injectant le LLM si requis.
+
+    Vit ici plutôt que dans les routes : dependencies.py est le seul module
+    de la couche présentation autorisé à instancier des classes concrètes
+    d'infrastructure (composition root).
+    """
+    match name:
+        case "masking":
+            return MaskingStrategy()
+        case "pseudonymization":
+            return PseudonymizationStrategy()
+        case "llm_direct":
+            if llm_client is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=(
+                        "La stratégie 'llm_direct' requiert un LLM configuré"
+                        " (LLM_ENABLED=true)."
+                    ),
+                )
+            return LLMAnonymizationStrategy(
+                client=llm_client,
+                injection_filter=InjectionFilter(),
+                output_verifier=LLMAnonymizationVerifier(),
+            )
+        case _:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Stratégie inconnue : {name!r}.",
+            )
 
 
 def get_anonymization_service(
@@ -115,7 +158,7 @@ async def get_current_user(
     try:
         return decode_token(
             token,
-            secret_key=settings.secret_key,
+            secret_key=settings.secret_key.get_secret_value(),
             algorithm=settings.jwt_algorithm,
         )
     except AuthenticationError as exc:

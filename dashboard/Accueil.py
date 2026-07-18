@@ -84,10 +84,13 @@ def _show_home() -> None:
     st.title("🔏 Anonymia — Dashboard")
     st.write(f"Connecté en tant que **{username}** (rôle : `{role}`)")
 
+    is_supervisor = role in ("supervisor", "admin")
+    playground_suffix = (
+        " *(superviseur : trace complète + métriques par détecteur)*" if is_supervisor else ""
+    )
     nav_lines = [
         "Utilisez la barre de navigation à gauche pour accéder aux pages :\n",
-        "- **🧪 Playground** — anonymisez un document"
-        + (" *(superviseur : trace complète + métriques par détecteur)*" if role in ("supervisor", "admin") else ""),
+        f"- **🧪 Playground** — anonymisez un document{playground_suffix}",
         "- **⚙️ Préférences** — personnalisez vos paramètres par défaut",
     ]
     if role in ("supervisor", "admin"):

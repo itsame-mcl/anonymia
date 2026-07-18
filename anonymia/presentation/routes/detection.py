@@ -158,9 +158,11 @@ async def detect_trace(
 @router.post("/anonymize", response_model=AnonymizeResponse)
 async def anonymize(
     body: AnonymizeRequest,
+    # Auth en premier : les dépendances sont résolues dans l'ordre de la
+    # signature, on ne veut pas ouvrir une connexion BDD avant le contrôle 401.
+    current_user: Annotated[CurrentUser, Depends(get_current_user)],
     anonymization_service: Annotated[AnonymizationService, Depends(get_anonymization_service)],
     llm_client: Annotated[object, Depends(get_llm_client)],
-    current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> AnonymizeResponse:
     strategy = _select_strategy(body.strategy, llm_client=llm_client)
     doc = await anonymization_service.anonymize(

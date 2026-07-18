@@ -111,7 +111,8 @@ async def test_fallback_on_llm_unavailable() -> None:
 
 async def test_fallback_used_fallback_true_on_llm_unavailable() -> None:
     strategy = _make_strategy(llm_raises=LLMUnavailableError("timeout"))
-    doc = await strategy.apply("alice@example.fr", [_span(PIIType.EMAIL, 0, 16, "alice@example.fr")])
+    spans = [_span(PIIType.EMAIL, 0, 16, "alice@example.fr")]
+    doc = await strategy.apply("alice@example.fr", spans)
     assert doc.used_fallback is True
     assert doc.leaks == []
 

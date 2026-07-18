@@ -16,7 +16,7 @@ select = [
 ignore = []
 
 [lint.isort]
-known-first-party = ["api_client"]  # module local du dashboard Streamlit
+known-first-party = ["api_client", "metrics"]  # modules locaux du dashboard Streamlit
 
 [lint.per-file-ignores]
 "tests/*" = ["ANN"]       # les tests n'ont pas besoin d'annotations complètes

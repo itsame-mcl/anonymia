@@ -19,7 +19,6 @@ chargées depuis l'API et pré-remplissent le formulaire.
 
 import html
 import os
-import re
 import sys
 
 import plotly.graph_objects as go
@@ -27,6 +26,7 @@ import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from api_client import AnonymiaClient
+from metrics import IOU_THRESHOLD, compute_metrics, resolve_annotations
 
 st.set_page_config(page_title="Playground — Anonymia", page_icon="🧪", layout="wide")
 
@@ -82,7 +82,6 @@ PII_TYPES = [
     "NIR", "IBAN", "DATE_OF_BIRTH", "LICENSE_PLATE", "ADDRESS_FULL",
 ]
 
-IOU_THRESHOLD = 0.75
 
 
 def _strategy_label(s: str) -> str:
@@ -146,64 +145,6 @@ def _highlight_text(content: str, spans: list[dict], raw_spans: list[dict]) -> s
         + "".join(parts)
         + "</div>"
     )
-
-
-# ── Helpers métriques ─────────────────────────────────────────────────────────
-
-def _iou(a_start: int, a_end: int, b_start: int, b_end: int) -> float:
-    intersection = max(0, min(a_end, b_end) - max(a_start, b_start))
-    union = max(a_end, b_end) - min(a_start, b_start)
-    return intersection / union if union > 0 else 0.0
-
-
-def _resolve_annotations(text: str, rows: list[dict]) -> list[dict]:
-    """Localise toutes les occurrences de chaque PII annotée dans le texte."""
-    spans: list[dict] = []
-    for row in rows:
-        ann_text = (row.get("Texte exact") or "").strip()
-        pii_type = (row.get("Type PII") or "").strip()
-        if not ann_text or not pii_type:
-            continue
-        for m in re.finditer(re.escape(ann_text), text):
-            spans.append({
-                "start": m.start(),
-                "end": m.end(),
-                "text": ann_text,
-                "type": pii_type,
-            })
-    return spans
-
-
-def _compute_metrics(
-    annotations: list[dict],
-    detected: list[dict],
-    threshold: float = IOU_THRESHOLD,
-) -> dict:
-    """Calcule TP, FP, FN, précision, rappel et F1 pour un détecteur.
-
-    Matching glouton : même type PII + IoU ≥ threshold.
-    """
-    matched_ann: set[int] = set()
-    matched_det: set[int] = set()
-
-    for i, det in enumerate(detected):
-        for j, ann in enumerate(annotations):
-            if j in matched_ann:
-                continue
-            if ann["type"] != det["type"]:
-                continue
-            if _iou(ann["start"], ann["end"], det["start"], det["end"]) >= threshold:
-                matched_ann.add(j)
-                matched_det.add(i)
-                break
-
-    tp = len(matched_det)
-    fp = len(detected) - tp
-    fn = len(annotations) - len(matched_ann)
-    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
-    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
 
 
 # ── Interface ─────────────────────────────────────────────────────────────────
@@ -553,7 +494,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                 }
                 for i in range(st.session_state["pg_n_annotations"])
             ]
-            annotations = _resolve_annotations(content, annotation_rows)
+            annotations = resolve_annotations(content, annotation_rows)
 
             if not annotations:
                 st.warning(
@@ -574,7 +515,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                     for d in active_dets
                 }
                 metrics: dict[str, dict] = {
-                    d: _compute_metrics(annotations, spans_by_det[d]) for d in active_dets
+                    d: compute_metrics(annotations, spans_by_det[d]) for d in active_dets
                 }
 
                 summary_rows = [
@@ -632,7 +573,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                                     s for s in spans_by_det[det_name]
                                     if s["type"] == pii_type
                                 ]
-                                m = _compute_metrics(type_annot, type_spans)
+                                m = compute_metrics(type_annot, type_spans)
                                 badge = _DETECTOR_BADGE.get(det_name, "❓")
                                 type_rows.append({
                                     "Détecteur": f"{badge} {det_name}",

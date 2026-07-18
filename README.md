@@ -238,5 +238,14 @@ Détails (composition réelle, tableau des endpoints, modes dégradés) :
 - Aucun contenu brut stocké en base de données : uniquement un hash SHA-256.
 - Tous les appels LLM passent par un filtre anti-injection et un vérificateur de sortie.
 - LLM souverain uniquement : SSPCloud ou Ollama local, jamais d'API LLM commerciale.
-- Mots de passe hashés avec bcrypt.
+- Mots de passe hashés avec bcrypt (avec égalisation du temps de réponse
+  contre l'énumération de comptes).
 - Authentification stateless par JWT.
+
+---
+
+## Licence
+
+Ce projet est distribué sous **Licence publique de l'Union européenne
+(EUPL) v. 1.2** — voir [`LICENSE`](LICENSE). Les versions de l'EUPL dans
+les autres langues officielles de l'UE font également foi.

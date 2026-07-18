@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "anonymia"
 version = "0.1.0"
 description = "API REST de caviardage automatique de documents administratifs en français"
+license = "EUPL-1.2"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     # Web

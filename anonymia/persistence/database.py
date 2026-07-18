@@ -27,6 +27,23 @@ async def bootstrap_schema(conn: AsyncConnection[Any]) -> None:
     logger.info("Schéma Postgres initialisé (%d migrations).", len(migrations))
 
 
+async def _bootstrap_from_cli() -> None:
+    """Applique les migrations sur la BDD pointée par DATABASE_URL / .env.
+
+    Point d'entrée pour la CI et le développement local :
+        uv run python -m anonymia.persistence.database
+    (l'API le fait déjà au démarrage quand BOOTSTRAP_DB=true — ce module
+    sert quand on veut le schéma sans lancer l'API, ex. tests d'intégration.)
+    """
+    from anonymia.settings import get_settings
+
+    conn = await AsyncConnection.connect(get_settings().database_url)
+    try:
+        await bootstrap_schema(conn)
+    finally:
+        await conn.close()
+
+
 async def bootstrap_admin(
     conn: AsyncConnection[Any], username: str, password: str
 ) -> None:
@@ -45,3 +62,19 @@ async def bootstrap_admin(
     )
     await conn.commit()
     logger.info("Utilisateur admin '%s' bootstrappé (ou déjà existant).", username)
+
+
+if __name__ == "__main__":
+    import asyncio
+    import selectors
+    import sys
+
+    logging.basicConfig(level=logging.INFO)
+    if sys.platform == "win32":
+        # psycopg async requiert SelectorEventLoop (cf. run_dev.py)
+        asyncio.run(
+            _bootstrap_from_cli(),
+            loop_factory=lambda: asyncio.SelectorEventLoop(selectors.SelectSelector()),
+        )
+    else:
+        asyncio.run(_bootstrap_from_cli())

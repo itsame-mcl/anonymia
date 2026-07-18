@@ -1,0 +1,55 @@
+# Pipeline CI — GitLab (instance SSPCloud)
+#
+# Trois jobs : lint (ruff), tests unitaires (sans dépendance externe),
+# tests d'intégration persistance (Postgres fourni comme service GitLab).
+#
+# Les tests d'intégration LLM (tests/infrastructure/*, tests/adversarial/)
+# ne tournent pas en CI : ils requièrent une clé API et leur résultat dépend
+# du modèle (marqués xfail non-stricts — ce sont des tableaux de bord de
+# qualité à exécuter localement : `uv run pytest -m integration`).
+
+image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+
+variables:
+  UV_LINK_MODE: copy
+  UV_CACHE_DIR: .uv-cache
+
+# Le cache uv est partagé entre jobs et invalidé quand uv.lock change.
+cache:
+  key:
+    files:
+      - uv.lock
+  paths:
+    - .uv-cache
+
+stages:
+  - qualite
+  - tests
+
+lint:
+  stage: qualite
+  script:
+    - uv sync --frozen
+    - uv run ruff check .
+
+tests-unitaires:
+  stage: tests
+  script:
+    - uv sync --frozen
+    - uv run pytest -m "not integration"
+
+tests-integration-db:
+  stage: tests
+  services:
+    - name: postgres:16-alpine
+      alias: db
+  variables:
+    POSTGRES_USER: anonymia
+    POSTGRES_PASSWORD: anonymia
+    POSTGRES_DB: anonymia
+    DATABASE_URL: postgresql://anonymia:anonymia@db:5432/anonymia
+  script:
+    - uv sync --frozen
+    # Applique les migrations SQL sur le Postgres de service
+    - uv run python -m anonymia.persistence.database
+    - uv run pytest -m integration tests/persistence

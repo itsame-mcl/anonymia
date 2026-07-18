@@ -93,6 +93,28 @@ sans écrire d'audit, et expose l'intérieur du pipeline :
 C'est cet endpoint qu'utilise le Playground du dashboard (FO4) pour la vue
 superviseur et les métriques par détecteur.
 
+## Compromis assumés
+
+Deux limites connues, choisies et non accidentelles — à présenter comme
+sujets de discussion plutôt qu'à « corriger » silencieusement :
+
+- **Désactivation de compte vs JWT stateless.** `get_current_user` valide le
+  token sans requête BDD (c'est tout l'intérêt du JWT). Conséquence : la
+  désactivation d'un compte (`is_active = false`) ne prend effet qu'à
+  l'expiration du token en cours (60 min par défaut). L'alternative —
+  vérifier `is_active` en BDD à chaque requête — réintroduit un aller-retour
+  BDD par appel authentifié et transforme le JWT en simple identifiant de
+  session. Pour un besoin de révocation immédiate, les pistes classiques
+  sont une liste de révocation ou des tokens courts + refresh token.
+
+- **`user_preferences.default_detectors` n'est pas appliqué par l'API.**
+  La préférence est stockée et exposée par `/users/preferences`, mais
+  `/anonymize` lance toujours tous les détecteurs actifs : seul le
+  Playground (FO4) l'utilise, pour pré-remplir son formulaire. Câbler la
+  préférence côté serveur (la lire dans `/anonymize` et la passer à
+  `detect_all(enabled_detectors=…)`) est un bon exercice d'extension —
+  attention alors à l'aller-retour BDD supplémentaire par requête.
+
 ## Mode dégradé — récapitulatif
 
 | Défaillance | Comportement |

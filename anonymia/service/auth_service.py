@@ -26,6 +26,13 @@ def _verify_password(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
+# Hash factice comparé quand le compte n'existe pas. Sans lui, la réponse
+# « compte inconnu » serait ~100 ms plus rapide que « mot de passe erroné »
+# (bcrypt sauté), ce qui permettrait d'énumérer les comptes existants par
+# chronométrage — le message d'erreur générique ne suffit pas.
+_DUMMY_HASH = _hash_password("dummy-password-egalisation-timing")
+
+
 def decode_token(token: str, *, secret_key: str, algorithm: str) -> CurrentUser:
     """Décode un JWT Bearer et retourne l'identité de l'utilisateur.
 
@@ -93,7 +100,12 @@ class AuthService:
         surcoût d'un aller-retour BDD est négligeable sur un login.
         """
         stored_hash = await self._repo.get_password_hash(username)
-        if stored_hash is None or not _verify_password(password, stored_hash):
+        if stored_hash is None:
+            # Compte inconnu : on paie quand même le coût d'un bcrypt pour
+            # égaliser le temps de réponse (anti-énumération par timing).
+            _verify_password(password, _DUMMY_HASH)
+            raise AuthenticationError("Identifiants incorrects.")
+        if not _verify_password(password, stored_hash):
             # Message volontairement générique pour ne pas divulguer si le
             # compte existe.
             raise AuthenticationError("Identifiants incorrects.")

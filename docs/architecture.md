@@ -1,0 +1,105 @@
+# Architecture d'Anonymia — composition réelle
+
+> Complément du guide pédagogique (§A) : le guide décrit l'architecture
+> **cible** ; ce document montre comment l'implémentation de référence
+> l'assemble concrètement. À lire avec le code sous les yeux.
+
+## Les couches et la règle de dépendance
+
+```
+presentation/  ──►  service/  ──►  persistence/
+     │                 ▲
+     └── instancie ────┤ (interfaces uniquement)
+                 infrastructure/
+```
+
+- `service/` ne connaît que ses **interfaces** (`service/interfaces/*.py`,
+  des `Protocol` Python) : `PIIDetector`, `AnonymizationStrategy`,
+  `LLMClient`, `AuditRepository`, `UserRepository`,
+  `UserPreferencesRepository`, `InjectionJudge`.
+- `infrastructure/` fournit les implémentations concrètes (RegexDetector,
+  LLMDetector, SpacyDetector, stratégies, client SSPCloud/Ollama).
+- `persistence/` contient les DAO psycopg (sans ORM) et les migrations SQL.
+- Exception assumée : `bcrypt` et `pyjwt` sont importés directement dans
+  `service/auth_service.py` — primitives cryptographiques pures, sans I/O
+  (voir docstring du module).
+
+## Qui instancie quoi, et quand
+
+Deux moments distincts :
+
+**1. Au démarrage** — `presentation/main.py`, fonction `_lifespan` :
+
+| Objet | Stocké dans | Durée de vie |
+|---|---|---|
+| Pool de connexions Postgres | `app.state.pool` | application |
+| `SSPCloudClient` (si `LLM_ENABLED`) | `app.state.llm_client` | application |
+| Modèle spaCy (si `SPACY_ENABLED`) | `app.state.spacy_model` | application |
+
+Les objets coûteux (pool, modèle NER ~550 Mo, client HTTP) sont créés une
+seule fois. Si une dépendance optionnelle manque, l'attribut vaut `None` et
+l'application démarre en **mode dégradé**.
+
+**2. À chaque requête** — `presentation/dependencies.py` (la *composition
+root*) : les détecteurs, services et repositories sont instanciés par
+requête à partir des objets partagés de `app.state`. C'est le seul module
+de la couche présentation autorisé à importer des classes concrètes
+d'infrastructure. Les objets par requête sont légers (ils ne portent que
+des références) ; le `LLMDetector` est volontairement recréé à chaque
+requête car il conserve un état post-détection (menaces d'injection,
+verdict du juge) qui ne doit pas fuiter entre requêtes concurrentes.
+
+Convention d'ordre dans les signatures de routes : **la dépendance
+d'authentification en premier** — FastAPI résout les dépendances dans
+l'ordre de déclaration, et on ne veut pas solliciter le pool BDD avant
+d'avoir rendu le 401/403.
+
+## Tableau des endpoints
+
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| GET | `/health` | public | Sonde de vie (Docker/K8s) |
+| POST | `/auth/register` | public | Créer un compte (rôle `user`) |
+| POST | `/auth/token` | public | Obtenir un JWT (OAuth2 password) |
+| GET | `/auth/me` | authentifié | Identité du token courant |
+| GET | `/detect/detectors` | authentifié | Détecteurs disponibles sur l'instance |
+| POST | `/detect` | authentifié | Détection seule (sans anonymisation ni audit) |
+| POST | `/detect/trace` | superviseur | Pipeline complet avec trace de sécurité (F5/FO3) |
+| POST | `/anonymize` | authentifié | Détection + anonymisation + entrée d'audit (F3/F4) |
+| GET | `/audit` | superviseur | Journal d'audit, filtres `username`/`date_from`/`date_to` |
+| GET | `/users/preferences` | authentifié | Préférences de l'utilisateur connecté |
+| PUT | `/users/preferences` | authentifié | Sauvegarder les préférences |
+| GET | `/admin/users` | admin | Lister les comptes |
+| POST | `/admin/users` | admin | Créer un compte avec rôle choisi |
+| PATCH | `/admin/users/{id}` | admin | Modifier rôle / activation |
+| DELETE | `/admin/users/{id}` | admin | Supprimer le compte + audit en cascade (RGPD) |
+
+« superviseur » inclut le rôle `admin` (`require_supervisor` accepte les
+deux) ; la documentation interactive complète est sur `/docs` (Swagger).
+
+## L'endpoint pédagogique : `POST /detect/trace`
+
+Réservé aux superviseurs, il exécute la même chaîne que `/anonymize` mais
+sans écrire d'audit, et expose l'intérieur du pipeline :
+
+- `injection_threats` : patterns détectés par l'`InjectionFilter` (F5) ;
+- `llm_judge_verdict` : verdict du juge LLM (FO3), s'il est configuré ;
+- `raw_spans` : tous les spans de tous les détecteurs **avant** résolution
+  des chevauchements — on voit quels détecteurs ont « voté » pour une même
+  entité et lequel a gagné ;
+- `spans` : le résultat fusionné effectivement utilisé pour anonymiser ;
+- `llm_anon_fallback` / `llm_anon_leaks` : trace du fallback FO2.
+
+C'est cet endpoint qu'utilise le Playground du dashboard (FO4) pour la vue
+superviseur et les métriques par détecteur.
+
+## Mode dégradé — récapitulatif
+
+| Défaillance | Comportement |
+|---|---|
+| LLM indisponible (timeout, 503, non-JSON) | `LLMUnavailableError` capté par `DetectionService` (`asyncio.gather(..., return_exceptions=True)`) — les regex continuent |
+| spaCy non installé | Démarrage sans `SpacyDetector` (warning) |
+| Juge LLM indisponible | Verdict par défaut non bloquant (`is_adversarial=False`, confiance 0) |
+| Vérification oracle FO2 échouée | Fallback masquage regex, `used_fallback=True` visible dans l'audit |
+| Écriture d'audit échouée | Le document anonymisé est quand même retourné (erreur journalisée) |
+| BDD inaccessible au démarrage | Échec franc et explicite — pas de mode dégradé sur la persistance |

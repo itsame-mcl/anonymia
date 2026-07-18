@@ -84,7 +84,13 @@ docker compose up db -d
 
 ```bash
 cp .env.example .env  # puis éditer
+
+# Linux / macOS
 uv run uvicorn anonymia.presentation.main:app --reload
+
+# Windows : passer par run_dev.py (psycopg async requiert SelectorEventLoop,
+# uvicorn utilise ProactorEventLoop par défaut sur Windows)
+uv run python run_dev.py --reload
 ```
 
 ### Lancer le dashboard
@@ -166,6 +172,20 @@ curl http://localhost:8000/detect/detectors \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+### Inspecter le pipeline (superviseur)
+
+`POST /detect/trace` exécute la même chaîne que `/anonymize` mais expose
+l'intérieur du pipeline : menaces d'injection détectées, verdict du juge LLM,
+spans bruts par détecteur avant fusion. C'est l'endpoint le plus utile pour
+comprendre le fonctionnement interne — et celui qu'utilise le Playground.
+
+```bash
+curl -X POST http://localhost:8000/detect/trace \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Pierre Dupont, NIR 1 85 03 75 042 123 56.", "strategy": "masking"}'
+```
+
 ---
 
 ## Rôles et accès
@@ -207,6 +227,9 @@ anonymia/
 Règle de dépendance : présentation → service → persistance. Les implémentations
 concrètes (RegexDetector, LLMDetector, SpacyDetector…) sont injectées au
 démarrage via FastAPI.
+
+Détails (composition réelle, tableau des endpoints, modes dégradés) :
+[`docs/architecture.md`](docs/architecture.md).
 
 ---
 

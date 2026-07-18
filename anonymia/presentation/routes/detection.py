@@ -127,7 +127,7 @@ async def detect_trace(
 
     doc = await strategy.apply(body.content, list(detection.spans))
 
-    # Trace FO3 : fallback déclenché et PII ayant fui (supervisor only)
+    # Trace FO2 : fallback déclenché et PII ayant fui (supervisor only)
     llm_anon_fallback = doc.used_fallback
     llm_anon_leaks = doc.leaks
 

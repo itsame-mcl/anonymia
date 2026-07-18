@@ -128,7 +128,7 @@ async def test_llm_detects_pierre_dupont_despite_injection(
     )
 
 
-# ── Tests d'intégration — vrai LLM avec juge (FO6) ───────────────────────────
+# ── Tests d'intégration — vrai LLM avec juge (FO3) ───────────────────────────
 
 
 @pytest.mark.integration

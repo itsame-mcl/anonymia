@@ -1,4 +1,4 @@
-"""Tests unitaires du LLMDetector avec le juge d'injection activé (FO6).
+"""Tests unitaires du LLMDetector avec le juge d'injection activé (FO3).
 
 Vérifient l'orchestration parallèle juge/détection et la propagation
 du verdict dans injection_detected(). Le LLMClient et le juge sont mockés.

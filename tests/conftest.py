@@ -37,7 +37,7 @@ def real_llm_detector() -> LLMDetector:
 
 @pytest.fixture
 def real_llm_detector_with_judge() -> LLMDetector:
-    """LLMDetector avec LLMInjectionJudge activé — même client partagé (FO6).
+    """LLMDetector avec LLMInjectionJudge activé — même client partagé (FO3).
 
     Le juge et le détecteur partagent le même SSPCloudClient : les deux appels
     LLM partent en parallèle via asyncio.gather dans LLMDetector.detect().

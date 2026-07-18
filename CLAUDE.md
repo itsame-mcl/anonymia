@@ -10,14 +10,14 @@ Le projet est expérimental dans le cadre d'un test d'usage de Claude Code sur u
 
 ## Stack technique
 
-- **Langage** : Python 3.11+
+- **Langage** : Python 3.12+
 - **Framework web** : FastAPI (mode asynchrone, `async/await` systématique)
 - **Base de données** : PostgreSQL, accédé via `psycopg` v3 avec une couche DAO maison. **Pas d'ORM (ni SQLAlchemy, ni autre)** — c'est une contrainte pédagogique non négociable.
 - **NLP / détection** :
   - expressions régulières pour les PII à format fixe
   - LLM (Gemma 4 E4B via SSPCloud, fallback Ollama) pour les PII à format libre
   - spaCy (`fr_core_news_lg`) en option (FO1)
-- **Sécurité** : `bcrypt` pour les mots de passe, `cryptography.fernet` pour le chiffrement réversible (FO5 uniquement)
+- **Sécurité** : `bcrypt` pour les mots de passe
 - **Tests** : `pytest`, `pytest-asyncio` pour les fonctions async, `unittest.mock.AsyncMock` pour les appels LLM
 - **Qualité de code** : `ruff` (lint + format) avec une configuration stricte
 - **Déploiement cible** : Kubernetes sur SSPCloud (containerisation Docker)
@@ -54,7 +54,7 @@ Cette discipline rend le code testable (les services peuvent être testés avec 
 
 Trois niveaux distincts :
 
-1. **Tests unitaires** sur le domaine et les services, avec mocking complet des dépendances externes (BDD, LLM, spaCy). Doivent tourner en < 1 seconde au total.
+1. **Tests unitaires** sur le domaine et les services, avec mocking complet des dépendances externes (BDD, LLM, spaCy). Doivent tourner en quelques secondes au total.
 2. **Tests d'intégration** sur les adaptateurs (DAO contre une vraie BDD Postgres, LLMDetector contre un mock HTTP ou un Ollama local). Plus lents, séparés via marker `@pytest.mark.integration`.
 3. **Tests adversariaux** : un fichier `tests/adversarial/test_injection_resistance.py` contient un catalogue de prompts piégés. Le détecteur LLM doit continuer à détecter les PII même face à ces tentatives de manipulation (cf. annexe F du guide pédagogique).
 
@@ -78,7 +78,7 @@ detector = LLMDetector(client=mock_client, ...)
 
 ## Fonctionnalités à implémenter
 
-Le projet est structuré en cinq fonctionnalités de base (F1 à F5) et cinq optionnelles (FO1 à FO5). Détails complets dans le guide pédagogique (`docs/guide-pedagogique.md`).
+Le projet est structuré en cinq fonctionnalités de base (F1 à F5) et quatre optionnelles (FO1 à FO4). Détails complets dans le guide pédagogique (`docs/guide-pedagogique.md`).
 
 Synthèse :
 - F1 : Authentification (utilisateur, superviseur)
@@ -89,13 +89,12 @@ Synthèse :
 - FO1 : Détecteur spaCy NER
 - FO2 : Anonymisation directe par LLM
 - FO3 : Juge d'injection LLM
-- FO4 : Tableau de bord visuel (Streamlit), inclut les métriques par détecteur (TP/FP/FN) dans le Playground
-- FO5 : Pseudonymisation réversible chiffrée
+- FO4 : Console d'exploration (Streamlit), inclut les métriques par détecteur (TP/FP/FN) dans le Playground
 
 ## Discipline de développement
 
 - **Commits petits et fréquents**, messages en français, format conventionnel : `feat: …`, `fix: …`, `test: …`, `refactor: …`, `docs: …`.
-- **Branches feature** : `feature/F1-auth`, `feature/F2-detection`, etc. Pas de commit direct sur `main`.
+- **Branches feature** : `feature/F1-auth`, `feature/F2-detection`, etc. pendant le développement des fonctionnalités. Les commits directs sur `main` sont tolérés pour la maintenance (docs, corrections mineures) une fois la fonctionnalité livrée.
 - **Avant tout commit** : `ruff check` et `pytest` passent localement.
 - **TDD encouragé** : pour chaque fonctionnalité, écrire le test avant l'implémentation quand c'est possible (notamment pour les détecteurs où on dispose de cas types connus).
 

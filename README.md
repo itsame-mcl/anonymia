@@ -190,7 +190,7 @@ curl http://localhost:8000/detect/detectors \
 | FO1 | Détecteur NER spaCy (`fr_core_news_lg`) | Disponible (`SPACY_ENABLED=true`) |
 | FO2 | Anonymisation directe par LLM | Disponible (`llm_direct`) |
 | FO3 | Juge d'injection LLM | Disponible |
-| FO4 | Tableau de bord visuel (Streamlit) + métriques détecteurs dans le Playground | Dashboard |
+| FO4 | Console d'exploration (Streamlit) + métriques détecteurs dans le Playground | Disponible |
 
 ---
 

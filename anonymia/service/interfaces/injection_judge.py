@@ -1,4 +1,4 @@
-"""Interface du juge d'injection LLM (FO6).
+"""Interface du juge d'injection LLM (FO3).
 
 Séparé de PIIDetector : le juge n'est pas un détecteur de PII, il évalue
 la nature du contenu soumis. Peut être utilisé en parallèle du LLMDetector.

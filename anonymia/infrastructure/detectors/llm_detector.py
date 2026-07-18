@@ -9,7 +9,7 @@ Mode dégradé : si le LLMClient lève LLMUnavailableError, l'exception est
 propagée. DetectionService la capte via return_exceptions=True et continue
 avec les résultats des autres détecteurs (regex seules).
 
-Juge optionnel (FO6) : si un InjectionJudge est fourni, il est exécuté en
+Juge optionnel (FO3) : si un InjectionJudge est fourni, il est exécuté en
 parallèle de la détection (asyncio.gather). Le verdict du juge contribue à
 `injection_detected` en plus des résultats statiques de l'InjectionFilter.
 Le juge ne bloque jamais le pipeline — il enrichit seulement les métadonnées.
@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 
 class LLMDetector:
-    """Détecte les PII à format libre via un LLM avec sécurisation F5/FO6."""
+    """Détecte les PII à format libre via un LLM avec sécurisation F5/FO3."""
 
     def __init__(
         self,
@@ -73,7 +73,7 @@ class LLMDetector:
         Sans juge (comportement par défaut) :
           InjectionFilter → LLMClient → OutputVerifier
 
-        Avec juge (FO6, si `judge` fourni à la construction) :
+        Avec juge (FO3, si `judge` fourni à la construction) :
           InjectionFilter → asyncio.gather(juge, détection) → OutputVerifier
           Le juge et la détection s'exécutent en parallèle : la latence totale
           est max(juge, détection) au lieu de leur somme.

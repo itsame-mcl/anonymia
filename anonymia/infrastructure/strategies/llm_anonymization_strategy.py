@@ -1,4 +1,4 @@
-"""Stratégie d'anonymisation directe par LLM (FO3).
+"""Stratégie d'anonymisation directe par LLM (FO2).
 
 Le LLM reçoit le document complet et produit en une étape le texte anonymisé,
 en substituant chaque PII par un équivalent fictif cohérent — sans passer
@@ -14,7 +14,7 @@ Sécurité :
 
 Modèle de menace (différence clé avec F5) :
 - En détection (F5) : LLM trompé → PII manquée dans la sortie de détection.
-- En anonymisation (FO3) : LLM trompé → PII présente dans le document final
+- En anonymisation (FO2) : LLM trompé → PII présente dans le document final
   supposé sûr à diffuser. Conséquence bien plus grave, d'où un rôle élevé
   de l'InjectionFilter et de la vérification oracle.
 """

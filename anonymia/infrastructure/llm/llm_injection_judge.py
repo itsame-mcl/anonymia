@@ -1,4 +1,4 @@
-"""Juge d'injection basé sur un LLM (FO6).
+"""Juge d'injection basé sur un LLM (FO3).
 
 Implémente InjectionJudge via un LLMClient.
 Contrairement au LLMDetector, le juge n'extrait pas de PII : il rend un

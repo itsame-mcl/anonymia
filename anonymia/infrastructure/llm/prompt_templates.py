@@ -78,7 +78,7 @@ def build_judge_message(content: str) -> str:
     )
 
 
-# ── Anonymisation directe (FO3) ───────────────────────────────────────────────
+# ── Anonymisation directe (FO2) ───────────────────────────────────────────────
 
 ANONYMIZATION_SYSTEM_PROMPT = """\
 Tu es un assistant d'anonymisation de documents administratifs.

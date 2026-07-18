@@ -1,4 +1,4 @@
-"""Vérificateur de sortie pour la stratégie d'anonymisation directe par LLM (FO3).
+"""Vérificateur de sortie pour la stratégie d'anonymisation directe par LLM (FO2).
 
 Contrairement à OutputVerifier (qui valide des spans JSON), ce module vérifie
 que le texte réécrit par le LLM ne contient plus les PII détectées par oracle

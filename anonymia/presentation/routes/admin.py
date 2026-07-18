@@ -81,7 +81,7 @@ async def update_user(
     """Modifie le rôle ou l'état d'activation d'un compte."""
     if user_id == current_admin.user_id:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Un administrateur ne peut pas modifier son propre compte via cette route.",
         )
     try:
@@ -107,7 +107,7 @@ async def delete_user(
     """Supprime le compte et les données associées (RGPD — droit à l'effacement)."""
     if user_id == current_admin.user_id:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Un administrateur ne peut pas supprimer son propre compte.",
         )
     try:

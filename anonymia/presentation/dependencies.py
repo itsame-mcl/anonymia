@@ -113,7 +113,7 @@ def select_strategy(name: str, llm_client: LLMClient | None = None) -> Anonymiza
         case "llm_direct":
             if llm_client is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=(
                         "La stratégie 'llm_direct' requiert un LLM configuré"
                         " (LLM_ENABLED=true)."
@@ -126,7 +126,7 @@ def select_strategy(name: str, llm_client: LLMClient | None = None) -> Anonymiza
             )
         case _:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Stratégie inconnue : {name!r}.",
             )
 

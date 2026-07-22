@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0e1a22; }
+    a { color: #0085bf; }
+    a:hover { color: #009ee0; }
+    :root {
+      --paper: #fafbfc;
+      --ink: #17242f;
+      --muted: #5a6b78;
+      --blue: #0085bf;
+      --blue-bright: #009ee0;
+      --blue-deep: #0b3a52;
+      --blue-wash: #eaf4f9;
+      --line: #d8e0e6;
+      --alert: #b34a3c;
+      --type-title: 64px;
+      --type-subtitle: 42px;
+      --type-body: 33px;
+      --type-small: 26px;
+      --type-footer: 24px;
+      --pad-x: 110px;
+      --pad-top: 68px;
+      --pad-bottom: 52px;
+      --gap-title: 40px;
+    }
+  </style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
+
+  <!-- ══════════ 01 · TITRE ══════════ -->
+  <section data-label="Titre" data-speaker-notes="Séance 3, en parallèle du TP3 (DAO). On capitalise dessus : le tutorat montre où le DAO s'insère dans une architecture complète, et pourquoi les interfaces du sujet ne sont pas décoratives. Objectif de séance : valider le découpage en couches et le modèle de classes du dossier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 110px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); text-align: right; line-height: 1.5;">
+        <div>Projet informatique 2A</div>
+        <div>Encadrement de projet</div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 30px;">
+      <div style="display: flex; align-items: center; gap: 22px;">
+        <div style="width: 64px; height: 8px; background: var(--blue);"></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 3 / 6</span>
+      </div>
+      <h1 style="font-size: 100px; font-weight: 700; line-height: 1.05; margin: 0; max-width: 1600px;">Couches, interfaces et injection de dépendances</h1>
+      <p style="font-size: var(--type-subtitle); color: var(--muted); margin: 0; font-weight: 400;">L'architecture qui rend Anonymia testable, dégradable et extensible</p>
+    </div>
+    <div style="margin-top: 80px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 26px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Maxence Lagalle — tuteur</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">ENSAI — 2026-2027</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 02 · PROGRAMME ══════════ -->
+  <section data-label="Programme" data-speaker-notes="Trois parties : le squelette (couches + interfaces + injection), la persistance (Repository, schéma BDD — en écho direct au TP3 DAO), puis la traduction dans le dossier. La séance prépare directement le modèle de classes et le schéma BDD attendus le 5 octobre." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Séance 3</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le programme du jour</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">PARTIE 1</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 18px; line-height: 1.25;">Le squelette</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 16px 0 0;">Trois couches, deux interfaces obligatoires, et l'injection de dépendances qui relie le tout.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">PARTIE 2</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 18px; line-height: 1.25;">La persistance</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 16px 0 0;">Le pattern Repository, le schéma PostgreSQL — et pourquoi « pas d'ORM » est un cadeau.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">PARTIE 3</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 18px; line-height: 1.25;">Vers le dossier</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 16px 0 0;">Traduire tout cela en modèle de classes, arborescence et schéma BDD défendables.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>En écho au TP3</strong> — vous y écrivez un DAO ; aujourd'hui, on regarde où il s'insère dans une application complète et derrière quelle interface.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 03 · PARTIE 1 ══════════ -->
+  <section data-label="Partie 1" data-speaker-notes="Le squelette de l'application. Le cours donne les trois couches ; le sujet impose en plus deux interfaces — et c'est là que tout se joue." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 140px; font-weight: 600; color: var(--blue-bright); line-height: 1;">1</div>
+    <h2 style="font-size: 84px; font-weight: 700; line-height: 1.1; margin: 36px 0 0; max-width: 1400px;">Le squelette</h2>
+    <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Trois couches, deux interfaces, une règle de dépendance.</p>
+  </section>
+
+  <!-- ══════════ 04 · TROIS COUCHES ══════════ -->
+  <section data-label="Trois couches" data-speaker-notes="Rappel express du cours puis LA règle : présentation appelle service, service appelle persistance — jamais l'inverse, jamais de saut. Chaque couche a une raison d'exister : la présentation traduit HTTP↔métier, le service décide, la persistance stocke. Tester la règle avec eux : « une route FastAPI peut-elle ouvrir une connexion psycopg ? » Non." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le squelette</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Trois couches, une règle</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 52px; margin-top: var(--gap-title); align-items: start;">
+      <div data-om-raster="" style="display: flex; flex-direction: column; align-items: stretch; gap: 0;">
+        <div style="background: white; border: 1px solid var(--line); padding: 30px 40px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 32px; font-weight: 700;">Présentation</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted);">presentation/</span>
+          </div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Routes FastAPI, schémas Pydantic. Traduit HTTP ↔ métier, ne décide rien.</p>
+        </div>
+        <div style="display: flex; justify-content: center; padding: 6px 0;"><span style="font-size: 38px; color: var(--blue); font-weight: 300;">↓</span></div>
+        <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 30px 40px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 32px; font-weight: 700;">Service</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted);">service/</span>
+          </div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">La logique métier : orchestrer la détection, fusionner les spans, appliquer la stratégie. C'est ici que vivent les <strong>interfaces</strong>.</p>
+        </div>
+        <div style="display: flex; justify-content: center; padding: 6px 0;"><span style="font-size: 38px; color: var(--blue); font-weight: 300;">↓</span></div>
+        <div style="background: white; border: 1px solid var(--line); padding: 30px 40px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 32px; font-weight: 700;">Persistance</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted);">persistence/</span>
+          </div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">DAO maison sur PostgreSQL avec psycopg — sans ORM, comme au TP3.</p>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div style="background: var(--blue-deep); color: white; padding: 34px 42px;">
+          <div style="font-size: 30px; font-weight: 700; color: var(--blue-bright);">La règle de dépendance</div>
+          <p style="font-size: 28px; line-height: 1.5; margin: 16px 0 0; color: #c8dde9;">Présentation appelle service, service appelle persistance. <strong>Jamais l'inverse, jamais de saut.</strong></p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+          <div style="font-size: 28px; font-weight: 600;">Le test de la règle</div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Une route FastAPI qui ouvre une connexion psycopg ? Un service qui lit un objet <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">Request</span> ? Deux violations — faciles à repérer en relecture de code.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 05 · POURQUOI DES INTERFACES ══════════ -->
+  <section data-label="Pourquoi des interfaces" data-speaker-notes="Le sujet impose des interfaces à exactement deux endroits — pas partout. Critère de décision : la pluralité d'implémentations est INTRINSÈQUE au besoin. Détecteurs : regex + LLM (+ spaCy en option), il faut les comparer et les composer (F2). Stratégies : l'utilisateur choisit à chaque requête (F3). Contre-exemple : pas d'interface Calculatrice s'il n'y a qu'une implémentation — l'abstraction gratuite est un anti-pattern (rappel du TP2)." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le squelette</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Des interfaces à deux endroits — pas partout</h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1600px;">Le bon critère : une interface là où la <strong>pluralité d'implémentations est intrinsèque au besoin</strong>. Anonymia en a exactement deux.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 36px;">
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 34px 42px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 29px; font-weight: 600; color: var(--blue);">PIIDetector</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Regex, LLM — et spaCy en option (FO1). F2 exige de les exécuter <strong>ensemble</strong>, de comparer leurs résultats et de survivre à la panne de l'un d'eux.</p>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; background: var(--blue-wash); color: var(--blue); padding: 14px 20px; margin-top: 20px;">detect(content) → list[PIISpan]</div>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 34px 42px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 29px; font-weight: 600; color: var(--blue);">AnonymizationStrategy</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Masquage ou pseudonymisation : F3 laisse l'utilisateur <strong>choisir à chaque requête</strong>. Le service applique la stratégie sans savoir laquelle.</p>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; background: var(--blue-wash); color: var(--blue); padding: 14px 20px; margin-top: 20px;">apply(content, spans) → str</div>
+      </div>
+    </div>
+    <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 26px 40px; margin-top: 32px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Et pas ailleurs</strong> — une interface sans seconde implémentation plausible est de l'abstraction gratuite : du coût sans bénéfice. Le TP2 vous l'a déjà dit ; votre dossier doit savoir le justifier.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 06 · PROTOCOL PYTHON ══════════ -->
+  <section data-label="Protocol Python" data-speaker-notes="En Python, l'interface s'écrit avec typing.Protocol : typage structurel (duck typing vérifié) — RegexDetector n'hérite de rien, il lui suffit d'avoir la bonne méthode avec la bonne signature. Différence avec ABC : pas d'héritage explicite requis, la conformité est vérifiée par mypy/pyright, pas à l'exécution. Les élèves n'ont pas vu Protocol en cours : prendre le temps sur cette slide." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le squelette</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">L'interface en Python : <span style="font-family: 'IBM Plex Mono', monospace;">Protocol</span></h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; margin-top: var(--gap-title); align-items: start;">
+      <div style="background: #10222e; color: #d5e3ec; padding: 30px 42px; font-family: 'IBM Plex Mono', monospace; font-size: 24px; line-height: 1.55;">
+<div><span style="color: #c792ea;">from</span> typing <span style="color: #c792ea;">import</span> Protocol</div>
+<div style="margin-top: 16px;"><span style="color: #c792ea;">class</span> <span style="color: #82aaff;">PIIDetector</span>(Protocol):</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">detect</span>(self, content: str) -&gt; list[PIISpan]:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...</div>
+<div style="margin-top: 24px; color: #7da7bf;"># aucune mention de PIIDetector ci-dessous :</div>
+<div><span style="color: #c792ea;">class</span> <span style="color: #82aaff;">RegexDetector</span>:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">detect</span>(self, content: str) -&gt; list[PIISpan]:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">return</span> self._scan_patterns(content)</div>
+<div style="margin-top: 24px; color: #7da7bf;"># le service ne connaît que l'interface :</div>
+<div><span style="color: #c792ea;">class</span> <span style="color: #82aaff;">DetectionService</span>:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">def</span> <span style="color: #82aaff;">__init__</span>(self, detectors: list[PIIDetector]):</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.detectors = detectors</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Typage structurel</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">RegexDetector</span> n'hérite de rien. Avoir la bonne méthode avec la bonne signature <em>suffit</em> — du duck typing, vérifié.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Vérifié statiquement</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">La conformité est contrôlée par l'analyse de types (mypy, pyright) — pas de crash tardif à l'exécution.</p>
+        </div>
+        <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Où les ranger</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Dans <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">service/interfaces/</span> : le service possède le contrat, l'infrastructure s'y conforme.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 07 · INJECTION DE DÉPENDANCES ══════════ -->
+  <section data-label="Injection de dépendances" data-speaker-notes="Qui choisit les implémentations concrètes ? Pas le service — sinon le découplage est fictif. Un module de composition (dependencies.py) instancie tout au démarrage ; FastAPI l'injecte dans les routes via Depends. Bien nommer le concept : injection de dépendances = les objets reçoivent leurs collaborateurs au lieu de les créer. Attention homonymie parfaite avec l'injection de prompt (S5) — rien à voir." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le squelette</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">L'injection de dépendances</h2>
+    </div>
+    <p style="font-size: 31px; line-height: 1.5; margin: 32px 0 0; max-width: 1600px;">Le service reçoit ses collaborateurs <strong>déjà construits</strong> — il ne fait jamais <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">RegexDetector()</span> lui-même. Un seul module compose l'application au démarrage.</p>
+    <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; margin-top: 32px; align-items: start;">
+      <div style="background: #10222e; color: #d5e3ec; padding: 30px 42px; font-family: 'IBM Plex Mono', monospace; font-size: 24px; line-height: 1.55;">
+<div style="color: #7da7bf;"># dependencies.py — seul endroit qui connaît le concret</div>
+<div><span style="color: #c792ea;">def</span> <span style="color: #82aaff;">get_detection_service</span>() -&gt; DetectionService:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">return</span> DetectionService(</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;detectors=[RegexDetector(), LLMDetector(llm_client)],</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;)</div>
+<div style="margin-top: 24px; color: #7da7bf;"># presentation/routes.py — FastAPI injecte</div>
+<div><span style="color: #ffd48a;">@app.post</span>(<span style="color: #ffd48a;">"/documents/analyze"</span>)</div>
+<div><span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">analyze</span>(</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;request: AnalyzeRequest,</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;service: DetectionService = Depends(get_detection_service),</div>
+<div>):</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">return</span> <span style="color: #c792ea;">await</span> service.detect_all(request.content)</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Un seul point de câblage</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">dependencies.py</span> est le seul module qui nomme les classes concrètes. Tout le reste parle aux interfaces.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Changer sans réécrire</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Ajouter le détecteur spaCy (FO1) = une ligne ici. Zéro modification du service.</p>
+        </div>
+        <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600; color: var(--alert);">Faux ami</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">« Injection de dépendances » (pattern, ici) ≠ « injection de prompt » (attaque, séance 5). Homonymie totale, rien de commun.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 08 · CE QUE ÇA ACHÈTE ══════════ -->
+  <section data-label="Ce que ça achète" data-speaker-notes="Pourquoi tout ce cérémonial ? Trois bénéfices concrets et exigés par le sujet. 1. Testabilité : un FakeLLMDetector remplace le vrai dans les tests — aucun réseau, aucune BDD (détail du mocking en S5). 2. Mode dégradé F2 : le service dépend de l'interface, pas du LLM — si l'appel échoue, la liste de détecteurs valides continue. 3. Extension FO1 : spaCy s'ajoute sans toucher au service. Si un groupe ne sait pas répondre à « pourquoi cette interface ? », il n'est pas prêt." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le squelette</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Ce que le découplage achète</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
+      <div style="background: var(--blue-deep); color: white; padding: 40px 42px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue-bright); font-weight: 600;">TESTABILITÉ</div>
+        <div style="font-size: 34px; font-weight: 700; margin-top: 16px; line-height: 1.25;">Tester sans réseau ni BDD</div>
+        <p style="font-size: 27px; line-height: 1.5; margin: 18px 0 0; color: #c8dde9;">Dans les tests, un <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">FakeLLMDetector</span> remplace le vrai : mêmes méthodes, réponses choisies. Le service ne voit pas la différence.</p>
+        <div style="margin-top: auto; padding-top: 24px; font-size: var(--type-footer); color: var(--blue-bright); font-weight: 600;">→ Séance 5 : mocking avec pytest</div>
+      </div>
+      <div style="background: var(--blue-deep); color: white; padding: 40px 42px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue-bright); font-weight: 600;">RÉSILIENCE</div>
+        <div style="font-size: 34px; font-weight: 700; margin-top: 16px; line-height: 1.25;">Le mode dégradé de F2</div>
+        <p style="font-size: 27px; line-height: 1.5; margin: 18px 0 0; color: #c8dde9;">Le LLM ne répond pas ? Le service, qui ne dépend que de l'interface, continue avec les détecteurs restants. Sans découplage, ce serait un <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">if</span> honteux au milieu du métier.</p>
+        <div style="margin-top: auto; padding-top: 24px; font-size: var(--type-footer); color: var(--blue-bright); font-weight: 600;">→ Séance 4 : return_exceptions=True</div>
+      </div>
+      <div style="background: var(--blue-deep); color: white; padding: 40px 42px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue-bright); font-weight: 600;">EXTENSION</div>
+        <div style="font-size: 34px; font-weight: 700; margin-top: 16px; line-height: 1.25;">Un détecteur de plus, gratuit</div>
+        <p style="font-size: 27px; line-height: 1.5; margin: 18px 0 0; color: #c8dde9;">FO1 ajoute un détecteur spaCy : une classe conforme au Protocol, une ligne dans <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">dependencies.py</span>. Le reste de l'application ne bouge pas.</p>
+        <div style="margin-top: auto; padding-top: 24px; font-size: var(--type-footer); color: var(--blue-bright); font-weight: 600;">Principe ouvert/fermé, en pratique</div>
+      </div>
+    </div>
+    <p style="font-size: var(--type-small); color: var(--muted); margin: 32px 0 0; max-width: 1600px;">Trois bénéfices exigés par le sujet lui-même — l'architecture n'est pas là pour faire joli dans le dossier, elle est ce qui rend F2, FO1 et les tests possibles.</p>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 09 · PARTIE 2 ══════════ -->
+  <section data-label="Partie 2" data-speaker-notes="Deuxième partie : descendre dans la couche persistance — le Repository, le schéma, et l'arborescence qui range tout ça." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 140px; font-weight: 600; color: var(--blue-bright); line-height: 1;">2</div>
+    <h2 style="font-size: 84px; font-weight: 700; line-height: 1.1; margin: 36px 0 0; max-width: 1400px;">La persistance</h2>
+    <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Le pattern Repository, le schéma PostgreSQL — et le cadeau caché du « pas d'ORM ».</p>
+  </section>
+
+  <!-- ══════════ 10 · ARBORESCENCE ══════════ -->
+  <section data-label="Arborescence" data-speaker-notes="Un squelette de départ, pas un plan à recopier : les quatre dossiers de premier niveau traduisent les couches ; l'intérieur appartient aux groupes. Questions à faire travailler : quels services ? quels contrats méritent une interface au-delà des deux imposées (le client LLM ? les accès BDD ?) ; comment organiser infrastructure/. Règle d'or : si l'arborescence et le diagramme de classes ne racontent pas la même histoire, l'un des deux ment." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · La persistance</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Une arborescence qui raconte l'architecture</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; margin-top: 32px; align-items: start;">
+      <div style="background: #10222e; color: #d5e3ec; padding: 40px 46px; font-family: 'IBM Plex Mono', monospace; font-size: 27px; line-height: 1.75;">
+<div>anonymia/</div>
+<div>├── <span style="color: #9fd0e8;">presentation/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># FastAPI, Pydantic</span></div>
+<div>├── <span style="color: #9fd0e8;">service/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># logique métier</span></div>
+<div>│&nbsp;&nbsp;&nbsp;├── …&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># vos services : lesquels ?</span></div>
+<div>│&nbsp;&nbsp;&nbsp;└── <span style="color: #ffd48a;">interfaces/</span>&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># vos Protocols — combien ?</span></div>
+<div>├── <span style="color: #9fd0e8;">infrastructure/</span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># implémentations concrètes</span></div>
+<div>│&nbsp;&nbsp;&nbsp;└── …&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># organisées comment ?</span></div>
+<div>└── <span style="color: #9fd0e8;">persistence/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># DAO maison, psycopg</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;└── …&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #7da7bf;"># un repository par quoi ?</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Un dossier par couche</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">La règle de dépendance se lit dans le système de fichiers.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Les contrats au centre</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">service/interfaces/</span> regroupe vos Protocols. Deux sont imposés par le sujet — quels autres contrats méritent le même traitement ? Le client LLM ? Les accès BDD ?</p>
+        </div>
+        <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Cohérence exigée</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Arborescence, diagramme de classes et schéma BDD doivent raconter <strong>la même histoire</strong> dans le dossier.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 11 · PATTERN REPOSITORY ══════════ -->
+  <section data-label="Repository" data-speaker-notes="Le TP3 vous fait écrire un DAO ; le pattern Repository est sa forme aboutie : une interface côté service (le contrat métier : save, find_by_user), une implémentation PostgreSQL côté persistance qui écrit le SQL à la main. La contrainte « pas d'ORM » n'est pas une brimade : elle force à voir chaque requête, comprendre chaque jointure — et le Repository garde ce SQL hors du métier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · La persistance</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le pattern Repository</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; margin-top: var(--gap-title); align-items: start;">
+      <div style="background: #10222e; color: #d5e3ec; padding: 30px 42px; font-family: 'IBM Plex Mono', monospace; font-size: 24px; line-height: 1.55;">
+<div style="color: #7da7bf;"># service/interfaces/audit_repository.py — le contrat</div>
+<div><span style="color: #c792ea;">class</span> <span style="color: #82aaff;">AuditRepository</span>(Protocol):</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">save</span>(self, entry: AuditEntry) -&gt; <span style="color: #c792ea;">None</span>: ...</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">find_by_user</span>(self, user_id: UUID) -&gt; list[AuditEntry]: ...</div>
+<div style="margin-top: 24px; color: #7da7bf;"># persistence/postgres_audit_repository.py — le SQL, à la main</div>
+<div><span style="color: #c792ea;">class</span> <span style="color: #82aaff;">PostgresAuditRepository</span>:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">save</span>(self, entry: AuditEntry) -&gt; <span style="color: #c792ea;">None</span>:</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #c792ea;">await</span> self.conn.execute(</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #ffd48a;">"INSERT INTO audit_entries (id, user_id, source_hash, …)"</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #ffd48a;">" VALUES (%s, %s, %s, …)"</span>,</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(entry.id, entry.user_id, entry.source_hash, …),</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Le vocabulaire du métier</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Le contrat parle de <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">save</span> et <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">find_by_user</span> — jamais de SQL, de curseur ou de connexion.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">« Pas d'ORM » est un cadeau</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Vous voyez chaque requête, chaque paramètre (toujours <strong>liés</strong>, jamais concaténés). Le Repository confine ce SQL dans un seul dossier.</p>
+        </div>
+        <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 36px;">
+          <div style="font-size: 28px; font-weight: 600;">Écho du TP3</div>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Votre DAO du TP3 + une interface Protocol = un Repository injecté. La marche est petite.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 12 · SCHÉMA BDD ══════════ -->
+  <section data-label="Schéma BDD" data-speaker-notes="Ne pas donner le CREATE TABLE : le schéma est un livrable du dossier. Faire l'inventaire de ce que chaque table doit PERMETTRE (F1 et F4), et laisser les groupes en déduire colonnes, types et contraintes. Deux indices non négociables à marteler : jamais le mot de passe en clair, et jamais le contenu du document — un hash prouve le traitement sans conserver le texte. C'est le cœur du contrat de confiance d'Anonymia." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · La persistance</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le schéma : des questions avant des colonnes</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 32px; align-items: stretch;">
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 34px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; color: var(--blue);">Table des utilisateurs — porte F1</div>
+        <div style="display: flex; flex-direction: column; gap: 18px; margin-top: 26px;">
+          <p style="font-size: 27px; line-height: 1.45; margin: 0; color: var(--muted);">Authentifier sans stocker le secret — <strong style="color: var(--ink);">que met-on en base à la place du mot de passe ?</strong></p>
+          <p style="font-size: 27px; line-height: 1.45; margin: 0; color: var(--muted);">Trois rôles — <strong style="color: var(--ink);">comment garantir qu'aucune autre valeur n'entre ?</strong></p>
+          <p style="font-size: 27px; line-height: 1.45; margin: 0; color: var(--muted);">Un compte qui s'en va — <strong style="color: var(--ink);">supprimer ou désactiver ?</strong></p>
+        </div>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 34px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; color: var(--blue);">Journal d'audit — porte F4</div>
+        <div style="display: flex; flex-direction: column; gap: 18px; margin-top: 26px;">
+          <p style="font-size: 27px; line-height: 1.45; margin: 0; color: var(--muted);">Prouver qu'un document a été traité sans le conserver — <strong style="color: var(--ink);">quel substitut au contenu ?</strong></p>
+          <p style="font-size: 27px; line-height: 1.45; margin: 0; color: var(--muted);">Qui, quand, quels détecteurs, quelle stratégie, combien de PII par type — <strong style="color: var(--ink);">sous quelles colonnes, avec quels types ?</strong></p>
+          <p style="font-size: 27px; line-height: 1.45; margin: 0; color: var(--muted);">Une tentative d'injection détectée (F5) — <strong style="color: var(--ink);">où la tracer ?</strong></p>
+        </div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 32px;">
+      <div style="background: var(--blue-deep); color: white; padding: 28px 40px;">
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Jamais le contenu brut.</strong> Un hash SHA-256 prouve qu'un document a été traité sans le conserver — la table d'audit ne doit pas devenir la fuite qu'Anonymia combat.</p>
+      </div>
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 28px 40px;">
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Les contraintes travaillent pour vous</strong> — <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">CHECK</span> sur les rôles, <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">UNIQUE</span> sur le login : la base refuse l'invalide, même si le code a un bug.</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 13 · FK CASCADE ══════════ -->
+  <section data-label="FK CASCADE" data-speaker-notes="Zoom sur une décision de schéma : que se passe-t-il quand l'administrateur supprime un utilisateur (F1) qui a des entrées d'audit (F4) ? Trois options, chacune avec un coût — et NE PAS donner la réponse : la tension est réelle entre droit à l'effacement (RGPD) et conservation des traces d'audit. L'important est que le dossier tranche explicitement et argumente — une ligne de SQL, un paragraphe de justification. Exemple parfait d'une décision technique qui EST une décision fonctionnelle." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · La persistance</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Trois mots qui décident : <span style="font-family: 'IBM Plex Mono', monospace;">ON DELETE CASCADE</span></h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1600px;">Que se passe-t-il quand l'administrateur supprime un utilisateur (F1) qui a des entrées d'audit (F4) ?</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: 36px;">
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 34px 40px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; font-weight: 600; color: var(--alert);">Sans FK</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">Les entrées d'audit pointent vers un fantôme. Données orphelines, jointures cassées, personne ne s'en aperçoit avant l'audit de trop.</p>
+      </div>
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 34px 40px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; font-weight: 600; color: var(--alert);">FK sans CASCADE</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">La suppression <strong>échoue</strong> tant que des entrées existent — ou oblige le code à les purger d'abord, en espérant n'oublier aucun chemin.</p>
+      </div>
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 34px 40px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; font-weight: 600; color: var(--blue);">FK + CASCADE</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">La base supprime elle-même les entrées liées, atomiquement. Mais l'historique d'audit disparaît avec l'utilisateur — est-ce souhaitable ?</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 32px 48px; margin-top: 36px; max-width: 1600px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">Effacement complet, refus, purge applicative : les trois se défendent — droit à l'effacement d'un côté, traçabilité de l'audit de l'autre.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 14px 0 0;">Aucune réponse imposée : votre dossier tranche, et défend le choix — une ligne de SQL, un paragraphe d'argumentation.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 14 · PARTIE 3 ══════════ -->
+  <section data-label="Partie 3" data-speaker-notes="Dernière partie : traduire l'architecture en pièces de dossier — le modèle de classes, et un prolongement pour les groupes en avance." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 140px; font-weight: 600; color: var(--blue-bright); line-height: 1;">3</div>
+    <h2 style="font-size: 84px; font-weight: 700; line-height: 1.1; margin: 36px 0 0; max-width: 1400px;">Vers le dossier</h2>
+    <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Le modèle de classes attendu — et un horizon pour les groupes en avance.</p>
+  </section>
+
+  <!-- ══════════ 15 · MODÈLE DE CLASSES ══════════ -->
+  <section data-label="Modèle de classes" data-speaker-notes="Ce que le diagramme de classes du dossier doit faire apparaître, sous forme de checklist : les entités du domaine, les deux interfaces avec le marqueur d'interface UML, les implémentations qui les réalisent, le service qui ne dépend QUE des interfaces, les repositories. Piège classique : le diagramme où DetectionService pointe directement vers LLMDetector — c'est le symptôme que l'interface est décorative." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Vers le dossier</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Ce que le diagramme de classes doit montrer</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px; margin-top: var(--gap-title); max-width: 1620px;">
+      <div style="display: flex; gap: 30px; align-items: baseline; background: white; border: 1px solid var(--line); padding: 22px 38px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; min-width: 48px;">1</span>
+        <p style="font-size: 29px; line-height: 1.4; margin: 0;">Les <strong>entités du domaine</strong>, avec leurs attributs typés — celles que le sujet et votre typologie font émerger : un document, une PII détectée, une trace d'audit…</p>
+      </div>
+      <div style="display: flex; gap: 30px; align-items: baseline; background: var(--blue-wash); border: 1px solid #c3dfee; padding: 22px 38px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; min-width: 48px;">2</span>
+        <p style="font-size: 29px; line-height: 1.4; margin: 0;">Les <strong>interfaces</strong> notées comme telles (<span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">«interface»</span>) : détecteurs, stratégies, client LLM, repositories.</p>
+      </div>
+      <div style="display: flex; gap: 30px; align-items: baseline; background: white; border: 1px solid var(--line); padding: 22px 38px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; min-width: 48px;">3</span>
+        <p style="font-size: 29px; line-height: 1.4; margin: 0;">Les <strong>réalisations</strong> — <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">RegexDetector</span>, <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">LLMDetector</span>, <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">MaskingStrategy</span>… reliées à leur interface en flèche pointillée.</p>
+      </div>
+      <div style="display: flex; gap: 30px; align-items: baseline; background: white; border: 1px solid var(--line); padding: 22px 38px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; min-width: 48px;">4</span>
+        <p style="font-size: 29px; line-height: 1.4; margin: 0;">Les <strong>services</strong> qui ne dépendent <strong>que des interfaces</strong> — aucune flèche directe d'un service vers une implémentation concrète.</p>
+      </div>
+      <div style="display: flex; gap: 30px; align-items: baseline; background: white; border: 1px solid var(--line); padding: 22px 38px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; min-width: 48px;">5</span>
+        <p style="font-size: 29px; line-height: 1.4; margin: 0;">Une <strong>légende des couches</strong> — trois zones (présentation, service, persistance/infrastructure) qui matérialisent la règle de dépendance.</p>
+      </div>
+    </div>
+    <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 26px 40px; margin-top: 30px; max-width: 1620px;">
+      <p style="font-size: 28px; line-height: 1.45; margin: 0;"><strong>Le piège à éviter</strong> — une flèche <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">DetectionService → LLMDetector</span> en trait plein : elle dit que l'interface est décorative, et le jury le verra.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 16 · HEXAGONALE ══════════ -->
+  <section data-label="Hexagonale" data-speaker-notes="Pour les groupes en avance UNIQUEMENT — ce n'est pas un attendu. Bonne nouvelle : la transformation est surtout terminologique. Si vos interfaces sont déjà au bon endroit, vous avez presque une hexagonale sans le savoir. À ne tenter qu'une fois le périmètre de base sécurisé." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);">Pour les groupes en avance</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le prolongement hexagonal</h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1600px;">L'architecture hexagonale (Alistair Cockburn) n'est <strong>pas un attendu</strong> du projet. Mais si votre 3-tiers enrichie est bien construite, vous en êtes à un renommage près :</p>
+    <div style="margin-top: 36px; border: 1px solid var(--line); background: white; max-width: 1600px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 44px; background: var(--blue-deep); color: white; font-size: var(--type-footer); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">
+        <span>Votre 3-tiers enrichie</span><span>Lecture hexagonale</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 44px; border-bottom: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 26px;">
+        <span>service/</span><span style="color: var(--blue);">domain/ + application/</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 44px; border-bottom: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 26px;">
+        <span>service/interfaces/</span><span style="color: var(--blue);">domain/ports/</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 44px; border-bottom: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 26px;">
+        <span>infrastructure/ + persistence/</span><span style="color: var(--blue);">infrastructure/adapters/</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px 44px; font-family: 'IBM Plex Mono', monospace; font-size: 26px;">
+        <span>presentation/</span><span style="color: var(--blue);">presentation/ (adaptateur entrant)</span>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px; max-width: 1600px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;">L'apport réel : l'<strong>inversion des dépendances</strong> rendue explicite — le domaine définit les ports, l'infrastructure les implémente. Le domaine ne connaît ni FastAPI, ni psycopg, ni Ollama.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 17 · CHECKLIST DOSSIER ══════════ -->
+  <section data-label="Checklist dossier" data-speaker-notes="Traduction de la séance en contenu de dossier — quatre pièces. Rappeler l'échéance du 5 octobre et que la séance 4 sera la dernière avant la relecture complète. En séance : chaque groupe dessine son diagramme de classes v1, je passe le challenger." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Vers le dossier</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Ce que votre dossier doit dire</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Le découpage en couches, justifié</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Trois couches, la règle de dépendance, et ce que chaque couche s'interdit de connaître.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Les deux interfaces, argumentées</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Pourquoi <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">PIIDetector</span> et <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">AnonymizationStrategy</span> — et pourquoi pas d'interface ailleurs.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Le diagramme de classes conforme</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Les cinq points de la checklist — entités, interfaces, réalisations, dépendances propres, couches.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Le schéma BDD, avec ses choix</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Les tables que F1 et F4 imposent, vos colonnes, vos contraintes — le sort des données d'un utilisateur supprimé, tranché et défendu en une phrase.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px;">
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>À faire en séance</strong> — dessiner la v1 de votre diagramme de classes ; je passe dans les groupes pour le challenger point par point.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Couches, interfaces, injection</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 18 · RÉFÉRENCES ══════════ -->
+  <section data-label="Références" data-speaker-notes="Clore en annonçant la séance 4 : l'asynchrone — pourquoi les deux détecteurs tournent en parallèle et comment le mode dégradé fonctionne vraiment. D'ici là : diagramme de classes v1 terminé." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Pour aller plus loin</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Références et suite</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 24px; margin-top: var(--gap-title); max-width: 1550px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
+        <div><div style="font-size: 31px; font-weight: 600;">typing.Protocol — documentation Python</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Le typage structurel, avec les exemples officiels.</p></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">docs.python.org</span>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
+        <div><div style="font-size: 31px; font-weight: 600;">FastAPI — Dependencies</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Le système <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">Depends</span>, avec la substitution pour les tests (<span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">dependency_overrides</span>).</p></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">fastapi.tiangolo.com</span>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
+        <div><div style="font-size: 31px; font-weight: 600;">Hexagonal Architecture — Alistair Cockburn</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Le texte fondateur des ports et adaptateurs — pour les groupes en avance.</p></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">alistair.cockburn.us</span>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px; max-width: 1550px;">
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Séance 4</strong> — La programmation asynchrone : pourquoi les deux détecteurs tournent en parallèle, et comment le mode dégradé tient debout.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 3</span>
+      <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 56px;">
+    </div>
+  </section>
+
+</x-import>
+
+</x-dc>
+</body>
+</html>

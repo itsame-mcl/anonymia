@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0e1a22; }
+    a { color: #0085bf; }
+    a:hover { color: #009ee0; }
+    :root {
+      --paper: #fafbfc;
+      --ink: #17242f;
+      --muted: #5a6b78;
+      --blue: #0085bf;
+      --blue-bright: #009ee0;
+      --blue-deep: #0b3a52;
+      --blue-wash: #eaf4f9;
+      --line: #d8e0e6;
+      --alert: #b34a3c;
+      --type-title: 64px;
+      --type-subtitle: 42px;
+      --type-body: 33px;
+      --type-small: 26px;
+      --type-footer: 24px;
+      --pad-x: 110px;
+      --pad-top: 68px;
+      --pad-bottom: 52px;
+      --gap-title: 40px;
+    }
+  </style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
+
+  <!-- ══════════ 01 · TITRE ══════════ -->
+  <section data-label="Titre" data-speaker-notes="Première séance de la phase de développement. Le constat du point pédagogique : les élèves n'ont encore jamais vu de méthodologie d'organisation du travail — le mot « sprint » a été utilisé en S5 sans être défini. Objectif de la séance : un vocabulaire commun (Scrum minimal) et surtout une organisation concrète adaptée à leur contexte : 4-5 personnes, charge de cours variable, vacances, et moi comme partie prenante." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 110px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); text-align: right; line-height: 1.5;">
+        <div>Projet informatique 2A</div>
+        <div>Encadrement de projet</div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 30px;">
+      <div style="display: flex; align-items: center; gap: 22px;">
+        <div style="width: 64px; height: 8px; background: var(--blue);"></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 6 / 6</span>
+      </div>
+      <h1 style="font-size: 100px; font-weight: 700; line-height: 1.05; margin: 0; max-width: 1600px;">S'organiser pour développer</h1>
+      <p style="font-size: var(--type-subtitle); color: var(--muted); margin: 0; font-weight: 400;">Un Scrum simplifié pour un semestre de développement à quatre ou cinq</p>
+    </div>
+    <div style="margin-top: 80px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 26px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Maxence Lagalle — tuteur</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">ENSAI — 2026-2027</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 02 · PROGRAMME ══════════ -->
+  <section data-label="Programme" data-speaker-notes="Deux parties : la méthode (pourquoi itérer, le vocabulaire Scrum, le cycle du sprint) puis l'adaptation à leur contexte (rôles, estimation, rituels allégés, pièges). Insister d'emblée : la méthode n'est pas un livrable de plus, c'est un outil de survie du groupe." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Séance 6</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le programme du jour</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 40px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">PARTIE 1</div>
+        <div style="font-size: 36px; font-weight: 600; margin-top: 18px; line-height: 1.25;">La méthode</div>
+        <p style="font-size: 28px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">Pourquoi itérer plutôt que tout livrer à la fin, et le vocabulaire Scrum minimal : backlog, sprint, revue, rétrospective.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 40px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">PARTIE 2</div>
+        <div style="font-size: 36px; font-weight: 600; margin-top: 18px; line-height: 1.25;">Chez vous</div>
+        <p style="font-size: 28px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">Les rôles adaptés à un groupe de quatre ou cinq, l'estimation des tâches, les rituels allégés — et les pièges classiques.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 40px;">
+      <p style="font-size: 32px; font-weight: 600; line-height: 1.4; margin: 0;">Le fil rouge : la méthode n'est pas un livrable de plus — c'est ce qui vous évite de découvrir les problèmes la veille de la soutenance.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 03 · POURQUOI S'ORGANISER ══════════ -->
+  <section data-label="Pourquoi s'organiser" data-speaker-notes="Poser le problème avant la solution. Quatre réalités de leur contexte : le code partagé (conflits git, dépendances entre tâches), la charge variable (les autres cours ne s'arrêtent pas, il y a des vacances), la durée (un semestre = assez long pour se perdre), et une partie prenante à satisfaire (moi). Sans organisation : chacun code dans son coin, l'intégration est douloureuse, et l'effort se concentre sur les deux dernières semaines." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Le point de départ</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Pourquoi s'organiser</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Un code partagé à quatre ou cinq</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Les tâches dépendent les unes des autres : le service a besoin du DAO, l'interface a besoin du service. Sans coordination, chacun attend — ou écrase le travail des autres.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Une charge qui varie</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Les autres cours ne s'arrêtent pas, les partiels arrivent, il y a des vacances. Certaines semaines vous aurez dix heures, d'autres zéro — et c'est normal.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Un projet long</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Un semestre, c'est assez long pour perdre le fil : oublier ce qui reste à faire, refaire ce qui existe, ou s'apercevoir trop tard qu'une brique manque.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600;">Une partie prenante à convaincre</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Votre tuteur incarne l'utilisateur d'Anonymia. Lui montrer régulièrement quelque chose qui marche vaut mieux qu'une grande révélation finale.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 36px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">Le scénario à éviter : quatre mois de « on verra », puis tout coder — et tout intégrer — les deux dernières semaines.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 04 · PARTIE 1 ══════════ -->
+  <section data-label="Partie 1" data-speaker-notes="Transition : maintenant qu'on a le problème, la famille de solutions — les méthodes agiles, et la plus répandue d'entre elles, Scrum, dans une version minimale." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 140px; font-weight: 600; color: var(--blue-bright); line-height: 1;">1</div>
+    <h2 style="font-size: 84px; font-weight: 700; line-height: 1.1; margin: 36px 0 0; max-width: 1400px;">La méthode</h2>
+    <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Itérer plutôt que subir.</p>
+  </section>
+
+  <!-- ══════════ 05 · CASCADE VS ITÉRATIF ══════════ -->
+  <section data-label="Cascade vs itératif" data-speaker-notes="Le contraste fondateur. Cascade : tout spécifier, tout coder, tout tester, livrer à la fin — les problèmes se découvrent au pire moment, quand tout est déjà construit. Itératif : des boucles courtes qui livrent chacune quelque chose d'utilisable, avec du feedback à chaque boucle. Point important : leur dossier d'analyse reste la référence du QUOI, mais le COMMENT et l'ordre se décident itération par itération — le dossier n'est pas un contrat figé qui interdirait d'apprendre en route." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · La méthode</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Deux façons de mener quatre mois</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: var(--gap-title); align-items: stretch;">
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 34px 44px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--alert); font-weight: 600;">EN CASCADE</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 16px;">Tout, puis rien, puis tout</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.55; margin: 18px 0 0;">Tout spécifier, puis tout coder, puis tout tester, puis livrer. Chaque phase suppose que la précédente était parfaite.</p>
+        <p style="font-size: 27px; line-height: 1.55; margin: 18px 0 0; color: var(--alert);">Les problèmes — intégration, mauvaise compréhension du besoin, tâche sous-estimée — se découvrent à la fin, quand il est trop tard pour corriger.</p>
+      </div>
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 34px 44px; display: flex; flex-direction: column;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">EN ITÉRATIF</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 16px;">Des boucles courtes</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.55; margin: 18px 0 0;">Chaque boucle livre quelque chose d'utilisable, même modeste. On montre, on récolte du feedback, on ajuste le plan — puis on recommence.</p>
+        <p style="font-size: 27px; line-height: 1.55; margin: 18px 0 0; color: var(--blue-deep); font-weight: 500;">Les problèmes se découvrent tôt, quand ils sont encore petits. C'est le principe de toutes les méthodes agiles.</p>
+      </div>
+    </div>
+    <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Et votre dossier d'analyse ?</strong> — Il reste la référence du <em>quoi</em>. Mais l'ordre, le découpage et les détails du <em>comment</em> se décident itération par itération : un plan qui apprend n'est pas un plan trahi.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 06 · SCRUM EN UNE SLIDE ══════════ -->
+  <section data-label="Scrum en une slide" data-speaker-notes="Le vocabulaire minimal — quatre mots suffisent pour tout le semestre. Backlog : la liste unique et ordonnée de ce qui reste à faire. Sprint : une période courte avec un objectif, qui se termine par quelque chose qui marche. Revue : on montre le résultat à la partie prenante. Rétrospective : on améliore la façon de travailler. Préciser que Scrum complet a plus de vocabulaire (PO, Scrum Master, daily, story points…) — on n'en garde que le cœur." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · La méthode</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Scrum en quatre mots</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 32px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; color: var(--blue);">backlog</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">La liste unique, <strong style="color: var(--ink);">ordonnée par priorité</strong>, de tout ce qui reste à faire. Elle vit : on ajoute, on retire, on réordonne — mais il n'y en a qu'une.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 32px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; color: var(--blue);">sprint</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Une période courte et bornée, avec un <strong style="color: var(--ink);">objectif choisi au départ</strong> — et à la fin, quelque chose qui fonctionne, même modeste.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 32px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; color: var(--blue);">revue</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">En fin de sprint, on <strong style="color: var(--ink);">montre le résultat</strong> — à la partie prenante, pas seulement entre vous. Le feedback nourrit le backlog.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 32px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; color: var(--blue);">rétrospective</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Toujours en fin de sprint, on regarde <strong style="color: var(--ink);">la façon de travailler</strong> : qu'est-ce qu'on continue, qu'est-ce qu'on arrête, qu'est-ce qu'on essaie ?</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;">Le Scrum complet a bien plus de vocabulaire — rôles, cérémonies, artefacts. Ces quatre mots-là sont le cœur ; le reste, on l'adapte en partie 2.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 07 · LE BACKLOG ══════════ -->
+  <section data-label="Le backlog" data-speaker-notes="Comment remplir le backlog : partir des cinq fonctionnalités du sujet et du dossier d'analyse, et les découper en éléments formulés du point de vue de l'utilisateur — le format user story aide à rester côté besoin. Ne pas leur écrire le backlog : l'exemple donné est volontairement sur F1 (authentification), la partie la moins sensible. Insister sur : ordonné (le haut est prêt à être pris, le bas peut rester flou) et vivant (le feedback des revues y retourne)." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · La méthode</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le backlog — du sujet aux éléments de travail</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; margin-top: var(--gap-title); align-items: start;">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-footer); color: var(--muted); letter-spacing: 0.1em; margin-bottom: 20px;">LE FORMAT USER STORY</div>
+        <p style="font-size: 30px; line-height: 1.55; margin: 0;">« En tant que <strong>[qui]</strong>, je veux <strong>[quoi]</strong>, afin de <strong>[pourquoi]</strong>. »</p>
+        <p style="line-height: 1.6; margin: 20px 0 0; background: var(--blue-wash); border: 1px solid #c3dfee; padding: 18px 26px; font-size: 26px;">En tant qu'<strong>agent</strong>, je veux <strong>créer un compte avec un mot de passe</strong>, afin d'<strong>accéder au service de caviardage</strong>. <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted);">(extrait de F1)</span></p>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 18px 0 0;">Le format force à rester côté besoin. Vos cinq fonctionnalités et votre dossier d'analyse en fournissent la matière — à vous de découper.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="background: white; border: 1px solid var(--line); padding: 24px 34px;">
+          <div style="font-size: 29px; font-weight: 600;">Ordonné, pas exhaustif</div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Le haut du backlog est précis et prêt à être pris ; le bas peut rester flou. Inutile de tout détailler dès le premier jour.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 24px 34px;">
+          <div style="font-size: 29px; font-weight: 600;">Vivant</div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Chaque revue de sprint le fait évoluer : le feedback de la partie prenante devient de nouveaux éléments, ou en réordonne d'anciens.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 24px 34px;">
+          <div style="font-size: 29px; font-weight: 600;">Unique</div>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Une seule liste pour le groupe. Pas de « to-do de Léa » ni de post-its dispersés : ce qui n'est pas au backlog n'existe pas.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 08 · LE CYCLE DU SPRINT ══════════ -->
+  <section data-label="Le cycle du sprint" data-speaker-notes="Le cycle en quatre temps : planifier (choisir un objectif + les éléments du backlog qui le servent), développer (le cœur du temps), montrer (la revue), ajuster (la rétro). Insister sur la définition de la fin d'un sprint : quelque chose qui MARCHE, pas quelque chose de commencé. Un sprint qui livre une petite chose finie vaut mieux qu'un sprint qui avance cinq chantiers à moitié." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · La méthode</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le cycle du sprint</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 26px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 28px 34px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-footer); color: var(--blue); font-weight: 600;">1 · PLANIFIER</div>
+        <p style="font-size: 26px; line-height: 1.5; margin: 16px 0 0;">Choisir <strong>un objectif</strong> de sprint, puis les éléments du haut du backlog qui le servent — ni plus, ni moins.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 28px 34px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-footer); color: var(--blue); font-weight: 600;">2 · DÉVELOPPER</div>
+        <p style="font-size: 26px; line-height: 1.5; margin: 16px 0 0;">L'essentiel du temps. Chacun prend des tâches, le point d'équipe hebdomadaire garde tout le monde synchronisé.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 28px 34px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-footer); color: var(--blue); font-weight: 600;">3 · MONTRER</div>
+        <p style="font-size: 26px; line-height: 1.5; margin: 16px 0 0;">La revue : faire tourner ce qui a été construit devant la partie prenante, et récolter son feedback.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 28px 34px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-footer); color: var(--blue); font-weight: 600;">4 · AJUSTER</div>
+        <p style="font-size: 26px; line-height: 1.5; margin: 16px 0 0;">La rétrospective : quinze minutes sur la façon de travailler, puis on replanifie — le cycle recommence.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 40px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">La règle qui change tout : un sprint se termine par quelque chose qui <em>marche</em>.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">Une petite chose finie et démontrable vaut mieux que cinq chantiers à moitié. C'est ce qui rend la revue possible — et l'intégration indolore.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 09 · SPRINTS À DURÉE VARIABLE ══════════ -->
+  <section data-label="Sprints à durée variable" data-speaker-notes="L'écart assumé avec le Scrum canonique (durée fixe). Leur semestre a des semaines de partiels, des vacances, des périodes chargées : imposer deux semaines fixes produirait des sprints vides ou intenables. L'adaptation : un sprint se définit par son objectif et sa capacité réelle, et sa durée se fixe À LA PLANIFICATION en regardant le calendrier. La règle qui reste non négociable : une fois lancé, un sprint ne s'allonge pas — si on est en retard, on réduit le contenu, pas la deadline. C'est ce qui protège le rythme des revues." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · La méthode</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Vos sprints n'auront pas tous la même durée</h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: 32px 0 0; max-width: 1600px;">Le Scrum canonique impose une durée fixe. Votre semestre, lui, a des partiels, des vacances et des semaines inégales — on adapte la règle, pas le principe.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 32px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 44px;">
+        <div style="font-size: 31px; font-weight: 600;">Ce qui varie : la durée calendaire</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.55; margin: 14px 0 0;">À chaque planification, regardez le calendrier réel — cours, partiels, vacances — et fixez la fin du sprint en fonction de la <strong style="color: var(--ink);">capacité disponible</strong>, pas d'un nombre de semaines rituel. Deux semaines calmes ou cinq semaines traversées par des partiels peuvent porter le même objectif.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 44px;">
+        <div style="font-size: 31px; font-weight: 600;">Ce qui ne varie pas : la borne</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.55; margin: 14px 0 0;">La date de fin se fixe <strong style="color: var(--ink);">au moment de la planification</strong> — et ne bouge plus. En retard ? On réduit le contenu du sprint, on ne repousse pas sa fin. Un sprint qui s'allonge est un sprint qui ne finit jamais.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Ordre de grandeur</strong> — visez des sprints de deux à quatre semaines calendaires : assez courts pour garder le rythme des revues, assez longs pour finir quelque chose malgré les autres cours.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 10 · PARTIE 2 ══════════ -->
+  <section data-label="Partie 2" data-speaker-notes="Transition : le vocabulaire est posé, place à l'adaptation concrète — rôles, estimation, rituels, pièges. C'est la partie qu'ils appliqueront dès leur prochaine réunion de groupe." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 140px; font-weight: 600; color: var(--blue-bright); line-height: 1;">2</div>
+    <h2 style="font-size: 84px; font-weight: 700; line-height: 1.1; margin: 36px 0 0; max-width: 1400px;">Chez vous</h2>
+    <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Un Scrum à la taille d'un groupe de quatre ou cinq.</p>
+  </section>
+
+  <!-- ══════════ 11 · LES RÔLES ADAPTÉS ══════════ -->
+  <section data-label="Les rôles adaptés" data-speaker-notes="Scrum professionnel : Product Owner, Scrum Master, développeurs. Chez eux : tout le monde développe, le backlog appartient au GROUPE (décisions collectives sur les priorités — pas de PO désigné). La notice élèves impose deux rôles : le chef de projet (animation, réunions, suivi du planning, interlocuteur de l'encadrant — la notice précise elle-même qu'il fait décider collégialement, exactement l'esprit Scrum Master, pas un chef qui tranche) et le leader technique (référent git, v0, déblocages), à ne pas cumuler. Message : ces rôles ne contredisent pas l'agile — le chef de projet est l'animateur des rituels, pas un PO. Mon rôle est sur la slide suivante." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Les rôles, à votre taille</h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: 32px 0 0; max-width: 1600px;">Scrum définit un Product Owner, un Scrum Master et des développeurs. À quatre ou cinq, on garde les responsabilités — pas les postes.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; margin-top: 32px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+        <div style="font-size: 31px; font-weight: 600;">Tous développeurs</div>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Chacun code, chacun teste, chacun relit. Les spécialités sont bienvenues, les monopoles non — au moins deux personnes doivent comprendre chaque brique.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+        <div style="font-size: 31px; font-weight: 600;">Le backlog appartient au groupe</div>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Pas de Product Owner désigné : les priorités se décident ensemble, à la planification — nourries par le feedback de la partie prenante.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+        <div style="font-size: 31px; font-weight: 600;">Les deux rôles de la notice</div>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Un <strong style="color: var(--ink);">chef de projet</strong> — il anime, convoque les rituels, parle à l'encadrant ; il fait décider le groupe, il ne décide pas seul. Un <strong style="color: var(--ink);">leader technique</strong> — référent git, v0, déblocages. À ne pas cumuler.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 36px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">La responsabilité est collective : c'est le groupe qui livre, pas la somme de cinq contributions.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 12 · VOTRE PARTIE PRENANTE ══════════ -->
+  <section data-label="Votre partie prenante" data-speaker-notes="Clarifier mon rôle pour éviter deux malentendus symétriques : je ne suis ni un client absent qu'on découvre à la soutenance, ni un PO qui déciderait à leur place. Je suis l'utilisateur d'Anonymia : je réagis à ce qu'on me montre, je clarifie le besoin, je peux dire ce qui me serait le plus utile ensuite — mais l'arbitrage et le backlog restent au groupe. Les inviter à me solliciter en fin de sprint : en séance de tutorat quand le calendrier s'y prête, sinon je propose des points visio à leur demande — le silence est la seule mauvaise option." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Votre partie prenante — mode d'emploi</h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: 32px 0 0; max-width: 1600px;">Votre tuteur incarne l'utilisateur du service : l'agent qui a des documents à caviarder. Servez-vous-en.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 32px;">
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">CE QUE VOUS POUVEZ ME DEMANDER</div>
+        <ul style="font-size: 27px; line-height: 1.6; margin: 18px 0 0; padding-left: 34px; display: flex; flex-direction: column; gap: 12px;">
+          <li>Réagir à ce que vous me montrez en revue — ce qui me sert, ce qui me manque</li>
+          <li>Clarifier un besoin ambigu du sujet, du point de vue de l'utilisateur</li>
+          <li>Dire ce qui, dans votre backlog, me serait le plus utile ensuite</li>
+        </ul>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); font-weight: 600;">CE QUE JE NE FERAI PAS</div>
+        <ul style="font-size: 27px; line-height: 1.6; margin: 18px 0 0; padding-left: 34px; display: flex; flex-direction: column; gap: 12px; color: var(--muted);">
+          <li>Écrire ou ordonner votre backlog à votre place</li>
+          <li>Arbitrer vos choix techniques — l'architecture est à vous</li>
+          <li>Valider en continu : mon avis est un feedback, pas une note</li>
+        </ul>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 36px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">À chaque fin de sprint, montrez-moi quelque chose qui tourne.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">Une revue courte suffit — en séance de tutorat, ou en point visio à votre demande. Le pire feedback est celui qu'on ne demande jamais.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 13 · ESTIMATION ET DÉCOUPAGE ══════════ -->
+  <section data-label="Estimation et découpage" data-speaker-notes="Le savoir-faire le plus concret de la séance. Trois règles : une tâche tient dans une séance de travail (2-4h) — sinon on redécoupe ; on estime en tailles relatives S/M/L, pas en heures (les débutants se trompent d'un facteur 2 à 3, les tailles relatives absorbent l'erreur) ; on découpe VERTICALEMENT par fonctionnalité (une tranche fine qui traverse les couches) plutôt qu'horizontalement par couche. Si une tâche est inestimable, c'est qu'il manque de la connaissance : une petite exploration d'abord (spike), bornée dans le temps." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Estimer et découper les tâches</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--blue);">La maille : une séance</div>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Une tâche doit tenir dans une séance de travail — deux à quatre heures. Plus grosse ? On la redécoupe avant de la commencer, pas pendant.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--blue);">Estimer en S / M / L</div>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Des tailles relatives, pas des heures : les débutants se trompent d'un facteur deux ou trois, et c'est normal. Comparer est plus fiable que chiffrer.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 38px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--blue);">Inestimable ? Explorer</div>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Si personne ne sait dire S, M ou L, il manque de la connaissance : une courte exploration bornée dans le temps (un <em>spike</em>), puis on estime.</p>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 34px;">
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 26px 40px;">
+        <p style="font-size: 28px; line-height: 1.5; margin: 0; color: var(--alert);"><strong>« Faire F3 » n'est pas une tâche.</strong> C'est un objectif de sprint, au mieux — une tâche, c'est ce qu'une personne finit en une séance.</p>
+      </div>
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px;">
+        <p style="font-size: 28px; line-height: 1.5; margin: 0;"><strong>Découpez vertical</strong> — une tranche fine qui traverse les couches et se démontre, plutôt que « toute la BDD » puis « tout le service ».</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 14 · RITUELS ALLÉGÉS ══════════ -->
+  <section data-label="Rituels allégés" data-speaker-notes="Le daily quotidien n'a pas de sens pour des étudiants qui ne travaillent pas tous les jours sur le projet : on le remplace par un point d'équipe hebdomadaire de 15 minutes, debout ou en visio, trois questions chacun (fait / prévu / bloqué). Le total des rituels : environ deux heures par sprint — c'est un investissement, pas une taxe. La rétro en trois questions : continuer / arrêter / essayer, une décision concrète maximum par rétro, sinon rien ne change." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Quatre rituels, deux heures par sprint</h2>
+    </div>
+    <div style="margin-top: var(--gap-title); border: 1px solid var(--line); background: white;">
+      <div style="display: grid; grid-template-columns: 380px 220px 1fr; gap: 24px; padding: 20px 44px; background: var(--blue-deep); color: white; font-size: var(--type-footer); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">
+        <span>Rituel</span><span>Durée</span><span>Contenu</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 380px 220px 1fr; gap: 24px; padding: 22px 44px; border-bottom: 1px solid var(--line); align-items: baseline;">
+        <span style="font-size: 28px; font-weight: 600;">Planification</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--muted);">45 min</span>
+        <span style="font-size: 27px; color: var(--muted);">Objectif du sprint, durée fixée au calendrier, tâches choisies et réparties</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 380px 220px 1fr; gap: 24px; padding: 22px 44px; border-bottom: 1px solid var(--line); align-items: baseline;">
+        <span style="font-size: 28px; font-weight: 600;">Point d'équipe <span style="font-size: 24px; color: var(--muted); font-weight: 400;">(le « daily », version hebdo)</span></span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--muted);">15 min / sem.</span>
+        <span style="font-size: 27px; color: var(--muted);">Chacun : ce que j'ai fait, ce que je prévois, ce qui me bloque — son relevé remplit le point hebdo (slide suivante)</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 380px 220px 1fr; gap: 24px; padding: 22px 44px; border-bottom: 1px solid var(--line); align-items: baseline;">
+        <span style="font-size: 28px; font-weight: 600;">Revue</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--muted);">30 min</span>
+        <span style="font-size: 27px; color: var(--muted);">Démonstration de ce qui marche — à la partie prenante quand c'est possible</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 380px 220px 1fr; gap: 24px; padding: 22px 44px; align-items: baseline;">
+        <span style="font-size: 28px; font-weight: 600;">Rétrospective</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--muted);">15 min</span>
+        <span style="font-size: 27px; color: var(--muted);">Trois questions — continuer, arrêter, essayer — et une décision concrète, pas dix</span>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;">Environ deux heures de rituels par sprint, pour un groupe de cinq — moins de 5 % du temps projet, contre des journées entières perdues en malentendus et en travail en double.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 14b · LE WEEKLY = LE POINT HEBDO ══════════ -->
+  <section data-label="Weekly et point hebdo" data-speaker-notes="Réconcilier le rituel agile avec l'exigence de l'école : le point hebdo (jeudi soir, dépôt git doc/suivi, fichier YYYY.MM.DD-semaineN.md, obligatoire et pénalisé) contient exactement ce que le point d'équipe produit — tâches faites et heures par personne, et un backlog priorisé. Conseil pratique : caler le weekly le mercredi ou le jeudi, écrire le fichier séance tenante (5 minutes de plus), le chef de projet le committe. Ne jamais le reconstituer de mémoire le jeudi soir. Rappel notice : « ras » est un contenu valide, et WIP existe pour les tâches en cours." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Votre weekly remplit le point hebdo de l'école</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: var(--gap-title); align-items: stretch;">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); font-weight: 600;">CE QUE LA NOTICE EXIGE</div>
+        <ul style="font-size: 27px; line-height: 1.6; margin: 18px 0 0; padding-left: 34px; display: flex; flex-direction: column; gap: 12px; color: var(--muted);">
+          <li>Chaque <strong style="color: var(--ink);">jeudi soir</strong> au plus tard, hors vacances</li>
+          <li>Un fichier <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">YYYY.MM.DD-semaineN.md</span> dans <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">doc/suivi</span> du dépôt git</li>
+          <li>Par personne : tâches accomplies + heures passées</li>
+          <li>Un <strong style="color: var(--ink);">backlog</strong> — prioritaires et secondaires</li>
+          <li><strong style="color: var(--alert);">Obligatoire</strong> : oubli ou retard = malus sur la note</li>
+        </ul>
+      </div>
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">CE QUE VOTRE WEEKLY PRODUIT DÉJÀ</div>
+        <ul style="font-size: 27px; line-height: 1.6; margin: 18px 0 0; padding-left: 34px; display: flex; flex-direction: column; gap: 12px;">
+          <li>Le tour « fait / prévu / bloqué » = les <strong>tâches par personne</strong></li>
+          <li>Votre backlog Scrum, déjà ordonné = la <strong>section Backlog</strong></li>
+          <li>Rien fait cette semaine ? « ras » suffit — la notice le dit</li>
+          <li>Tâche en cours ? suffixe <em>WIP</em></li>
+        </ul>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 36px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">Calez le point d'équipe le mercredi ou le jeudi, et écrivez le fichier séance tenante — cinq minutes de plus.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">Un rituel, deux usages : le suivi que l'école exige devient le sous-produit gratuit de votre méthode — jamais un devoir à reconstituer de mémoire le jeudi soir.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 14c · GANTT ET SPRINTS ══════════ -->
+  <section data-label="Gantt et sprints" data-speaker-notes="Deuxième réconciliation : le Gantt du dossier d'analyse (planning détaillé des trois phases, exigé par la notice) semble contredire l'agile — il n'en est rien si on lui donne le bon rôle. Le Gantt porte le macro : les phases, les échéances non négociables (rendus, immersion, soutenance), les jalons. Les sprints portent le micro : le contenu, décidé itération par itération. L'articulation : faire coïncider les jalons du Gantt avec des fins de sprint, et remettre le Gantt à jour à chaque planification. Beaucoup d'institutions et d'entreprises fonctionnent ainsi : un plan directeur pour les engagements, une exécution agile à l'intérieur. Un Gantt figé en septembre est un dessin ; un Gantt révisé est un outil de pilotage."  style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Et le Gantt du dossier, alors ?</h2>
+    </div>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: 32px 0 0; max-width: 1600px;">La notice exige un planning détaillé des phases — un diagramme de Gantt. Ce n'est pas une contradiction : c'est une division du travail entre deux horizons.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 32px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); font-weight: 600;">LE GANTT — LE MACRO</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.55; margin: 16px 0 0;">Les <strong style="color: var(--ink);">engagements fixes</strong> : phases du projet, rendus, immersion, soutenance. C'est la vue que l'école et votre encadrant attendent — les jalons ne bougent pas.</p>
+      </div>
+      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 30px 44px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">LES SPRINTS — LE MICRO</div>
+        <p style="font-size: 27px; line-height: 1.55; margin: 16px 0 0;">Le <strong>contenu</strong>, décidé itération par itération à l'intérieur de chaque phase : quel objectif, quelles tâches, dans quel ordre. C'est la vue qui vous fait avancer semaine après semaine.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 36px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">L'articulation : un jalon du Gantt = une fin de sprint, et le Gantt se remet à jour à chaque planification.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">C'est ainsi que travaillent beaucoup d'institutions : un plan directeur pour les engagements, une exécution agile dedans. Un Gantt révisé est un outil de pilotage ; un Gantt de septembre jamais rouvert n'est qu'un dessin.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 15 · ANTI-PATTERNS ══════════ -->
+  <section data-label="Anti-patterns" data-speaker-notes="Les quatre échecs types observés dans les projets étudiants — les nommer maintenant pour les reconnaître plus tard. Le tunnel : coder séparément quatre mois et intégrer à la fin. Le découpage par personne-couche : « toi la BDD, toi l'API, toi le front » — chacun avance, rien ne s'assemble, et une absence bloque tout. Le héros : le plus à l'aise code tout, les autres décrochent — et le jury le voit. La méthode fantôme : le board créé en semaine 1 et plus jamais ouvert. Le point commun : tous se voient à la revue — si la revue a lieu." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Chez vous</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Quatre façons connues d'échouer</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: var(--gap-title);">
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600; color: var(--alert);">Le tunnel</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Chacun code de son côté pendant des mois, l'intégration est prévue « à la fin ». Elle prend trois semaines et révèle des incompatibilités partout.</p>
+      </div>
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600; color: var(--alert);">Une personne, une couche</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">« Toi la BDD, toi l'API, toi le front. » Chacun avance, rien ne s'assemble — et la moindre absence bloque tout le monde. Découpez par fonctionnalité, pas par personne.</p>
+      </div>
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600; color: var(--alert);">Le héros</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Le plus à l'aise code tout, les autres décrochent. Le projet avance — jusqu'à la soutenance, où chacun doit expliquer le code. Le jury le voit toujours.</p>
+      </div>
+      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 30px 42px;">
+        <div style="font-size: 31px; font-weight: 600; color: var(--alert);">La méthode fantôme</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Le board est créé en semaine 1, la première rétro est « reportée », le backlog n'est plus ouvert après octobre. La méthode qu'on ne pratique pas ne protège de rien.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 36px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">Le point commun : tous ces échecs se voient à la revue de sprint — à condition qu'elle ait lieu.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 16 · VOTRE PREMIER SPRINT ══════════ -->
+  <section data-label="Votre premier sprint" data-speaker-notes="La checklist actionnable : ce qu'ils font à leur prochaine réunion de groupe. 1. Backlog initial à partir des cinq fonctionnalités et du dossier. 2. Objectif modeste pour le sprint 1 — l'indice assumé : un fil qui traverse les couches et qui tourne, même trivial, vaut mieux qu'une fonctionnalité complète ; ne pas leur dire lequel. 3. Durée fixée au calendrier réel. 4. Point d'équipe calé avant le jeudi soir + jalons Gantt alignés sur les fins de sprint. 5. Outillage : présenter les CONCEPTS, pas un produit — des issues pour les tâches, un tableau kanban (colonnes à faire / en cours / fini) pour visualiser le sprint, des jalons/milestones pour les sprints. Ne pas imposer de forge : GitLab, GitHub ou autre, toutes offrent ces vues. Ne pas détailler davantage." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Passer à l'action</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Votre premier sprint — la checklist</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-top: var(--gap-title); max-width: 1600px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 24px 40px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">1</span>
+        <p style="font-size: 28px; line-height: 1.45; margin: 0;">Constituer le <strong>backlog initial</strong> : découper les cinq fonctionnalités et votre dossier d'analyse en user stories, puis les ordonner ensemble.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 24px 40px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">2</span>
+        <p style="font-size: 28px; line-height: 1.45; margin: 0;">Choisir un <strong>objectif modeste</strong> pour le sprint 1 — indice : un fil qui traverse toutes les couches et qui tourne, même trivial, vaut mieux qu'une fonctionnalité entière.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 24px 40px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">3</span>
+        <p style="font-size: 28px; line-height: 1.45; margin: 0;">Fixer la <strong>date de fin</strong> du sprint 1 en regardant le vrai calendrier — cours, partiels, vacances — puis ne plus y toucher.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 24px 40px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">4</span>
+        <p style="font-size: 28px; line-height: 1.45; margin: 0;">Caler le <strong>point d'équipe hebdomadaire</strong> — mercredi ou jeudi, avant l'échéance du point hebdo — et faire coïncider les jalons de votre Gantt avec vos fins de sprint.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 24px 40px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">5</span>
+        <p style="font-size: 28px; line-height: 1.45; margin: 0;">Outiller, sans en faire trop : des <strong>issues et un tableau kanban</strong> — une issue par tâche, des colonnes « à faire / en cours / fini », un jalon (<em>milestone</em>) par sprint. GitLab, GitHub ou autre : l'outil importe moins que l'usage.</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Organisation agile</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 17 · RÉFÉRENCES ══════════ -->
+  <section data-label="Références" data-speaker-notes="Deux références courtes — le Scrum Guide fait 13 pages, il se lit en une soirée ; le manifeste agile remet la méthode à sa place (des individus plutôt que des processus). Clore sur le passage de relais : la méthode est à eux, les revues de sprint sont nos prochains rendez-vous." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Pour aller plus loin</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Références et suite</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 24px; margin-top: var(--gap-title); max-width: 1550px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
+        <div><div style="font-size: 31px; font-weight: 600;">The Scrum Guide (2020)</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">La définition officielle, par ses auteurs — treize pages, disponible en français. La version complète de ce qu'on a simplifié aujourd'hui.</p></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">scrumguides.org</span>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
+        <div><div style="font-size: 31px; font-weight: 600;">Le manifeste agile (2001)</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Quatre valeurs, douze principes — le texte fondateur, qui rappelle que la méthode sert les personnes, jamais l'inverse.</p></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">agilemanifesto.org</span>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px; max-width: 1550px;">
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Et maintenant ?</strong> — La méthode est à vous : premier backlog, premier objectif, première date de fin. Nos prochains rendez-vous sont vos revues de sprint — venez avec quelque chose qui tourne.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 6</span>
+      <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 56px;">
+    </div>
+  </section>
+
+</x-import>
+
+</x-dc>
+</body>
+</html>

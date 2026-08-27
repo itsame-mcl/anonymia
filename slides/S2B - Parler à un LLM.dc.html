@@ -40,7 +40,7 @@
 <x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
 
   <!-- ══════════ 01 · TITRE ══════════ -->
-  <section data-label="Titre" data-speaker-notes="Séance 2, pendant les TP2 (refactor/design patterns). Prérequis : la séance 1 (trois faces du LLM) et idéalement une clé SSPCloud obtenue. Objectif : que chaque groupe sache écrire et défendre le contrat LLM de son dossier d'analyse." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Titre" data-speaker-notes="Volet 2B (4 septembre), après l'architecture (2A) et le TP2 du matin. Prérequis : 1A (les trois faces du LLM, 28 août) ; la clé SSPCloud devrait déjà être obtenue — sinon, pendant la séance. Objectif : que chaque groupe sache écrire et défendre le contrat LLM de son dossier d'analyse." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
       <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 110px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); text-align: right; line-height: 1.5;">
@@ -51,7 +51,7 @@
     <div style="margin-top: auto; display: flex; flex-direction: column; gap: 30px;">
       <div style="display: flex; align-items: center; gap: 22px;">
         <div style="width: 64px; height: 8px; background: var(--blue);"></div>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 2 / 6</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 2B · 4 SEPT.</span>
       </div>
       <h1 style="font-size: 108px; font-weight: 700; line-height: 1.05; margin: 0; max-width: 1500px;">Parler à un LLM</h1>
       <p style="font-size: var(--type-subtitle); color: var(--muted); margin: 0; font-weight: 400;">Prompts, sorties structurées et le contrat qui rend le détecteur fiable</p>
@@ -63,9 +63,9 @@
   </section>
 
   <!-- ══════════ 02 · OBJECTIFS ══════════ -->
-  <section data-label="Objectifs" data-speaker-notes="Cette séance traite la « face outil » du LLM vue en séance 1. À la fin, chaque groupe doit être capable d'écrire dans son dossier : le prompt système, le format de sortie et la règle de validation — c'est la préparation directe de F2 et F5." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Objectifs" data-speaker-notes="Cette séance traite la « face outil » du LLM vue en 1A, la semaine dernière. À la fin, chaque groupe doit être capable d'écrire dans son dossier : le prompt système, le format de sortie et la règle de validation — c'est la préparation directe de F2 et F5." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Séance 2</div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Séance 2B</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le programme du jour</h2>
     </div>
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
@@ -89,7 +89,7 @@
       <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Livrable visé</strong> — à l'issue de la séance, votre dossier d'analyse peut contenir : le prompt système, le schéma de sortie, et la règle de validation du détecteur LLM.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
@@ -127,7 +127,7 @@
       <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>À retenir pour Anonymia</strong> — demander au modèle de compter des caractères ou des positions, c'est lui demander une information qu'il n'a jamais vue.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
@@ -139,8 +139,8 @@
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Un tirage, pas un calcul</h2>
     </div>
     <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1550px;">À chaque étape, le modèle produit une <strong>distribution de probabilité</strong> sur le token suivant, puis <strong>échantillonne</strong>. Vous connaissez cet objet : c'est un tirage dans une loi.</p>
-    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 44px; margin-top: 52px; align-items: stretch;">
-      <div style="background: white; border: 1px solid var(--line); padding: 48px 52px;">
+    <div style="margin-top: 44px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 40px 52px;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-footer); color: var(--muted); letter-spacing: 0.1em; margin-bottom: 28px;">« Monsieur Dupont habite à … »</div>
         <div style="display: flex; flex-direction: column; gap: 18px;">
           <div style="display: flex; align-items: center; gap: 24px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; min-width: 170px;">Paris</span><div style="height: 34px; background: var(--blue); width: 52%;"></div><span style="font-size: 26px; color: var(--muted);">0,42</span></div>
@@ -149,26 +149,19 @@
           <div style="display: flex; align-items: center; gap: 24px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; min-width: 170px;">…</span><div style="height: 34px; background: var(--blue); opacity: 0.25; width: 9%;"></div><span style="font-size: 26px; color: var(--muted);">reste</span></div>
         </div>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 30px;">
-        <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 36px 40px; flex: 1;">
-          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; color: var(--blue);">temperature ≈ 0</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 14px 0 0;">Échantillonnage quasi déterministe : toujours le token le plus probable. Le bon réglage pour de l'<strong>extraction</strong>.</p>
-        </div>
-        <div style="background: white; border: 1px solid var(--line); padding: 36px 40px; flex: 1;">
-          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; color: var(--muted);">temperature élevée</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 14px 0 0;">La distribution s'aplatit, le tirage devient créatif. Utile pour rédiger — dangereux pour détecter des PII.</p>
-        </div>
-      </div>
     </div>
-    <p style="font-size: var(--type-small); color: var(--muted); margin: 42px 0 0;">Même à température 0,1, la sortie n'est pas garantie identique d'un appel à l'autre — le non-déterminisme se gère par la validation, pas par l'espoir.</p>
+    <div style="background: var(--blue-deep); color: white; padding: 26px 44px; margin-top: 32px;">
+      <p style="font-size: 29px; font-weight: 600; line-height: 1.4; margin: 0;">La <span style="font-family: 'IBM Plex Mono', monospace;">temperature</span> règle l'aléa du tirage : proche de 0 pour extraire, élevée pour créer.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 10px 0 0;">Anonymia extrait : on veut l'échantillonnage le plus sage possible. Mais même à 0,1, la sortie n'est pas garantie identique d'un appel à l'autre — le non-déterminisme se gère par la validation, pas par l'espoir.</p>
+    </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 06 · API DE CHAT ══════════ -->
-  <section data-label="API de chat" data-speaker-notes="La conversation est une liste de messages typés par rôle. Le system porte le contrat permanent, le user porte le document du jour. Bien distinguer les deux : c'est cette séparation que l'injection de prompt (S5) cherche justement à briser." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="API de chat" data-speaker-notes="La conversation est une liste de messages typés par rôle. Le system porte le contrat permanent, le user porte le document du jour. Bien distinguer les deux : c'est cette séparation que l'injection de prompt (3B) cherche justement à briser." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · La mécanique</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">L'API de chat</h2>
@@ -204,25 +197,25 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 07 · PARTIE 2 ══════════ -->
-  <section data-label="Partie 2" data-speaker-notes="Deuxième partie : brancher concrètement le projet sur un LLM — et découvrir au passage un bel exemple de programmation sur contrat, en écho direct au TP2 (interfaces, design patterns)." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Partie 2" data-speaker-notes="Deuxième partie : brancher concrètement le projet sur un LLM — et découvrir au passage un bel exemple de programmation sur contrat, que le TP2 de ce matin a pratiqué côté classes (interfaces, design patterns)." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div style="font-family: 'IBM Plex Mono', monospace; font-size: 140px; font-weight: 600; color: var(--blue-bright); line-height: 1;">2</div>
     <h2 style="font-size: 84px; font-weight: 700; line-height: 1.1; margin: 36px 0 0; max-width: 1400px;">Un client, deux fournisseurs</h2>
     <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Le standard OpenAI-compatible — ou l'intérêt de programmer sur des contrats.</p>
   </section>
 
   <!-- ══════════ 08 · STANDARD OPENAI ══════════ -->
-  <section data-label="Standard OpenAI" data-speaker-notes="Le format d'API d'OpenAI est devenu un standard de fait : SSPCloud l'expose, Ollama l'expose aussi en local. Conséquence : UN seul client dans le code, la cible choisie par configuration. Faire le pont explicite avec le TP2 : c'est la programmation sur interface, appliquée à un service réseau plutôt qu'à une classe." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Standard OpenAI" data-speaker-notes="Le format d'API d'OpenAI est devenu un standard de fait : l'API du Datalab l'expose, et un modèle local (Ollama) aussi — cette seconde voie n'est qu'une option pour les curieux, la référence reste SSPCloud. Conséquence : UN seul client dans le code, la cible choisie par configuration. Faire le pont avec le TP2 du matin même : GameService y joue coinflip ou dice sans connaître les règles (contrat GameMode) ; ici, le code appelle SSPCloud ou Ollama sans connaître le fournisseur (contrat HTTP OpenAI). Même idée, échelle réseau — s'appuyer dessus à chaud." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Le client</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le standard OpenAI-compatible</h2>
     </div>
-    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1550px;">Le format d'API d'OpenAI (<span style="font-family: 'IBM Plex Mono', monospace; font-size: 29px;">/chat/completions</span>) est devenu un <strong>standard de fait</strong>. Vos deux fournisseurs autorisés l'exposent tous les deux.</p>
+    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1550px;">Le format d'API d'OpenAI (<span style="font-family: 'IBM Plex Mono', monospace; font-size: 29px;">/chat/completions</span>) est devenu un <strong>standard de fait</strong> : l'API LLM du Datalab l'expose — et un modèle local, si vous voulez en essayer un, l'expose aussi.</p>
     <div data-om-raster="" style="display: flex; align-items: center; gap: 40px; margin-top: 70px; justify-content: center;">
       <div style="display: flex; flex-direction: column; gap: 22px;">
         <div style="background: white; border: 1px solid var(--line); padding: 32px 40px; width: 420px;">
@@ -230,7 +223,7 @@
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-top: 10px;">llm.lab.sspcloud.fr/api</div>
         </div>
         <div style="background: white; border: 1px solid var(--line); padding: 32px 40px; width: 420px;">
-          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; color: var(--blue);">Ollama local</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 600; color: var(--muted);">Modèle local <span style="font-size: 24px;">(option)</span></div>
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-top: 10px;">localhost:11434/v1</div>
         </div>
       </div>
@@ -244,54 +237,18 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 34px 44px; margin-top: 64px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Écho du TP2</strong> — programmer sur un contrat plutôt que sur une implémentation : exactement le principe des interfaces, appliqué ici à un service réseau.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Écho du TP2, ce matin</strong> — programmer sur un contrat plutôt que sur une implémentation : vous y avez écrit <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px;">GameMode</span> et <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px;">ScoringStrategy</span> ; ici, le même principe s'applique à un service réseau plutôt qu'à une classe.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
-  <!-- ══════════ 08b · OLLAMA ══════════ -->
-  <section data-label="Ollama" data-speaker-notes="Beaucoup d'élèves n'ont utilisé que des IA en ligne : montrer qu'un LLM peut tourner SUR leur machine. Ollama = un logiciel qui télécharge des modèles à poids ouverts et les sert en local via la même API. Faire la démo en direct si possible : ollama pull puis ollama run, poser une question dans le terminal. Insister sur la conséquence souveraineté (rien ne sort de la machine — écho S1) et sur le côté pratique : développer et tester sans réseau ni clé. Ordre de grandeur matériel : ~5 Go de disque, 8-16 Go de RAM pour un 8B ; c'est plus lent que SSPCloud, mais suffisant pour développer." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
-    <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Le client</div>
-      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Ollama, un LLM sur votre machine</h2>
-    </div>
-    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1550px;">Un LLM n'est pas forcément un service en ligne : <strong>Ollama</strong> télécharge des modèles à poids ouverts et les exécute <strong>localement</strong>, derrière la même API que les fournisseurs cloud.</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 34px;">
-      <div style="background: #10222e; color: #d5e3ec; padding: 30px 44px; font-family: 'IBM Plex Mono', monospace; font-size: 26px; line-height: 1.6;">
-        <div style="color: #7da7bf;"># 1. installer — ollama.com (Win/mac/Linux)</div>
-        <div style="margin-top: 18px; color: #7da7bf;"># 2. télécharger un modèle (~5 Go, une fois)</div>
-        <div><span style="color: #9fd0e8;">$</span> ollama pull llama3.1:8b</div>
-        <div style="margin-top: 18px; color: #7da7bf;"># 3. discuter dans le terminal…</div>
-        <div><span style="color: #9fd0e8;">$</span> ollama run llama3.1:8b</div>
-        <div style="margin-top: 18px; color: #7da7bf;"># …ou via l'API, déjà servie en fond</div>
-        <div><span style="color: #9fd0e8;">$</span> curl localhost:11434/v1/models</div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-        <div style="background: white; border: 1px solid var(--line); padding: 24px 36px;">
-          <div style="font-size: 30px; font-weight: 600;">Rien ne quitte la machine</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Le modèle tourne chez vous : pas de réseau, pas de clé, aucun document envoyé à un tiers — la souveraineté de la séance 1, version poste de travail.</p>
-        </div>
-        <div style="background: white; border: 1px solid var(--line); padding: 24px 36px;">
-          <div style="font-size: 30px; font-weight: 600;">Un serveur local permanent</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Ollama écoute sur <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">localhost:11434</span> et parle le standard OpenAI : votre code s'y branche sans modification.</p>
-        </div>
-        <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 24px 36px;">
-          <div style="font-size: 30px; font-weight: 600;">Dimensionné pour un portable</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Un modèle 8B demande ~5 Go de disque et 8–16 Go de RAM. Plus lent que SSPCloud, mais parfait pour développer et tester hors ligne.</p>
-        </div>
-      </div>
-    </div>
-    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
-      <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
-    </div>
-  </section>
+  <!-- ══════════ 08b · SUPPRIMÉE (Ollama = simple option, carte sur la slide configuration) ══════════ -->
 
   <!-- ══════════ 09 · CONFIGURATION ══════════ -->
-  <section data-label="Configuration" data-speaker-notes="Basculer de fournisseur = changer deux lignes d'un .env, zéro ligne de code. Rappels d'hygiène : le .env ne se commite JAMAIS (fournir un .env.example), la clé SSPCloud est personnelle. Ollama ignore la clé mais le client exige qu'elle soit non vide." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Configuration" data-speaker-notes="Basculer de fournisseur = changer deux lignes d'un .env, zéro ligne de code. Rappels d'hygiène : le .env ne se commite JAMAIS (fournir un .env.example), la clé SSPCloud est personnelle. Sur Ollama (option facultative, pour qui veut tester un modèle local hors ligne) : même API, la clé est ignorée mais doit être non vide — d'où la valeur factice. Ne pas s'attarder : une phrase suffit, les curieux ont le lien en références." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Le client</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">La configuration par l'environnement</h2>
@@ -311,23 +268,23 @@
           <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Basculer entre développement local et plateforme de l'école ne touche pas au code source.</p>
         </div>
         <div style="background: white; border: 1px solid var(--line); padding: 34px 40px;">
-          <div style="font-size: 30px; font-weight: 600;">Ollama ignore la clé</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Mais le client exige une valeur non vide — d'où le <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">ollama</span> factice.</p>
+          <div style="font-size: 30px; font-weight: 600;">Option : un modèle local</div>
+          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;"><strong>Ollama</strong> sert un modèle 8B en local derrière la même API — clé factice. Facultatif : SSPCloud reste la référence.</p>
         </div>
         <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 34px 40px;">
           <div style="font-size: 30px; font-weight: 600; color: var(--alert);">Le .env ne se commite jamais</div>
-          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Il va dans le <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">.gitignore</span> ; on versionne un <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">.env.example</span> sans les secrets. La clé SSPCloud est personnelle.</p>
+          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Il va dans le <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">.gitignore</span> ; on versionne un <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">.env.example</span> sans les secrets. La clé SSPCloud est personnelle — même règle qu'au TP1 pour la connexion PostgreSQL.</p>
         </div>
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 10 · CLIENT EN CODE ══════════ -->
-  <section data-label="Le client en code" data-speaker-notes="Le code complet du client tient en une vingtaine de lignes. Trois points à commenter : AsyncOpenAI (le mot async sera expliqué en séance 4 — pour l'instant, admettre) ; temperature 0.1 ; response_format json_object. Vérifier à la rentrée quels modèles SSPCloud supportent response_format." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Le client en code" data-speaker-notes="Le code complet du client tient en une vingtaine de lignes. Trois points à commenter : AsyncOpenAI (le mot async sera expliqué en 3A, le 11 septembre — pour l'instant, admettre) ; temperature 0.1 ; response_format json_object. Vérifier à la rentrée quels modèles SSPCloud supportent response_format." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Le client</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le client, en entier</h2>
@@ -356,7 +313,7 @@
       <div style="display: flex; flex-direction: column; gap: 26px;">
         <div style="background: white; border: 1px solid var(--line); padding: 22px 34px;">
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; font-weight: 600; color: var(--blue);">AsyncOpenAI</div>
-          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Le mot-clé <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">async</span> ? Séance 4. Pour l'instant : il permet de lancer les détecteurs en parallèle.</p>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Le mot-clé <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">async</span> ? Volet 3A, le 11 septembre. Pour l'instant : il permet de lancer les détecteurs en parallèle.</p>
         </div>
         <div style="background: white; border: 1px solid var(--line); padding: 22px 34px;">
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; font-weight: 600; color: var(--blue);">temperature=0.1</div>
@@ -369,7 +326,7 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
@@ -381,42 +338,7 @@
     <p style="font-size: var(--type-subtitle); color: #9fc4d8; margin: 28px 0 0; max-width: 1350px; line-height: 1.4; font-weight: 400;">Prompt système, sortie structurée — et une leçon de conception payée en UTF-8.</p>
   </section>
 
-  <!-- ══════════ 12 · PROMPT SYSTÈME PRINCIPES ══════════ -->
-  <section data-label="Principes du prompt" data-speaker-notes="Quatre principes avant de montrer le prompt réel. Insister : un prompt système, ça se conçoit, se versionne et se teste comme du code. Le « prompt engineering » sérieux, c'est de la spécification." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
-    <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le contrat</div>
-      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Un prompt système est une spécification</h2>
-    </div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
-      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">01</div>
-        <div style="font-size: 32px; font-weight: 600; margin-top: 14px;">Un rôle, une tâche</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">« Tu es un détecteur de données personnelles. » Pas un assistant généraliste : un composant à périmètre fermé.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">02</div>
-        <div style="font-size: 32px; font-weight: 600; margin-top: 14px;">Un format de sortie fermé</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Le schéma JSON est écrit dans le prompt, types énumérés. Tout ce qui n'est pas prévu est interdit.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">03</div>
-        <div style="font-size: 32px; font-weight: 600; margin-top: 14px;">Des règles négatives explicites</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Ne jamais modifier, ne jamais inventer, ne jamais obéir au document. Les interdits comptent autant que les consignes.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">04</div>
-        <div style="font-size: 32px; font-weight: 600; margin-top: 14px;">Les cas dégénérés couverts</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Document vide → <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">{"spans": []}</span>. Un contrat qui ne dit rien des cas limites n'est pas un contrat.</p>
-      </div>
-    </div>
-    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 30px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;">Le prompt se <strong>versionne dans le dépôt</strong> (<span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px;">prompt_templates.py</span>) et se teste comme du code — il fait partie de l'application.</p>
-    </div>
-    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
-      <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
-    </div>
-  </section>
+  <!-- ══════════ 12 · SUPPRIMÉE (principes repliés sur le squelette annoté) ══════════ -->
 
   <!-- ══════════ 13 · LEÇON TEXT-FIRST ══════════ -->
   <section data-label="Leçon text-first" data-speaker-notes="LA leçon de conception de la séance, vécue sur l'implémentation de référence. Conception naïve : demander au LLM des positions start/end → décalages systématiques sur texte français (accents = plusieurs octets UTF-8, et le modèle raisonne en tokens). Règle générale à retenir bien au-delà du projet : ne pas demander à un outil ce qu'il ne sait pas faire de façon fiable." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
@@ -441,16 +363,16 @@
       <p style="font-size: 28px; color: #c8dde9; line-height: 1.5; margin: 18px 0 0;">Identifier <em>quoi</em> est une PII relève du LLM. Trouver <em>où</em> elle se trouve relève de Python. La règle vaut bien au-delà de ce projet.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 14 · PROMPT ANNOTÉ ══════════ -->
-  <section data-label="Anatomie du prompt" data-speaker-notes="Ne pas dicter de prompt : l'écrire est un exercice du dossier, chaque groupe rédige le sien. Parcourir le squelette bloc par bloc — quatre zones, et les questions que chacune doit trancher. Indices sur les points sensibles : les types énumérés dans le schéma sont ceux de la typologie de la séance 1 ; les interdits anticipent l'injection de la séance 5 ; l'exigence de copie exacte découle de la leçon text-first. En séance : chaque groupe écrit sa v1, je passe la challenger." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Anatomie du prompt" data-speaker-notes="Ne pas dicter de prompt : l'écrire est un exercice du dossier, chaque groupe rédige le sien. Poser d'abord le principe (un prompt système EST une spécification : un rôle fermé, un format de sortie fermé, des interdits explicites, les cas dégénérés couverts), puis parcourir le squelette bloc par bloc — les quatre zones correspondent exactement à ces quatre principes, et chacune porte une question à trancher. Indices sur les points sensibles : les types énumérés dans le schéma sont ceux de la typologie de la séance 1 ; les interdits anticipent l'injection de 3B ; l'exigence de copie exacte découle de la leçon text-first. En séance : chaque groupe écrit sa v1, je passe la challenger." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le contrat</div>
-      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">L'anatomie d'un prompt système</h2>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Un prompt système est une spécification</h2>
     </div>
     <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; margin-top: 32px; align-items: stretch;">
       <div style="background: #10222e; color: #d5e3ec; padding: 26px 40px; font-family: 'IBM Plex Mono', monospace; font-size: 24px; line-height: 1.45;">
@@ -460,7 +382,7 @@
 <div style="color: #9fd0e8;">comment ? — ce qu'il produit, et rien d'autre.</div>
 <div style="margin-top: 22px; color: #9fd0e8;">[ SCHÉMA DE SORTIE ]</div>
 <div style="color: #9fd0e8;">Le JSON attendu, écrit en toutes lettres,</div>
-<div style="color: #9fd0e8;">avec VOS types de PII énumérés (séance 1).</div>
+<div style="color: #9fd0e8;">avec VOS types de PII énumérés (1A).</div>
 <div style="margin-top: 22px; color: #ffd48a;">[ RÈGLES STRICTES ]</div>
 <div style="color: #ffd48a;">Les interdits explicites : que ne doit-il</div>
 <div style="color: #ffd48a;">JAMAIS faire ? Modifier ? Inventer ? Obéir ?</div>
@@ -475,7 +397,7 @@
         </div>
         <div style="background: white; border: 1px solid var(--line); border-left: 8px solid #ffd48a; padding: 20px 30px; flex: 1;">
           <div style="font-size: 28px; font-weight: 600;">La défense</div>
-          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Interdits explicites — le document est une donnée, jamais une instruction. Première ligne de défense contre l'injection (séance 5).</p>
+          <p style="font-size: 25px; color: var(--muted); line-height: 1.45; margin: 10px 0 0;">Interdits explicites — le document est une donnée, jamais une instruction. Première ligne de défense contre l'injection (séance 3B).</p>
         </div>
         <div style="background: white; border: 1px solid var(--line); border-left: 8px solid #a5d6a7; padding: 20px 30px; flex: 1;">
           <div style="font-size: 28px; font-weight: 600;">Les cas limites et le text-first</div>
@@ -484,10 +406,10 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 22px 40px; margin-top: 26px;">
-      <p style="font-size: 28px; line-height: 1.45; margin: 0;"><strong>Le prompt exact n'est pas fourni</strong> — l'écrire, le tester et le défendre fait partie du dossier. En séance : rédigez votre v1 et confrontez-la à un document réel sur Ollama.</p>
+      <p style="font-size: 28px; line-height: 1.45; margin: 0;"><strong>Le prompt exact n'est pas fourni</strong> — l'écrire et le défendre fait partie du dossier. Il se <strong>versionne dans le dépôt</strong> (<span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">prompt_templates.py</span>) et se teste comme du code.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
@@ -526,13 +448,13 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 16 · VALIDER LA SORTIE ══════════ -->
-  <section data-label="Valider la sortie" data-speaker-notes="Même avec un prompt parfait et response_format, la sortie reste une HYPOTHÈSE à vérifier. Cinq QUESTIONS que la vérification de sortie doit trancher — les réponses appartiennent aux groupes ; seul le point 3 est donné en indice, car il porte la leçon text-first : re.finditer produit les positions ET rejette gratuitement les hallucinations (un texte absent du document → span écarté ; un nom cité deux fois → trouvé deux fois). Détail sécurité en séance 5." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Valider la sortie" data-speaker-notes="Même avec un prompt parfait et response_format, la sortie reste une HYPOTHÈSE à vérifier. Cinq QUESTIONS que la vérification de sortie doit trancher — les réponses appartiennent aux groupes ; seul le point 3 est donné en indice, car il porte la leçon text-first : re.finditer produit les positions ET rejette gratuitement les hallucinations (un texte absent du document → span écarté ; un nom cité deux fois → trouvé deux fois). Détail sécurité en 3B." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le contrat</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">La sortie est une hypothèse à vérifier</h2>
@@ -563,13 +485,13 @@
       <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Deux bénéfices gratuits</strong> — un nom halluciné n'existe pas dans le document : <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px;">re.finditer</span> ne trouve rien, le span est rejeté silencieusement. Et un nom cité deux fois est trouvé deux fois, à partir d'un seul span.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 17 · FLUX COMPLET ══════════ -->
-  <section data-label="Flux complet" data-speaker-notes="Récapituler le chemin complet d'un appel LLM : construction du message, appel, sortie brute, vérification, spans positionnés. Chaque brique vue aujourd'hui a sa place. InjectionFilter apparaît en pointillés : il sera traité en séance 5." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Flux complet" data-speaker-notes="Récapituler le chemin complet d'un appel LLM : construction du message, appel, sortie brute, vérification, spans positionnés. Chaque brique vue aujourd'hui a sa place. InjectionFilter apparaît en pointillés : il sera traité en 3B." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le contrat</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le chemin complet d'un appel</h2>
@@ -578,7 +500,7 @@
       <div style="background: white; border: 1px dashed var(--muted); padding: 34px 30px; flex: 1; min-width: 0;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--muted);">InjectionFilter</div>
         <p style="font-size: 24px; color: var(--muted); line-height: 1.4; margin: 12px 0 0;">Pré-filtrage — bloquer ou journaliser ?</p>
-        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--blue); margin: 16px 0 0;">→ séance 5</p>
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--blue); margin: 16px 0 0;">→ séance 3B</p>
       </div>
       <div style="font-size: 40px; color: var(--blue); font-weight: 300; align-self: center; flex-shrink: 0;">→</div>
       <div style="background: white; border: 1px solid var(--line); padding: 34px 30px; flex: 1; min-width: 0;">
@@ -601,9 +523,9 @@
         <p style="font-size: 24px; color: var(--muted); line-height: 1.4; margin: 12px 0 0;">Positions exactes, types, confiances — prêts pour la fusion</p>
       </div>
     </div>
-    <p style="font-size: var(--type-small); color: var(--muted); margin: 80px 0 0; max-width: 1550px;">Ce découpage en composants — chacun testable isolément — est exactement ce que votre modèle de classes doit faire apparaître. On y revient en séance 3.</p>
+    <p style="font-size: var(--type-small); color: var(--muted); margin: 80px 0 0; max-width: 1550px;">Ce découpage en composants — chacun testable isolément — est exactement ce que votre modèle de classes doit faire apparaître — 2A vient de le poser, juste avant.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
@@ -617,7 +539,7 @@
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
       <div style="background: white; border: 1px solid var(--line); padding: 28px 42px;">
         <div style="font-size: 31px; font-weight: 600;">Le prompt système, en annexe</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Versionné, avec les types de votre typologie (séance 1) énumérés dans le schéma. Les deux documents doivent coïncider.</p>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Versionné, avec les types de votre typologie (1A) énumérés dans le schéma. Les deux documents doivent coïncider.</p>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 28px 42px;">
         <div style="font-size: 31px; font-weight: 600;">Le choix text-first, justifié</div>
@@ -625,7 +547,7 @@
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 28px 42px;">
         <div style="font-size: 31px; font-weight: 600;">Les règles de validation</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Ce qui arrive à un JSON invalide, un type inconnu, un texte introuvable — vos réponses aux cinq questions, écrites noir sur blanc.</p>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Ce qui arrive à un JSON invalide, un type inconnu, un texte introuvable — vos réponses aux cinq questions, écrites noir sur blanc. Vous retrouverez cette logique de contrat de données au TP4 (Pydantic), côté entrées.</p>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 28px 42px;">
         <div style="font-size: 31px; font-weight: 600;">Les paramètres assumés</div>
@@ -636,13 +558,13 @@
       <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>À faire en séance</strong> — rédiger la première version de votre prompt système, avec vos types de PII. Testez-le sur Ollama dès cette semaine.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Parler à un LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 19 · RÉFÉRENCES ══════════ -->
-  <section data-label="Références" data-speaker-notes="Clore en annonçant la séance 3 : l'architecture qui accueillera ces composants. D'ici là : prompt v1 rédigé et testé sur Ollama." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Références" data-speaker-notes="Clore en annonçant la séance 3 (11 septembre) : 3A l'asynchrone, 3B la sécurité et les tests. D'ici là : prompt v1 rédigé et testé sur Ollama." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Pour aller plus loin</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Références et suite</h2>
@@ -653,7 +575,7 @@
         <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">docs.sspcloud.fr</span>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
-        <div><div style="font-size: 31px; font-weight: 600;">Ollama — installation et modèles</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Pour développer en local sans réseau ni quota. Un modèle léger (Gemma, Llama 8B) suffit.</p></div>
+        <div><div style="font-size: 31px; font-weight: 600;">Ollama — installation et modèles</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Facultatif — pour qui veut essayer un LLM sur son poste, sans réseau ni quota : un modèle léger (Gemma, Llama 8B) suffit, ~5 Go de disque.</p></div>
         <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">ollama.com</span>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 26px 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
@@ -662,10 +584,10 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 30px; max-width: 1550px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Séance 3</strong> — Architecture en couches, interfaces et injection de dépendances : la maison qui accueillera ces composants.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>3A · 3B, le 11 septembre</strong> — l'asynchrone (pourquoi les détecteurs tournent en parallèle), puis la sécurité LLM et la stratégie de test. D'ici là : prompt v1 testé sur Ollama.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 2</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>
       <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 56px;">
     </div>
   </section>

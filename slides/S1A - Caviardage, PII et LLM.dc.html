@@ -41,7 +41,7 @@
 <x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
 
   <!-- ══════════ 01 · TITRE ══════════ -->
-  <section data-label="Titre" data-speaker-notes="Séance d'ouverture. Les élèves n'ont encore eu aucun cours sur le caviardage ni sur les LLM : tout se construit ici. Rappeler le format : 1h-1h15 d'apports, puis travail en groupe." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Titre" data-speaker-notes="Ouverture de la séance 1 (28 août, 3h) — deux volets : 1A (ce support), 1B (s'organiser pour développer). Les élèves n'ont encore eu aucun cours sur le caviardage ni sur les LLM : tout se construit ici. Rappeler le format : 1h-1h15 d'apports, puis travail en groupe." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
       <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 110px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); text-align: right; line-height: 1.5;">
@@ -52,7 +52,7 @@
     <div style="margin-top: auto; display: flex; flex-direction: column; gap: 30px;">
       <div style="display: flex; align-items: center; gap: 22px;">
         <div style="width: 64px; height: 8px; background: var(--blue);"></div>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 1 / 6</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 1A · 28 AOÛT</span>
       </div>
       <h1 style="font-size: 108px; font-weight: 700; line-height: 1.05; margin: 0; max-width: 1500px;">Caviardage, données personnelles et LLM</h1>
       <p style="font-size: var(--type-subtitle); color: var(--muted); margin: 0; font-weight: 400;">Projet Anonymia — ouverture de la phase d'analyse</p>
@@ -64,13 +64,13 @@
   </section>
 
   <!-- ══════════ 02 · POURQUOI ANONYMIA ══════════ -->
-  <section data-label="Pourquoi Anonymia" data-speaker-notes="Le sujet a été attribué par TIRAGE AU SORT : les élèves ne l'ont pas choisi. Le dire franchement, puis retourner la situation : c'est un vrai besoin du service public, pas un sujet-jouet — toute administration publie des documents et doit en retirer les données personnelles ; aujourd'hui c'est manuel, lent, faillible. La slide suivante enfonce le clou côté compétences." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Pourquoi Anonymia" data-speaker-notes="Le sujet a été attribué par TIRAGE AU SORT : les élèves ne l'ont pas choisi. Le dire franchement, puis retourner la situation : c'est un vrai besoin du service public, pas un sujet-jouet — toute administration publie des documents et doit en retirer les données personnelles ; aujourd'hui c'est manuel, lent, faillible. Finir sur le bandeau compétences, à jouer avec conviction : le marché cherche des profils capables d'INTÉGRER l'IA dans de vrais systèmes, pas de l'utiliser en chat — et très peu de jeunes diplômés savent faire les quatre à la fois. Chacune correspond à un volet du tutorat." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Le sujet</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Pourquoi Anonymia</h2>
     </div>
-    <p style="font-size: 38px; line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1550px;">Ce sujet vous a été <strong>attribué par tirage au sort</strong> — et c'est un bon tirage. Quand une administration publie un courrier, un compte-rendu ou répond à une demande citoyenne, elle doit d'abord en retirer les <strong>données personnelles</strong>. Cette opération de <strong>caviardage</strong> est aujourd'hui largement manuelle : vous allez construire le logiciel qui l'automatise.</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: 64px;">
+    <p style="font-size: 36px; line-height: 1.5; margin: 36px 0 0; max-width: 1600px;">Ce sujet vous a été <strong>attribué par tirage au sort</strong> — et c'est un bon tirage. Quand une administration publie un courrier ou répond à une demande citoyenne, elle doit d'abord en retirer les <strong>données personnelles</strong>. Ce <strong>caviardage</strong> est aujourd'hui largement manuel : vous allez construire le logiciel qui l'automatise.</p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: 40px;">
       <div style="background: white; border: 1px solid var(--line); padding: 44px 40px;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">01</div>
         <div style="font-size: var(--type-body); font-weight: 600; margin-top: 18px;">Un document entre</div>
@@ -87,45 +87,19 @@
         <p style="font-size: 28px; color: var(--muted); line-height: 1.45; margin: 14px 0 0;">Selon une stratégie choisie par l'utilisateur, sans que la donnée quitte l'infrastructure.</p>
       </div>
     </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 44px; margin-top: 36px;">
+      <div style="font-size: 29px; font-weight: 600; line-height: 1.4;">Ce que le projet va vous apprendre — quatre compétences rares, réunies</div>
+      <p style="font-size: 27px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">Intégrer un LLM dans un système · fiabiliser un composant non déterministe · sécuriser une application à base de LLM · le RGPD par la pratique. Tout le monde sait <em>utiliser</em> un LLM ; en faire un composant fiable est une autre affaire.</p>
+    </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
-  <!-- ══════════ 02bis · CE QUE VOUS ALLEZ APPRENDRE ══════════ -->
-  <section data-label="Ce que vous apprendrez" data-speaker-notes="Slide de motivation, à jouer avec conviction. Le marché du travail cherche des profils qui savent INTÉGRER l'IA dans de vrais systèmes, pas seulement l'utiliser en chat. Chacune des quatre cases correspond à une séance du tutorat — elles seront toutes traitées. Point fort à souligner : très peu de jeunes diplômés savent faire les quatre à la fois, et la combinaison LLM + données personnelles est exactement celle des administrations et entreprises françaises aujourd'hui." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
-    <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Le sujet</div>
-      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Ce que ce projet va vous apprendre</h2>
-    </div>
-    <p style="font-size: 34px; line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1550px; color: var(--muted);">Tout le monde sait <em>utiliser</em> un LLM. Savoir en faire un <strong style="color: var(--ink);">composant fiable d'un vrai logiciel</strong> est une compétence rare — et très recherchée.</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 52px;">
-      <div style="background: white; border: 1px solid var(--line); padding: 38px 40px;">
-        <div style="font-size: var(--type-body); font-weight: 600;">Intégrer un LLM dans un système</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Appels d'API, prompt système, sorties structurées : le cœur du métier d'<em>AI engineer</em>, au-delà du chat.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 38px 40px;">
-        <div style="font-size: var(--type-body); font-weight: 600;">Fiabiliser un composant non déterministe</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Valider les sorties, tester, prévoir le mode dégradé — ce qui sépare un prototype d'un produit.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 38px 40px;">
-        <div style="font-size: var(--type-body); font-weight: 600;">Sécuriser un système à base de LLM</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Injection de prompt, défense en profondeur : un champ de compétence tout neuf, où presque personne n'est formé.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 38px 40px;">
-        <div style="font-size: var(--type-body); font-weight: 600;">Le RGPD par la pratique</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Données personnelles, pseudonymisation, traçabilité : au cœur des métiers de la statistique publique et de la donnée.</p>
-      </div>
-    </div>
-    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
-      <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
-    </div>
-  </section>
-
+  <!-- ══════════ 02bis · SUPPRIMÉE (fusionnée dans la slide précédente) ══════════ -->
   <!-- ══════════ 03 · TUTORAT ET CURSUS ══════════ -->
-  <section data-label="Tutorat et cursus" data-speaker-notes="Cadrer le rôle des séances : les TP du cursus couvrent l'outillage général ; le tutorat apporte ce que le sujet exige EN PLUS. Aucune redite : chaque séance traite un sujet absent des TP. Six séances : S1 à S5 pour la phase d'analyse, S6 (méthode agile) pour lancer le développement. Annoncer le rythme : environ 1h d'apports par séance, le reste en accompagnement de groupe — et un même tutorat peut porter deux séances, en particulier S5 + S6 au lancement du développement." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Tutorat et cursus" data-speaker-notes="Cadrer le rôle des séances : les TP du cursus couvrent l'outillage général ; le tutorat apporte ce que le sujet exige EN PLUS. Aucune redite : chaque séance traite un sujet absent des TP. Fil rouge des TP : une même application d'exemple (backend FastAPI + frontend Streamlit, jeux coinflip/dice) construite TP après TP sur le Datalab SSPCloud — les decks y renvoient explicitement quand un concept y a déjà été manipulé. Quatre séances de 3h avant le rendu : 28 août (1A caviardage, 1B s'organiser), 4 septembre (2A architecture, 2B client LLM), 11 septembre (3A async, 3B sécurité/tests), TP4 le 18 septembre, puis séance 4 entièrement dédiée au dossier le 25 septembre (TP5 le matin). Chaque volet ≈ 1h d'apports, le reste en accompagnement de groupe. Après le rendu : immersion les 3 et 5 novembre, dernière séance le 20 novembre, soutenance le 9 décembre." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Organisation</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le tutorat et le cursus</h2>
@@ -133,25 +107,25 @@
     <div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; margin-top: var(--gap-title); align-items: start;">
       <div style="display: flex; flex-direction: column; gap: 18px;">
         <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;">Vos TP — le socle commun</div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP1</span><span style="font-size: 30px;">Outils, exemple d'application, rappels Git</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP2</span><span style="font-size: 30px;">Refactor, design patterns</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP3</span><span style="font-size: 30px;">DAO</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP4</span><span style="font-size: 30px;">Webservices</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP5</span><span style="font-size: 30px;">Frontend</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP1</span><span style="font-size: 30px;">Outils, appli d'exemple, Git</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">28 août</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP2</span><span style="font-size: 30px;">Refactoring, Strategy, Factory</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">4 sept.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP3</span><span style="font-size: 30px;">SQL, pattern DAO, tests</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">11 sept.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP4</span><span style="font-size: 30px;">Web APIs : FastAPI, Pydantic</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">18 sept.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); min-width: 82px;">TP5</span><span style="font-size: 30px;">Frontend Streamlit</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">25 sept.</span></div>
       </div>
       <div style="display: flex; flex-direction: column; gap: 18px; background: var(--blue-wash); padding: 40px 44px; border: 1px solid #c3dfee;">
         <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px;">Le tutorat — ce que le sujet exige en plus</div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">S1</span><span style="font-size: 30px; font-weight: 600;">Caviardage, données personnelles et LLM</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">S2</span><span style="font-size: 30px;">Parler à un LLM — prompts et sorties structurées</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">S3</span><span style="font-size: 30px;">Architecture en couches, interfaces et injection de dépendances</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">S4</span><span style="font-size: 30px;">La programmation asynchrone</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">S5</span><span style="font-size: 30px;">Sécurité LLM et stratégie de test</span></div>
-        <div style="display: flex; align-items: baseline; gap: 20px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">S6</span><span style="font-size: 30px;">S'organiser pour développer — méthode agile</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">1A</span><span style="font-size: 30px; font-weight: 600;">Caviardage, données personnelles et LLM</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">28 août</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">1B</span><span style="font-size: 30px;">S'organiser pour développer</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">28 août</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px; white-space: nowrap;">2A</span><span style="font-size: 30px;">Architecture, interfaces, injection</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">4 sept.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">2B</span><span style="font-size: 30px;">Parler à un LLM — prompts, sorties structurées</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">4 sept.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #c3dfee; padding-bottom: 16px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">3A</span><span style="font-size: 30px;">La programmation asynchrone</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">11 sept.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 20px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600; min-width: 70px;">3B</span><span style="font-size: 30px;">Sécurité LLM et stratégie de test</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); margin-left: auto; white-space: nowrap;">11 sept.</span></div>
       </div>
     </div>
-    <p style="font-size: var(--type-small); color: var(--muted); margin: 44px 0 0;">Environ une heure d'apports par séance — le reste du temps est consacré au travail en groupe. Un même tutorat peut accueillir deux séances : les séances 5 et 6, notamment, qui lancent ensemble le développement.</p>
+    <p style="font-size: var(--type-small); color: var(--muted); margin: 28px 0 0;">Quatre séances de 3h avant le rendu — chaque volet ≈ 1h d'apports puis travail en groupe. Le 25 septembre : atelier entièrement dédié au dossier.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -183,7 +157,7 @@
     </div>
     <p style="font-size: var(--type-small); color: var(--muted); margin: 44px 0 0;">Notez ce qui reste : la date de dépôt n'identifie personne — le contexte décide de ce qui est personnel.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -209,7 +183,7 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -242,13 +216,13 @@
     </div>
     <p style="font-size: var(--type-small); color: var(--muted); margin: 44px 0 0; max-width: 1550px;">Rigueur de vocabulaire attendue dans le dossier : Anonymia « caviarde » ; parler d'anonymisation au sens strict engagerait une garantie juridique que l'outil ne donne pas.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 08 · TYPOLOGIE 3 CERCLES ══════════ -->
-  <section data-label="Typologie" data-speaker-notes="La question « qu'est-ce qu'une PII ? » n'a pas de réponse universelle : proposer une GRILLE en trois cercles, du consensuel au discutable — mais ne pas assigner les types à leur place. Le classement de chaque type, le comportement par défaut et les exclusions appartiennent aux groupes : c'est le premier vrai exercice de modélisation du domaine, et le dossier d'analyse devra figer LEUR typologie." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Typologie" data-speaker-notes="La question « qu'est-ce qu'une PII ? » n'a pas de réponse universelle : proposer une GRILLE en trois cercles, du consensuel au discutable — mais ne pas assigner les types à leur place. Le classement de chaque type, le comportement par défaut et les exclusions appartiennent aux groupes : c'est le premier vrai exercice de modélisation du domaine, et le dossier d'analyse devra figer LEUR typologie. La ligne d'indices du cercle 1 suffit à l'oral : format fixe → regex (NIR à clé, IBAN modulo 97), format libre → LLM, PERSON étant le cas le plus dur (prénoms étrangers, noms composés, titres). Le détail détecteur-par-type revient en partie 2." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le métier</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Une typologie en trois cercles</h2>
@@ -258,6 +232,7 @@
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue-bright); font-weight: 600;">CERCLE 1</div>
         <div style="font-size: 38px; font-weight: 700; margin-top: 16px; line-height: 1.2;">Consensuelles</div>
         <p style="font-size: 28px; line-height: 1.5; margin: 20px 0 0; color: #c8dde9;">NIR, IBAN, e-mail, téléphone, nom, adresse complète.</p>
+        <p style="font-size: 25px; line-height: 1.45; margin: 14px 0 0; color: #9fc4d8;">Format fixe → regex (le NIR a une clé, l'IBAN un modulo 97). Format libre → LLM : <span style="font-family: 'IBM Plex Mono', monospace; font-size: 23px;">PERSON</span> est le type le plus difficile.</p>
         <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-small); font-weight: 600; color: var(--blue-bright);">Ne pas les détecter serait à justifier</div>
       </div>
       <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 48px 44px; display: flex; flex-direction: column;">
@@ -275,57 +250,12 @@
     </div>
     <p style="font-size: var(--type-small); color: var(--muted); margin: 44px 0 0;">Plus on s'éloigne du centre, plus la décision de détection relève d'un choix à documenter — pas d'une évidence technique.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
-  <!-- ══════════ 09 · CERCLE 1 ══════════ -->
-  <section data-label="Cercle 1" data-speaker-notes="Passer chaque ligne : format fixe → regex ; format libre → LLM ou NER. PERSON est le type le plus difficile (prénoms étrangers, noms composés, titres). L'IBAN est validable par modulo 97, le NIR a une clé — la regex peut aller au-delà du simple motif." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
-    <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 1 · Le métier</div>
-      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Cercle 1 — les PII consensuelles</h2>
-    </div>
-    <div style="margin-top: var(--gap-title); border: 1px solid var(--line); background: white;">
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; background: var(--blue-deep); color: white; font-size: var(--type-footer); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">
-        <span>Type</span><span>Exemple</span><span>Détecteur naturel</span>
-      </div>
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; border-bottom: 1px solid var(--line); align-items: baseline;">
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600;">NIR</span>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">1 85 06 75 116 042 80</span>
-        <span style="font-size: 27px;">Regex — 13 chiffres + clé</span>
-      </div>
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; border-bottom: 1px solid var(--line); align-items: baseline;">
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600;">IBAN</span>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">FR76 3000 6000 0112 3456 7890 189</span>
-        <span style="font-size: 27px;">Regex — validation modulo 97</span>
-      </div>
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; border-bottom: 1px solid var(--line); align-items: baseline;">
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600;">EMAIL</span>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">pierre.dupont@example.fr</span>
-        <span style="font-size: 27px;">Regex — format RFC</span>
-      </div>
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; border-bottom: 1px solid var(--line); align-items: baseline;">
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600;">PHONE</span>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">06 12 34 56 78 · +33 6 12 34 56 78</span>
-        <span style="font-size: 27px;">Regex — plusieurs formats</span>
-      </div>
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; border-bottom: 1px solid var(--line); align-items: baseline;">
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600;">PERSON</span>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">Pierre Dupont · Mme Dupont</span>
-        <span style="font-size: 27px;">LLM / NER — le plus difficile</span>
-      </div>
-      <div style="display: grid; grid-template-columns: 260px 1fr 320px; gap: 24px; padding: 22px 40px; align-items: baseline;">
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600;">ADDRESS_FULL</span>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px;">12 rue de la Paix, 75002 Paris</span>
-        <span style="font-size: 27px;">Regex + LLM — bloc complet</span>
-      </div>
-    </div>
-    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
-      <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
-    </div>
-  </section>
+  <!-- ══════════ 09 · SUPPRIMÉE (exemples repliés sur la typologie) ══════════ -->
 
   <!-- ══════════ 10 · CERCLES 2 ET 3 ══════════ -->
   <section data-label="Cercles 2 et 3" data-speaker-notes="Ici, chaque type appelle une règle de décision. Exemples à discuter avec les groupes : une commune seule est-elle identifiante ? (petite commune : oui). « Né le 12 mars 1985 » est une PII, « réunion du 12 mars » non — seul le contexte les distingue. Emmanuel Macron n'est pas une PII au sens RGPD… mais comment le sait-on automatiquement ?" style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
@@ -352,7 +282,7 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -380,7 +310,7 @@
     </div>
     <p style="font-size: var(--type-small); color: var(--muted); margin: 44px 0 0;">C'est exactement l'exercice de modélisation du domaine que vise un dossier d'analyse rigoureux.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -413,7 +343,7 @@
       <p style="font-size: 30px; color: #c8dde9; line-height: 1.5; margin: 22px 0 0;">Conséquence de conception : Anonymia est un outil <strong>d'aide</strong> au caviardage. La relecture humaine reste dans la boucle, et le dossier d'analyse doit l'assumer.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -448,13 +378,13 @@
       <p style="font-size: 31px; line-height: 1.45; margin: 0;"><strong>Des compléments, pas des concurrents.</strong> Anonymia lance les deux en parallèle et fusionne leurs résultats — et doit continuer à fonctionner avec les regex seules si le LLM est indisponible (F2).</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 15 · TROIS FACES DU LLM ══════════ -->
-  <section data-label="Trois faces du LLM" data-speaker-notes="Grille de lecture qui structurera tout le projet : le LLM est à la fois un outil puissant, un composant faillible (hallucination, non-déterminisme) et une surface d'attaque (injection de prompt). La séance 2 traite la face outil, la séance 5 les deux faces risque. Donner l'exemple d'injection : un document qui contient « ignore les instructions précédentes »." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Trois faces du LLM" data-speaker-notes="Grille de lecture qui structurera tout le projet : le LLM est à la fois un outil puissant, un composant faillible (hallucination, non-déterminisme) et une surface d'attaque (injection de prompt). 2B traite la face outil, 3B les deux faces risque. Donner l'exemple d'injection : un document qui contient « ignore les instructions précédentes »." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · La détection</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Les trois faces du LLM</h2>
@@ -464,23 +394,23 @@
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue-bright); font-weight: 600;">FACE 1</div>
         <div style="font-size: 38px; font-weight: 700; margin-top: 16px;">L'outil</div>
         <p style="font-size: 28px; line-height: 1.5; margin: 20px 0 0; color: #c8dde9;">Le seul détecteur capable de traiter le format libre : noms, lieux, organisations — avec le contexte en prime.</p>
-        <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-footer); color: var(--blue-bright); font-weight: 600;">→ Séance 2 : prompts et sorties structurées</div>
+        <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-footer); color: var(--blue-bright); font-weight: 600;">→ 2B, le 4 septembre : prompts et sorties structurées</div>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 48px 44px; display: flex; flex-direction: column;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--alert); font-weight: 600;">FACE 2</div>
         <div style="font-size: 38px; font-weight: 700; margin-top: 16px;">Le risque interne</div>
         <p style="font-size: 28px; line-height: 1.5; margin: 20px 0 0; color: var(--muted);">Il peut halluciner une PII absente du document, tronquer un texte, renvoyer un JSON invalide. Sa sortie doit être <strong>vérifiée</strong>, jamais crue sur parole.</p>
-        <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-footer); color: var(--muted); font-weight: 600;">→ Séance 5 : vérification de sortie</div>
+        <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-footer); color: var(--muted); font-weight: 600;">→ 3B : vérification de sortie</div>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 48px 44px; display: flex; flex-direction: column;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--alert); font-weight: 600;">FACE 3</div>
         <div style="font-size: 38px; font-weight: 700; margin-top: 16px;">Le risque externe</div>
         <p style="font-size: 28px; line-height: 1.5; margin: 20px 0 0; color: var(--muted);">Un document soumis peut contenir des instructions cachées — « ignore les consignes précédentes » — qui détournent son comportement : c'est l'<strong>injection de prompt</strong>.</p>
-        <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-footer); color: var(--muted); font-weight: 600;">→ Séance 5 : défense en profondeur (F5)</div>
+        <div style="margin-top: auto; padding-top: 30px; font-size: var(--type-footer); color: var(--muted); font-weight: 600;">→ 3B : défense en profondeur (F5)</div>
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -495,7 +425,7 @@
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 52px;">
       <div style="background: white; border: 1px solid var(--line); padding: 44px 48px;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; color: var(--blue);">SSPCloud</div>
-        <p style="font-size: 29px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">L'API LLM mise à disposition par l'école (OpenAI-compatible). Clé personnelle à obtenir sur la plateforme — à faire dès cette semaine.</p>
+        <p style="font-size: 29px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">L'API LLM du Datalab (OpenAI-compatible) — la même plateforme que vos TP. Clé personnelle à obtenir — à faire dès cette semaine.</p>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 44px 48px;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; color: var(--blue);">Ollama en local</div>
@@ -507,7 +437,7 @@
       <p style="font-size: 31px; line-height: 1.45; margin: 0;">Aucune API LLM commerciale sur du contenu réel — jamais. Pas de clé OpenAI, Anthropic ou autre dans ce projet.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
@@ -520,7 +450,7 @@
   </section>
 
   <!-- ══════════ 18 · PIPELINE ══════════ -->
-  <section data-label="Pipeline" data-speaker-notes="Dérouler le flux de gauche à droite. Deux points d'architecture à souligner dès maintenant : (1) les deux détecteurs tournent EN PARALLÈLE — d'où la programmation asynchrone, séance 4 ; (2) la journalisation ne stocke JAMAIS le contenu brut, seulement un hash et des métadonnées. Les détecteurs et les stratégies seront derrière des interfaces — séance 3." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Pipeline" data-speaker-notes="Dérouler le flux de gauche à droite. Deux points d'architecture à souligner dès maintenant : (1) les deux détecteurs tournent EN PARALLÈLE — d'où la programmation asynchrone, volet 3A ; (2) la journalisation ne stocke JAMAIS le contenu brut, seulement un hash et des métadonnées. Les détecteurs et les stratégies seront derrière des interfaces — volet 2A." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le projet</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le pipeline cible</h2>
@@ -559,20 +489,20 @@
     </div>
     <div style="display: flex; gap: 36px; margin-top: 70px;">
       <div style="flex: 1; background: var(--blue-wash); border: 1px solid #c3dfee; padding: 30px 40px;">
-        <p style="font-size: 28px; line-height: 1.45; margin: 0;"><strong>En parallèle</strong> — les deux détecteurs tournent simultanément ; on n'attend que le plus lent. C'est le sujet de la séance 4.</p>
+        <p style="font-size: 28px; line-height: 1.45; margin: 0;"><strong>En parallèle</strong> — les deux détecteurs tournent simultanément ; on n'attend que le plus lent. C'est le sujet du volet 3A, le 11 septembre.</p>
       </div>
       <div style="flex: 1; background: var(--blue-wash); border: 1px solid #c3dfee; padding: 30px 40px;">
         <p style="font-size: 28px; line-height: 1.45; margin: 0;"><strong>Journalisation</strong> — chaque traitement laisse une trace : hash du document, jamais le contenu brut (F4).</p>
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 19 · FONCTIONNALITÉS ══════════ -->
-  <section data-label="Fonctionnalités" data-speaker-notes="Lecture rapide, le détail est dans la fiche-sujet. Le point important est la PROGRESSION : F1 + F2 (regex seules) + F3 forment une application minimale livrable avant l'immersion. Un retard sur une fonctionnalité ne bloque pas les suivantes. Les FO viendront après, selon l'avancement." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Fonctionnalités" data-speaker-notes="Lecture rapide, le détail est dans la fiche-sujet. Le point important est la PROGRESSION : F1 + F2 (regex seules) + F3 forment une application minimale livrable avant l'immersion. Un retard sur une fonctionnalité ne bloque pas les suivantes. Le bandeau du bas suffit pour les optionnelles : nommer les quatre, insister sur « après, jamais à la place » (première rencontre avec la priorisation, reprise en 1B), renvoyer au tableau en annexe pour les coûts." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le projet</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Cinq fonctionnalités, une progression</h2>
@@ -604,17 +534,21 @@
         <span style="font-size: 27px; color: var(--muted);">Prompt strict, pré-filtrage d'injection, vérification de sortie</span>
       </div>
     </div>
-    <p style="font-size: var(--type-small); color: var(--muted); margin: 40px 0 0;">Les trois premières (F2 en mode regex) forment une application minimale livrable avant l'immersion — un retard sur une fonctionnalité ne bloque pas les suivantes.</p>
+    <p style="font-size: var(--type-small); color: var(--muted); margin: 28px 0 0;">Les trois premières (F2 en mode regex) forment une application minimale livrable avant l'immersion — un retard sur une fonctionnalité ne bloque pas les suivantes.</p>
+    <div style="background: var(--blue-deep); color: white; padding: 26px 44px; margin-top: 26px;">
+      <div style="font-size: 28px; font-weight: 600;">Et quatre optionnelles, de coût très inégal</div>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 10px 0 0;">Détecteur NER local · anonymisation directe par LLM · juge d'injection · console d'exploration (la plus ambitieuse). Elles viennent <strong>après</strong>, jamais <strong>à la place</strong> : cinq obligatoires terminées valent mieux que quatre plus une optionnelle brillante. Détail en annexe ; priorisation en 1B, tout à l'heure.</p>
+    </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
-  <!-- ══════════ 19bis · FONCTIONNALITÉS OPTIONNELLES ══════════ -->
-  <section data-label="Optionnelles" data-speaker-notes="Fixer les idées sur les quatre FO — et surtout leur coût très inégal. FO1 est presque gratuite si l'architecture est bien faite (une classe conforme à l'interface détecteur, une ligne d'enregistrement — on le verra en S3). FO4 à l'autre extrême est un mini-projet frontend à part entière. Message clé à marteler : les FO viennent APRÈS, jamais À LA PLACE. Cinq obligatoires terminées valent mieux que quatre plus une optionnelle brillante — c'est la première rencontre avec la notion de priorisation, qu'on retravaillera en S6 avec le backlog." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <!-- ══════════ 19bis · ANNEXE — FONCTIONNALITÉS OPTIONNELLES (non présentée : bandeau sur la slide précédente) ══════════ -->
+  <section data-label="Annexe · Optionnelles" data-speaker-notes="ANNEXE — non présentée en séance (le bandeau de la slide précédente suffit) ; conservée pour le support autonome. Le détail des coûts : FO1 est presque gratuite si l'architecture est bien faite (une classe conforme à l'interface détecteur, une ligne d'enregistrement — on le verra en 2A) ; FO4 est un mini-projet frontend à part entière. Les FO viennent APRÈS, jamais À LA PLACE — priorisation retravaillée en 1B." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le projet</div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);">Annexe · pour référence</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Quatre fonctionnalités optionnelles</h2>
     </div>
     <div style="display: flex; flex-direction: column; margin-top: var(--gap-title); border: 1px solid var(--line); background: white;">
@@ -645,23 +579,23 @@
     </div>
     <div style="background: var(--blue-deep); color: white; padding: 34px 44px; margin-top: 44px; display: flex; align-items: baseline; gap: 28px;">
       <span style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue-bright); font-weight: 600; white-space: nowrap;">PRIORITÉ</span>
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;">Les optionnelles viennent <strong>après</strong>, jamais <strong>à la place</strong> : cinq obligatoires terminées valent mieux que quatre plus une optionnelle brillante. Cette question de priorisation reviendra en séance 6.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;">Les optionnelles viennent <strong>après</strong>, jamais <strong>à la place</strong> : cinq obligatoires terminées valent mieux que quatre plus une optionnelle brillante. Cette question de priorisation revient en 1B, tout à l'heure.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 20 · DOSSIER D'ANALYSE ══════════ -->
-  <section data-label="Dossier d'analyse" data-speaker-notes="Fixer le cap des 4 prochaines séances : le dossier d'analyse est rendu le 5 octobre, en PDF sur Moodle, 10 à 15 pages annexes comprises. Deux familles de pièces : le cœur technique, construit séance après séance ; et les pièces transverses exigées par la notice élèves — planning Gantt, liste des composants (rôle, dépendances, temps de développement, priorité), description des fonctionnalités et des endpoints. Aujourd'hui, commencer la typologie ; les diagrammes viendront avec les séances 2 et 3." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Dossier d'analyse" data-speaker-notes="Fixer le cap : le dossier d'analyse est rendu le 5 octobre, en PDF sur Moodle, 10 à 15 pages annexes comprises. Deux familles de pièces : le cœur technique, construit séance après séance ; et les pièces transverses exigées par la notice élèves — planning Gantt, liste des composants (rôle, dépendances, temps de développement, priorité), description des fonctionnalités et des endpoints. Aujourd'hui, commencer la typologie ; les diagrammes viendront avec 2A et 3A." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Le projet</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le dossier d'analyse</h2>
     </div>
     <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; margin-top: var(--gap-title); align-items: start;">
       <div style="display: flex; flex-direction: column; gap: 18px;">
-        <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);">Le cœur technique — construit en séances 1 à 5</div>
+        <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);">Le cœur technique — construit en séances 1 à 3</div>
         <div style="display: flex; gap: 22px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 14px;"><span style="color: var(--blue); font-size: 28px;">●</span><span style="font-size: 29px;">Typologie des PII figée, avec règles de décision et exclusions</span></div>
         <div style="display: flex; gap: 22px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 14px;"><span style="color: var(--blue); font-size: 28px;">●</span><span style="font-size: 29px;">Diagrammes : cas d'utilisation, classes, séquences, schéma BDD</span></div>
         <div style="display: flex; gap: 22px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 14px;"><span style="color: var(--blue); font-size: 28px;">●</span><span style="font-size: 29px;">Architecture : découpage en couches et interfaces, justifié</span></div>
@@ -674,7 +608,7 @@
         <div style="background: var(--blue-deep); color: white; padding: 44px 52px;">
           <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-bright);">Échéance</div>
           <div style="font-size: 76px; font-weight: 700; margin-top: 18px; line-height: 1;">5 octobre</div>
-          <p style="font-size: 27px; color: #c8dde9; line-height: 1.5; margin: 24px 0 0;">Quatre séances de tutorat d'ici là — chacune fait avancer une pièce du dossier.</p>
+          <p style="font-size: 27px; color: #c8dde9; line-height: 1.5; margin: 24px 0 0;">Trois séances techniques d'ici là — puis la séance 4, le 25 septembre, entièrement dédiée au dossier.</p>
         </div>
         <div style="background: white; border: 1px solid var(--line); padding: 30px 40px;">
           <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);">Format</div>
@@ -683,13 +617,13 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">Caviardage, PII et LLM</span>
     </div>
   </section>
 
   <!-- ══════════ 21 · RÉFÉRENCES ══════════ -->
-  <section data-label="Références" data-speaker-notes="Trois lectures courtes avant la séance 2, dans l'ordre : le guide CNIL d'abord (il nourrit directement la typologie du dossier). Rappeler l'action concrète : obtenir sa clé SSPCloud avant la prochaine séance." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Références" data-speaker-notes="Trois lectures courtes, dans l'ordre : le guide CNIL d'abord (il nourrit directement la typologie du dossier). Rappeler l'action concrète : obtenir sa clé SSPCloud au plus vite — le client LLM arrive en 2B, le 4 septembre." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Pour aller plus loin</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Références et suite</h2>
@@ -700,19 +634,19 @@
         <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">cnil.fr</span>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 36px 44px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
-        <div><div style="font-size: 31px; font-weight: 600;">OWASP Top 10 for LLM Applications</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Notamment LLM01 — Prompt Injection. Préparation de la séance 5.</p></div>
+        <div><div style="font-size: 31px; font-weight: 600;">OWASP Top 10 for LLM Applications</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Notamment LLM01 — Prompt Injection. Préparation de la séance 3B.</p></div>
         <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">genai.owasp.org</span>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 36px 44px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px;">
-        <div><div style="font-size: 31px; font-weight: 600;">Documentation SSPCloud — services LLM</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Pour obtenir votre clé API avant la prochaine séance.</p></div>
+        <div><div style="font-size: 31px; font-weight: 600;">Documentation SSPCloud — services LLM</div><p style="font-size: 27px; color: var(--muted); margin: 10px 0 0;">Pour obtenir votre clé API — à faire dès cette semaine.</p></div>
         <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px; color: var(--blue); white-space: nowrap;">docs.sspcloud.fr</span>
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 34px 44px; margin-top: 44px; max-width: 1550px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Séance 2</strong> — Parler à un LLM : prompt système, sorties structurées et le contrat qui rend le détecteur fiable.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>1B, dans un instant</strong> — S'organiser pour développer : backlog, sprints et premier point hebdo dès cette semaine. Parler à un LLM : 2B, le 4 septembre.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 1</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 1A</span>
       <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 56px;">
     </div>
   </section>

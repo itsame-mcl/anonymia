@@ -40,7 +40,7 @@
 <x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
 
   <!-- ══════════ 01 · TITRE ══════════ -->
-  <section data-label="Titre" data-speaker-notes="Séance 4, en parallèle du TP4 (webservices). L'asynchrone est LE sujet absent du cursus alors que le sujet l'exige partout : FastAPI, client LLM, gather. Objectif : comprendre le modèle mental (event loop), savoir écrire le fan-out des détecteurs, et spécifier le mode dégradé dans le dossier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Titre" data-speaker-notes="Volet 3A (11 septembre), une semaine après l'architecture (2A) et le client LLM (2B). Chronologie TP : TP1 à TP3 sont faits (TP3 le matin même) ; le TP4 du cursus (webservices, 18 sept.) suit de sept jours — cette séance prend l'avance sur FastAPI et l'async. L'asynchrone est LE sujet absent du cursus alors que le sujet l'exige partout : FastAPI, client LLM, gather. Objectif : comprendre le modèle mental (event loop), savoir écrire le fan-out des détecteurs, et spécifier le mode dégradé dans le dossier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
       <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 110px;">
       <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); text-align: right; line-height: 1.5;">
@@ -51,7 +51,7 @@
     <div style="margin-top: auto; display: flex; flex-direction: column; gap: 30px;">
       <div style="display: flex; align-items: center; gap: 22px;">
         <div style="width: 64px; height: 8px; background: var(--blue);"></div>
-        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 4 / 6</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">SÉANCE 3A · 11 SEPT.</span>
       </div>
       <h1 style="font-size: 108px; font-weight: 700; line-height: 1.05; margin: 0; max-width: 1500px;">La programmation asynchrone</h1>
       <p style="font-size: var(--type-subtitle); color: var(--muted); margin: 0; font-weight: 400;">Pourquoi les détecteurs tournent en parallèle — et comment le mode dégradé tient debout</p>
@@ -63,9 +63,9 @@
   </section>
 
   <!-- ══════════ 02 · PROGRAMME ══════════ -->
-  <section data-label="Programme" data-speaker-notes="Trois parties : le problème et le modèle mental (I/O-bound, event loop), la boîte à outils (async/await, gather, return_exceptions), puis l'application à Anonymia (fan-out, mode dégradé, pièges FastAPI). Le mot async traîne dans le code depuis la séance 2 — aujourd'hui on paie la dette." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Programme" data-speaker-notes="Trois parties : le problème et le modèle mental (I/O-bound, event loop), la boîte à outils (async/await, gather, return_exceptions), puis l'application à Anonymia (fan-out, mode dégradé, pièges FastAPI). Le mot async traîne dans le code depuis 2B (4 septembre) — aujourd'hui on paie la dette." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Séance 4</div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Séance 3A</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le programme du jour</h2>
     </div>
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
@@ -86,10 +86,10 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>La dette de la séance 2</strong> — le mot <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px;">async</span> traîne dans le client LLM depuis deux semaines avec la promesse « on verra plus tard ». C'est aujourd'hui.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>La dette de 2B</strong> — le mot <span style="font-family: 'IBM Plex Mono', monospace; font-size: 26px;">async</span> traîne dans le client LLM depuis le 4 septembre avec la promesse « on verra plus tard ». C'est aujourd'hui.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -145,7 +145,7 @@
       <p style="font-size: 32px; font-weight: 600; line-height: 1.4; margin: 0;">L'asynchrone ne rend rien plus rapide — il permet de faire autre chose <em>pendant</em> l'attente.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -207,7 +207,7 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -253,7 +253,7 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -300,7 +300,7 @@
     </div>
     <p style="font-size: var(--type-small); color: var(--muted); margin: 30px 0 0; max-width: 1600px;">Le gain visible est modeste (10 ms) — le principe ne l'est pas : ajoutez le détecteur spaCy (~800 ms) ou un second appel LLM, et le séquentiel devient inacceptable.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -335,7 +335,7 @@
 <div>failed&nbsp;&nbsp;= [r <span style="color: #c792ea;">for</span> r <span style="color: #c792ea;">in</span> results <span style="color: #c792ea;">if</span> isinstance(r, Exception)]&nbsp;&nbsp;<span style="color: #7da7bf;"># → journal + avertissement</span></div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -387,7 +387,7 @@
     </div>
     <p style="font-size: var(--type-small); color: var(--muted); margin: 24px 0 0;">Les deux barres bleues démarrent au même instant — c'est la simultanéité à rendre visible. Exemple volontairement minimal : votre diagramme doit couvrir <strong>vos</strong> composants et <strong>vos</strong> choix.</p>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
@@ -428,44 +428,15 @@
       </div>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
 
-  <!-- ══════════ 13 · FASTAPI ASYNC ══════════ -->
-  <section data-label="FastAPI async" data-speaker-notes="Lien avec le TP4 : FastAPI est async-native. Une route async def s'exécute dans l'event loop — pendant que la requête A attend son LLM, les requêtes B et C sont servies. Subtilité qui mérite d'être dite : une route DEF (sync) n'est PAS un bug — FastAPI l'exécute dans un threadpool. Le vrai bug est la route async def qui appelle du code bloquant : elle monopolise la loop." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
-    <div>
-      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Anonymia</div>
-      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">FastAPI est async-native</h2>
-    </div>
-    <p style="font-size: var(--type-body); line-height: 1.5; margin: var(--gap-title) 0 0; max-width: 1600px;">Vos routes du TP4 tournent <strong>dans l'event loop</strong>. Pendant qu'une requête attend son LLM, le serveur en sert dix autres — c'est tout l'intérêt pour une API dont chaque appel dure 5 secondes.</p>
-    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: 40px;">
-      <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 32px 38px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--blue);">async def + await</div>
-        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Le cas d'Anonymia : la route rejoint l'event loop et libère la main à chaque I/O. Le bon choix ici.</p>
-      </div>
-      <div style="background: white; border: 1px solid var(--line); padding: 32px 38px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--ink);">def (sync)</div>
-        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Pas un bug : FastAPI l'exécute dans un <em>threadpool</em> à part. Correct pour du code legacy bloquant.</p>
-      </div>
-      <div style="background: #faf0ee; border: 1px solid #e3c4bd; padding: 32px 38px;">
-        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--alert);">async def + bloquant</div>
-        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;"><strong>Le vrai piège</strong> : une route async qui appelle du code synchrone lent monopolise la loop — tout le serveur gèle.</p>
-      </div>
-    </div>
-    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 40px; max-width: 1600px;">
-      <p style="font-size: 30px; font-weight: 600; line-height: 1.45; margin: 0;">La règle : dans une route <span style="font-family: 'IBM Plex Mono', monospace;">async def</span>, tout ce qui peut attendre doit être <span style="font-family: 'IBM Plex Mono', monospace;">await</span>-able.</p>
-      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">Client LLM async (openai.AsyncOpenAI), driver BDD async (psycopg 3 le permet) — la chaîne ne vaut que si aucun maillon ne bloque.</p>
-    </div>
-    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
-      <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
-    </div>
-  </section>
+  <!-- ══════════ 13 · SUPPRIMÉE (FastAPI async replié sur la slide des pièges) ══════════ -->
 
   <!-- ══════════ 14 · PIÈGES ══════════ -->
-  <section data-label="Pièges" data-speaker-notes="Les quatre pièges qu'on retrouve dans quasiment tous les projets étudiants async. 1. time.sleep au lieu d'asyncio.sleep — gèle toute la loop (fréquent dans les tests manuels). 2. requests au lieu d'un client async — même effet, plus sournois car ça 'marche' en dev mono-utilisateur. 3. Oublier await — la coroutine n'est jamais exécutée, warning discret dans les logs. 4. gather sans return_exceptions là où la résilience compte. Astuce de diagnostic : si l'API gèle sous 2 requêtes simultanées, cherchez le code bloquant dans une route async." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Pièges" data-speaker-notes="Les quatre pièges qu'on retrouve dans quasiment tous les projets étudiants async. 1. time.sleep au lieu d'asyncio.sleep — gèle toute la loop (fréquent dans les tests manuels). 2. requests au lieu d'un client async — même effet, plus sournois car ça 'marche' en dev mono-utilisateur. 3. Oublier await — la coroutine n'est jamais exécutée, warning discret dans les logs. 4. gather sans return_exceptions là où la résilience compte. Astuce de diagnostic : si l'API gèle sous 2 requêtes simultanées, cherchez le code bloquant dans une route async. Le bandeau porte le lien FastAPI (absorbé ici) : FastAPI est async-native — le TP4 du 18 septembre fera écrire des endpoints async def sans l'expliquer, ils reconnaîtront la syntaxe. Une route def ordinaire n'est PAS un bug (threadpool) ; le vrai bug est la route async qui appelle du bloquant. Et la chaîne ne vaut que si aucun maillon ne bloque : client LLM async, psycopg 3 en mode async." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 3 · Anonymia</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Quatre pièges, vus dans tous les projets</h2>
@@ -483,7 +454,7 @@
           <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--alert); font-weight: 600;">2</span>
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600;"><span style="color: var(--alert);">requests</span> au lieu d'un client async</div>
         </div>
-        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">Bloquant, mais « ça marche » seul en dev — et gèle tout dès deux utilisateurs. Utilisez <span style="font-family: 'IBM Plex Mono', monospace; font-size: 23px;">httpx.AsyncClient</span> ou le client OpenAI async.</p>
+        <p style="font-size: 26px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 23px;">requests</span> (vous l'utiliserez au TP4) est parfait dans un client synchrone — dans une route async, il gèle tout dès deux utilisateurs. Utilisez <span style="font-family: 'IBM Plex Mono', monospace; font-size: 23px;">httpx.AsyncClient</span> ou le client OpenAI async.</p>
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 30px 40px;">
         <div style="display: flex; align-items: baseline; gap: 20px;">
@@ -501,16 +472,16 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px;">
-      <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Diagnostic express</strong> — l'API gèle dès deux requêtes simultanées ? Cherchez du code bloquant dans une route <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">async def</span>. C'est le piège 1 ou 2, neuf fois sur dix.</p>
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>La règle qui les couvre tous</strong> — dans une route <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">async def</span>, tout ce qui peut attendre doit être <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">await</span>-able : client LLM async, driver BDD async. Une route <span style="font-family: 'IBM Plex Mono', monospace; font-size: 25px;">def</span> ordinaire n'est pas un bug (FastAPI l'exécute dans un threadpool) — le vrai bug est la route async qui appelle du bloquant. Diagnostic express : l'API gèle dès deux requêtes simultanées ? C'est le piège 1 ou 2, neuf fois sur dix.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
 
   <!-- ══════════ 15 · CHECKLIST DOSSIER ══════════ -->
-  <section data-label="Checklist dossier" data-speaker-notes="Traduction en pièces de dossier : le diagramme de séquence nominal AVEC simultanéité visible, le diagramme du mode dégradé (ou une variante annotée), le timeout choisi et justifié, le comportement annoncé à l'utilisateur. Rappel : dernière séance avant la relecture complète du dossier — la séance 5 traitera sécurité et tests, dernier gros morceau." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Checklist dossier" data-speaker-notes="Traduction en pièces de dossier : le diagramme de séquence nominal AVEC simultanéité visible, le diagramme du mode dégradé (ou une variante annotée), le timeout choisi et justifié, le comportement annoncé à l'utilisateur. Rappel : 3B, dans la foulée, traite sécurité et tests ; la séance 4 (25 septembre) sera entièrement dédiée au dossier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Vers le dossier</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Ce que votre dossier doit dire</h2>
@@ -530,20 +501,20 @@
       </div>
       <div style="background: white; border: 1px solid var(--line); padding: 30px 42px;">
         <div style="font-size: 31px; font-weight: 600;">L'avertissement utilisateur</div>
-        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">En mode regex seul, la détection est plus faible — le contrat de relecture humaine (séance 1) devient encore plus important.</p>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 14px 0 0;">En mode regex seul, la détection est plus faible — le contrat de relecture humaine (1A) devient encore plus important.</p>
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px;">
       <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>À faire en séance</strong> — dessiner les deux diagrammes de séquence de votre dossier ; je passe les challenger groupe par groupe.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <span style="font-size: var(--type-footer); color: var(--muted);">La programmation asynchrone</span>
     </div>
   </section>
 
   <!-- ══════════ 16 · RÉFÉRENCES ══════════ -->
-  <section data-label="Références" data-speaker-notes="Clore en annonçant la séance 5 : sécurité LLM (injection de prompt, défense en profondeur) et stratégie de test (pytest-asyncio, AsyncMock) — le dernier morceau avant le dossier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Références" data-speaker-notes="Clore en annonçant 3B, dans la foulée : sécurité LLM (injection de prompt, défense en profondeur) et stratégie de test (pytest-asyncio, AsyncMock) — le dernier morceau avant le dossier." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Pour aller plus loin</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Références et suite</h2>
@@ -563,10 +534,10 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 32px; max-width: 1550px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Séance 5</strong> — Sécurité LLM et stratégie de test : l'injection de prompt, la défense en profondeur de F5, et comment tester tout ça sans réseau.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>3B, dans la foulée</strong> — Sécurité LLM et stratégie de test : l'injection de prompt, la défense en profondeur de F5, et comment tester tout ça sans réseau.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
-      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Séance 4</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 3A</span>
       <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 56px;">
     </div>
   </section>

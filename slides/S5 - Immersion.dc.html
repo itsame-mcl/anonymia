@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #0e1a22; }
+    a { color: #0085bf; }
+    a:hover { color: #009ee0; }
+    :root {
+      --paper: #fafbfc; --ink: #17242f; --muted: #5a6b78;
+      --blue: #0085bf; --blue-bright: #009ee0; --blue-deep: #0b3a52;
+      --blue-wash: #eaf4f9; --line: #d8e0e6; --alert: #b34a3c;
+      --type-title: 64px; --type-subtitle: 42px; --type-body: 33px;
+      --type-small: 26px; --type-footer: 24px;
+      --pad-x: 110px; --pad-top: 68px; --pad-bottom: 52px; --gap-title: 40px;
+    }
+  </style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
+
+  <!-- ══════════ 01 · TITRE ══════════ -->
+  <section data-label="Titre" data-speaker-notes="Deux séances encadrent la phase d'immersion : le 3 novembre au matin (lancement) et le 5 novembre en fin de journée (bilan). Le même support sert aux deux — première partie le 3, seconde le 5. L'idée : fixer des objectifs démontrables le premier matin, et les vérifier ensemble le dernier soir." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 110px;">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); text-align: right; line-height: 1.5;">
+        <div>Projet informatique 2A</div>
+        <div>Encadrement de projet</div>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 30px;">
+      <div style="display: flex; align-items: center; gap: 22px;">
+        <div style="width: 64px; height: 8px; background: var(--blue);"></div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; letter-spacing: 0.12em;">IMMERSION · 3–5 NOV.</span>
+      </div>
+      <h1 style="font-size: 100px; font-weight: 700; line-height: 1.05; margin: 0; max-width: 1600px;">Trois jours pour faire tourner</h1>
+      <p style="font-size: var(--type-subtitle); color: var(--muted); margin: 0; font-weight: 400;">Des objectifs fixés le mardi matin, démontrés le jeudi soir</p>
+    </div>
+    <div style="margin-top: 80px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 26px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Maxence Lagalle — tuteur</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">ENSAI — 2026-2027</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 02 · LE FORMAT ══════════ -->
+  <section data-label="Le format des trois jours" data-speaker-notes="Poser le cadre dès le 3 au matin : l'immersion est du temps de développement massé, rare dans le semestre. Les deux séances encadrantes sont courtes — l'essentiel du temps vous appartient. Entre les deux, je suis joignable pour débloquer, pas pour coder à votre place." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Immersion</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Comment fonctionnent ces trois jours</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">MARDI 3 · MATIN</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 18px; line-height: 1.25;">Le lancement</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 16px 0 0;">Revue d'avancement rapide, puis chaque groupe fixe ses objectifs d'immersion — écrits, démontrables.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--muted); font-weight: 600;">MARDI → JEUDI</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 18px; line-height: 1.25;">Le développement</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 16px 0 0;">Du temps massé, sans cours — la denrée la plus rare du semestre. Je suis joignable pour débloquer.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--blue); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--blue); font-weight: 600;">JEUDI 5 · FIN DE JOURNÉE</div>
+        <div style="font-size: 34px; font-weight: 600; margin-top: 18px; line-height: 1.25;">Le bilan</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.45; margin: 16px 0 0;">Chaque groupe démontre ses objectifs — atteint, partiel ou abandonné, et pourquoi. Puis rétro éclair.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>La règle du jeu</strong> — ce qui est annoncé mardi matin est démontré jeudi soir. Entre les deux, on peut réduire un objectif, jamais repousser l'échéance.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">3–5 novembre</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 03 · DIVIDER J1 ══════════ -->
+  <section data-label="Partie 1 · Mardi matin" data-speaker-notes="Début de la séance du 3 novembre au matin." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="display: flex; align-items: center; gap: 22px;">
+      <div style="width: 64px; height: 8px; background: var(--blue-bright);"></div>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue-bright); font-weight: 600; letter-spacing: 0.12em;">MARDI 3 NOVEMBRE · MATIN</span>
+    </div>
+    <h2 style="font-size: 90px; font-weight: 700; line-height: 1.08; margin: 34px 0 0; max-width: 1500px;">Lancer l'immersion</h2>
+    <p style="font-size: var(--type-subtitle); color: #c8dde9; margin: 30px 0 0; max-width: 1400px;">Où vous en êtes, où vous serez jeudi soir</p>
+  </section>
+
+  <!-- ══════════ 04 · REVUE D'AVANCEMENT ══════════ -->
+  <section data-label="Revue d'avancement" data-speaker-notes="Format revue de sprint vu en 1B : on montre ce qui TOURNE, pas des slides. 10 minutes par groupe, chrono. Les questions des autres groupes sont bienvenues — c'est aussi une répétition de la démo de soutenance. Noter les blocages évoqués : ils nourrissent les objectifs de la slide suivante." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Mardi matin · 1/2</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">La revue d'avancement</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-top: var(--gap-title); max-width: 1600px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600; min-width: 52px;">10&#8217;</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Par groupe, montrez ce qui tourne</strong> — une démo depuis votre machine, pas des slides. Ce qui ne tourne pas ne compte pas.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="color: var(--blue); font-size: 30px;">●</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Situez-vous par rapport à votre backlog</strong> — quelles fonctionnalités obligatoires sont faites, entamées, pas commencées.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="color: var(--blue); font-size: 30px;">●</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Nommez votre blocage principal</strong> — technique ou d'organisation ; c'est lui qui doit orienter vos objectifs d'immersion.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 34px; max-width: 1600px;">
+      <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Au passage</strong> — cette revue est une répétition générale : le 9 décembre, la démo devant le jury suivra exactement ce format.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">3 novembre · matin</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 05 · FIXER LES OBJECTIFS ══════════ -->
+  <section data-label="Fixer les objectifs" data-speaker-notes="Le cœur de la séance du 3 : chaque groupe écrit 2 à 3 objectifs pour jeudi soir. Je valide leur formulation (démontrable ? réaliste ?) mais PAS leur contenu — c'est leur backlog, je reste partie prenante. L'erreur classique : des objectifs d'activité (« travailler sur F4 ») au lieu d'objectifs de résultat (« F4 crée une entrée d'audit visible en base »)." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Mardi matin · 2/2</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Fixer vos objectifs d'immersion</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: var(--gap-title); align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 40px;">
+          <div style="font-size: 30px; font-weight: 600;">2 à 3 objectifs, pas plus</div>
+          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Trois jours passent vite — mieux vaut deux objectifs tenus que cinq entamés.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 40px;">
+          <div style="font-size: 30px; font-weight: 600;">Un résultat, pas une activité</div>
+          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">« Travailler sur F4 » n'est pas vérifiable. Formulez ce qu'on <strong>verra tourner</strong> jeudi soir.</p>
+        </div>
+        <div style="background: white; border: 1px solid var(--line); padding: 26px 40px;">
+          <div style="font-size: 30px; font-weight: 600;">Écrits et affichés</div>
+          <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 12px 0 0;">Chaque groupe dépose ses objectifs avant midi — on les relira tels quels jeudi.</p>
+        </div>
+      </div>
+      <div style="background: var(--blue-deep); color: white; padding: 40px 48px; align-self: stretch; display: flex; flex-direction: column;">
+        <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-bright);">Le test d'un bon objectif</div>
+        <div style="display: flex; flex-direction: column; gap: 24px; margin-top: 28px;">
+          <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Démontrable</strong> — jeudi soir, on le voit à l'écran, sans explication préalable.</p>
+          <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Vertical</strong> — il traverse les couches jusqu'à quelque chose d'utilisable, pas « la moitié du service ».</p>
+          <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Obligatoire d'abord</strong> — un objectif sur une fonctionnalité optionnelle ne se justifie que si les cinq obligatoires sont en bonne voie.</p>
+        </div>
+        <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: auto 0 0; padding-top: 24px;">Je valide la formulation de vos objectifs — le contenu reste votre décision.</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">3 novembre · matin</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 06 · PENDANT L'IMMERSION ══════════ -->
+  <section data-label="Pendant l'immersion" data-speaker-notes="Clore la séance du 3 sur les règles de fonctionnement des trois jours. Les questions techniques : d'abord 15 minutes de recherche en groupe, puis question formulée avec ce qui a été tenté — c'est la discipline qui servira en entreprise. Rappeler les créneaux où je suis présent physiquement." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">D'ici jeudi</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Bien utiliser votre tuteur</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 22px; margin-top: var(--gap-title); max-width: 1600px;">
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">1</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Cherchez 15 minutes d'abord</strong> — documentation, message d'erreur lu en entier, tentative isolée. La plupart des blocages tombent là.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">2</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Formulez la question avec ce que vous avez tenté</strong> — « ça ne marche pas » n'est pas une question ; « j'attends X, j'obtiens Y, j'ai essayé Z » en est une.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">3</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Attendez des indices, pas des réponses</strong> — je pointe la piste et les points sensibles ; le code reste le vôtre, y compris pendant l'immersion.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 26px 42px; display: flex; gap: 34px; align-items: baseline;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue); font-weight: 600;">4</span>
+        <p style="font-size: 29px; line-height: 1.45; margin: 0;"><strong>Un objectif qui déraille se dit tôt</strong> — mercredi midi au plus tard : on le réduit ensemble, on ne le découvre pas jeudi soir.</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">3 novembre · matin</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 07 · DIVIDER J3 ══════════ -->
+  <section data-label="Partie 2 · Jeudi soir" data-speaker-notes="Reprise du support le 5 novembre en fin de journée. On repart des objectifs déposés mardi — projetés tels quels, sans reformulation." style="background: var(--blue-deep); color: white; font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; justify-content: center; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div style="display: flex; align-items: center; gap: 22px;">
+      <div style="width: 64px; height: 8px; background: var(--blue-bright);"></div>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 30px; color: var(--blue-bright); font-weight: 600; letter-spacing: 0.12em;">JEUDI 5 NOVEMBRE · FIN DE JOURNÉE</span>
+    </div>
+    <h2 style="font-size: 90px; font-weight: 700; line-height: 1.08; margin: 34px 0 0; max-width: 1500px;">Le bilan de l'immersion</h2>
+    <p style="font-size: var(--type-subtitle); color: #c8dde9; margin: 30px 0 0; max-width: 1400px;">Les objectifs de mardi, relus tels quels</p>
+  </section>
+
+  <!-- ══════════ 08 · BILAN DES OBJECTIFS ══════════ -->
+  <section data-label="Bilan des objectifs" data-speaker-notes="Le contrat de mardi s'exécute : chaque objectif est relu tel que déposé, puis démontré. Trois verdicts possibles, tous respectables s'ils sont expliqués. Un objectif abandonné avec une bonne raison vaut mieux qu'un objectif « presque fini » qu'on ne peut pas montrer. Interdire les « ça marchait tout à l'heure » : seule la démo compte." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Jeudi soir · 1/2</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Objectif par objectif, la démo</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid #2e7d4f; padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: #2e7d4f; font-weight: 600;">ATTEINT</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 18px 0 0;">On le voit tourner, tel que formulé mardi. La démo fait foi — pas le « ça marchait tout à l'heure ».</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid #c78a2d; padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: #c78a2d; font-weight: 600;">PARTIEL</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 18px 0 0;">Une partie tourne : montrez-la, et dites précisément ce qui manque — et ce que ça devient au prochain sprint.</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); border-top: 6px solid var(--alert); padding: 36px 40px;">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: var(--type-small); color: var(--alert); font-weight: 600;">ABANDONNÉ</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 18px 0 0;">Respectable si la raison est bonne : blocage identifié, réestimation, arbitrage. Dites laquelle.</p>
+      </div>
+    </div>
+    <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 36px;">
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>Ce qu'on évalue ce soir</strong> — pas le nombre d'objectifs atteints, mais la justesse de vos estimations et l'honnêteté du bilan : c'est exactement ce que le jury regardera le 9 décembre.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">5 novembre · fin de journée</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 09 · RÉTRO ÉCLAIR ══════════ -->
+  <section data-label="Rétro éclair" data-speaker-notes="La rétro 3 questions vue en 1B, appliquée à l'immersion : trois jours ensemble, c'est le meilleur échantillon de votre façon de travailler. Une seule décision par groupe, notée dans le backlog. Exemples de signaux : quelqu'un est resté bloqué seul une demi-journée ? Une personne n'a touché qu'une couche ?" style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Jeudi soir · 2/2</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Rétro éclair — quinze minutes</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; margin-top: var(--gap-title);">
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-size: 34px; font-weight: 600; line-height: 1.25;">Continuer</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">Qu'est-ce qui a bien marché ces trois jours — et qu'il faut garder pour les sprints de novembre ?</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-size: 34px; font-weight: 600; line-height: 1.25;">Arrêter</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">Qu'est-ce qui vous a coûté du temps ? Un blocage gardé pour soi, une tâche à deux qui n'avançait qu'à un ?</p>
+      </div>
+      <div style="background: white; border: 1px solid var(--line); padding: 36px 40px;">
+        <div style="font-size: 34px; font-weight: 600; line-height: 1.25;">Essayer</div>
+        <p style="font-size: 27px; color: var(--muted); line-height: 1.5; margin: 16px 0 0;">Une seule décision, concrète, notée dans le backlog — on vérifiera le 20 novembre si elle a été tenue.</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <span style="font-size: var(--type-footer); color: var(--muted);">5 novembre · fin de journée</span>
+    </div>
+  </section>
+
+  <!-- ══════════ 10 · LE CAP ══════════ -->
+  <section data-label="Le cap" data-speaker-notes="Clore sur la suite : deux semaines de sprint jusqu'au 20 novembre (dernière séance, préparation de la soutenance), puis la dernière ligne droite vers le 9 décembre. Le message : à partir de maintenant, chaque semaine doit rapprocher d'une démo stable — le 20 novembre, on parlera priorisation du temps restant." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+    <div>
+      <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Le cap</div>
+      <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">D'ici la soutenance</h2>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 18px; margin-top: var(--gap-title); max-width: 1600px;">
+      <div style="display: flex; align-items: baseline; gap: 28px; border-bottom: 1px solid var(--line); padding-bottom: 16px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600; min-width: 250px;">6 → 19 nov.</span>
+        <span style="font-size: 30px; font-weight: 600;">Sprints de novembre</span>
+        <span style="font-size: 26px; color: var(--muted); margin-left: auto;">point hebdo chaque jeudi, visio à la demande</span>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 28px; border-bottom: 1px solid var(--line); padding-bottom: 16px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600; min-width: 250px;">20 novembre</span>
+        <span style="font-size: 30px; font-weight: 600;">Dernière séance</span>
+        <span style="font-size: 26px; color: var(--muted); margin-left: auto;">rapport final, soutenance, priorisation</span>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 28px;">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; color: var(--blue); font-weight: 600; min-width: 250px;">9 décembre</span>
+        <span style="font-size: 30px; font-weight: 600;">Soutenance</span>
+        <span style="font-size: 26px; color: var(--muted); margin-left: auto;">devant le jury</span>
+      </div>
+    </div>
+    <div style="background: var(--blue-deep); color: white; padding: 30px 48px; margin-top: 44px; max-width: 1600px;">
+      <p style="font-size: 31px; font-weight: 600; line-height: 1.45; margin: 0;">Chaque semaine qui reste doit rapprocher d'une démo stable.</p>
+      <p style="font-size: 26px; color: #c8dde9; line-height: 1.5; margin: 12px 0 0;">Le 20 novembre, on parlera du rapport final et de la soutenance — et de comment arbitrer le temps restant. D'ici là : les obligatoires d'abord.</p>
+    </div>
+    <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
+      <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — Immersion</span>
+      <img src="assets/ensai-logo.svg" alt="ENSAI" style="height: 56px;">
+    </div>
+  </section>
+
+</x-import>
+</x-dc>
+</body>
+</html>

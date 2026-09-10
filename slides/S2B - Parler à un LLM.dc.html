@@ -284,7 +284,7 @@
   </section>
 
   <!-- ══════════ 10 · CLIENT EN CODE ══════════ -->
-  <section data-label="Le client en code" data-speaker-notes="Le code complet du client tient en une vingtaine de lignes. Trois points à commenter : AsyncOpenAI (le mot async sera expliqué en 3B, le 11 septembre — pour l'instant, admettre) ; temperature 0.1 ; response_format json_object. Vérifier à la rentrée quels modèles SSPCloud supportent response_format." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Le client en code" data-speaker-notes="Le code complet du client tient en une vingtaine de lignes. Trois points à commenter : AsyncOpenAI (le mot async sera expliqué au volet 4B, le 25 septembre, le 11 septembre — pour l'instant, admettre) ; temperature 0.1 ; response_format json_object. Vérifier à la rentrée quels modèles SSPCloud supportent response_format." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Partie 2 · Le client</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Le client, en entier</h2>
@@ -313,7 +313,7 @@
       <div style="display: flex; flex-direction: column; gap: 26px;">
         <div style="background: white; border: 1px solid var(--line); padding: 22px 34px;">
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; font-weight: 600; color: var(--blue);">AsyncOpenAI</div>
-          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Le mot-clé <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">async</span> ? Volet 3B, le 11 septembre. Pour l'instant : il permet de lancer les détecteurs en parallèle.</p>
+          <p style="font-size: 26px; color: var(--muted); line-height: 1.45; margin: 12px 0 0;">Le mot-clé <span style="font-family: 'IBM Plex Mono', monospace; font-size: 24px;">async</span> ? Volet 4B, le 25 septembre. Pour l'instant : il permet de lancer les détecteurs en parallèle.</p>
         </div>
         <div style="background: white; border: 1px solid var(--line); padding: 22px 34px;">
           <div style="font-family: 'IBM Plex Mono', monospace; font-size: 27px; font-weight: 600; color: var(--blue);">temperature=0.1</div>
@@ -500,7 +500,7 @@
       <div style="background: white; border: 1px dashed var(--muted); padding: 34px 30px; flex: 1; min-width: 0;">
         <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--muted);">InjectionFilter</div>
         <p style="font-size: 24px; color: var(--muted); line-height: 1.4; margin: 12px 0 0;">Pré-filtrage — bloquer ou journaliser ?</p>
-        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--blue); margin: 16px 0 0;">→ séance 3C</p>
+        <p style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--blue); margin: 16px 0 0;">→ séance 3A</p>
       </div>
       <div style="font-size: 40px; color: var(--blue); font-weight: 300; align-self: center; flex-shrink: 0;">→</div>
       <div style="background: white; border: 1px solid var(--line); padding: 34px 30px; flex: 1; min-width: 0;">
@@ -626,7 +626,7 @@
   </section>
 
   <!-- ══════════ 19 · RÉFÉRENCES ══════════ -->
-  <section data-label="Références" data-speaker-notes="Clore en annonçant la séance 3 (11 septembre) : 3A les expressions régulières, 3B l'asynchrone, 3C la sécurité et les tests. D'ici là : prompt v1 rédigé et testé sur Ollama." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
+  <section data-label="Références" data-speaker-notes="Clore en annonçant la séance 3 (11 septembre) : 3A sécurité LLM et spécification, 3B atelier dossier — le rendu ayant été avancé au 17 septembre, c'est la dernière séance avant le dépôt. Les apports d'implémentation (regex, asynchrone, outillage de test) sont reportés au 25 septembre. D'ici là : prompt v1 rédigé et testé sur Ollama." style="background: var(--paper); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; display: flex; flex-direction: column; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);">
     <div>
       <div style="font-size: var(--type-small); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue);">Pour aller plus loin</div>
       <h2 style="font-size: var(--type-title); font-weight: 700; line-height: 1.08; margin: 16px 0 0;">Références et suite</h2>
@@ -646,7 +646,7 @@
       </div>
     </div>
     <div style="background: var(--blue-wash); border: 1px solid #c3dfee; padding: 26px 40px; margin-top: 30px; max-width: 1550px;">
-      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>3A · 3B · 3C, le 11 septembre</strong> — les expressions régulières (le détecteur que vous écrirez vous-mêmes), l'asynchrone (pourquoi les détecteurs tournent en parallèle), puis la sécurité LLM et la stratégie de test.</p>
+      <p style="font-size: 30px; line-height: 1.45; margin: 0;"><strong>3A · 3B, le 11 septembre</strong> — la sécurité LLM et ce que le dossier doit spécifier, puis l'atelier dossier : le rendu est avancé au 17 septembre. Les regex et l'asynchrone, vous les écrirez le 25.</p>
     </div>
     <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 24px;">
       <span style="font-size: var(--type-footer); color: var(--muted);">Anonymia — 2B</span>

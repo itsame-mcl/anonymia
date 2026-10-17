@@ -1,8 +1,12 @@
 from typing import Literal
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from anonymia.service.entities.pii import PIIType
+
+# Taille maximale d'un document soumis (caractères). Borne la charge CPU des
+# détecteurs, la taille des prompts LLM (donc le coût en tokens) et la mémoire.
+MAX_CONTENT_CHARS: int = 50_000
 
 
 class JudgeVerdictOut(BaseModel):
@@ -12,7 +16,7 @@ class JudgeVerdictOut(BaseModel):
 
 
 class _ContentRequest(BaseModel):
-    content: str
+    content: str = Field(max_length=MAX_CONTENT_CHARS)
 
     @field_validator("content")
     @classmethod

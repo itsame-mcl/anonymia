@@ -20,6 +20,9 @@ from anonymia.infrastructure.strategies.pseudonymization_strategy import (
     PseudonymizationStrategy,
 )
 from anonymia.observability import current_user_var
+from anonymia.persistence.postgres_app_settings_repository import (
+    PostgresAppSettingsRepository,
+)
 from anonymia.persistence.postgres_audit_repository import PostgresAuditRepository
 from anonymia.persistence.postgres_user_preferences_repository import (
     PostgresUserPreferencesRepository,
@@ -27,6 +30,7 @@ from anonymia.persistence.postgres_user_preferences_repository import (
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.presentation.rate_limit import RateLimitTicket, SlidingWindowRateLimiter
 from anonymia.service.anonymization_service import AnonymizationService
+from anonymia.service.app_settings_service import AppSettingsService
 from anonymia.service.audit_service import AuditService
 from anonymia.service.auth_service import AuthService, decode_token
 from anonymia.service.detection_service import DetectionService
@@ -63,6 +67,19 @@ def get_preferences_repository(
     conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
 ) -> PostgresUserPreferencesRepository:
     return PostgresUserPreferencesRepository(conn)
+
+
+def get_app_settings_repository(
+    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
+) -> PostgresAppSettingsRepository:
+    return PostgresAppSettingsRepository(conn)
+
+
+def get_app_settings_service(
+    repo: Annotated[PostgresAppSettingsRepository, Depends(get_app_settings_repository)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AppSettingsService:
+    return AppSettingsService(repo=repo, default_registration_open=settings.registration_open)
 
 
 def get_auth_service(

@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from anonymia.presentation.dependencies import get_auth_service
+from anonymia.presentation.dependencies import get_app_settings_service, get_auth_service
 from anonymia.presentation.main import create_app
 from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import User, UserRole
@@ -46,6 +46,14 @@ class FakeUserRepository:
         return self._hashes.get(username)
 
 
+class _FakeAppSettings:
+    def __init__(self, is_open: bool) -> None:
+        self._open = is_open
+
+    async def is_registration_open(self) -> bool:
+        return self._open
+
+
 @pytest.fixture
 def fake_repo() -> FakeUserRepository:
     return FakeUserRepository()
@@ -57,9 +65,8 @@ def test_app(fake_repo: FakeUserRepository):  # type: ignore[no-untyped-def]
 
     # get_settings et get_auth_service doivent partager la même clé secrète
     # pour que les tokens émis par login soient vérifiables par get_current_user.
-    app.dependency_overrides[get_settings] = lambda: Settings(
-        secret_key=_TEST_SECRET, registration_open=True
-    )
+    app.dependency_overrides[get_settings] = lambda: Settings(secret_key=_TEST_SECRET)
+    app.dependency_overrides[get_app_settings_service] = lambda: _FakeAppSettings(True)
     app.dependency_overrides[get_auth_service] = lambda: AuthService(
         repo=fake_repo,
         secret_key=_TEST_SECRET,
@@ -174,6 +181,7 @@ async def test_me_with_invalid_token_returns_401(client: AsyncClient) -> None:
 async def test_register_closed_by_default(fake_repo: FakeUserRepository) -> None:
     app = create_app(lifespan=False)
     app.dependency_overrides[get_settings] = lambda: Settings(secret_key=_TEST_SECRET)
+    app.dependency_overrides[get_app_settings_service] = lambda: _FakeAppSettings(False)
     app.dependency_overrides[get_auth_service] = lambda: AuthService(
         repo=fake_repo, secret_key=_TEST_SECRET, algorithm="HS256", token_expire_minutes=60,
     )
@@ -213,3 +221,15 @@ async def test_login_password_over_72_bytes_returns_401_not_500(client: AsyncCli
         "/auth/token", data={"username": "alice", "password": "y" * 100}
     )
     assert response.status_code == 401
+
+
+# ── GET /auth/registration ────────────────────────────────────────────────────
+
+async def test_registration_status_is_public() -> None:
+    for is_open in (True, False):
+        app = create_app(lifespan=False)
+        app.dependency_overrides[get_app_settings_service] = lambda o=is_open: _FakeAppSettings(o)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+            response = await ac.get("/auth/registration")
+        assert response.status_code == 200
+        assert response.json() == {"open": is_open}

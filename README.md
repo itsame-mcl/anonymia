@@ -44,7 +44,7 @@ Copier `.env.example` en `.env` et adapter les variables :
 | `SECRET_KEY` | *(valeur par défaut non sécurisée)* | Clé de signature JWT, ≥ 32 octets (refus de démarrage sinon) — **à changer en production**, un avertissement est journalisé tant que la valeur par défaut est utilisée |
 | `JWT_ALGORITHM` | `HS256` | `HS256`, `HS384` ou `HS512` (symétriques uniquement) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `15` | Durée de vie des tokens |
-| `REGISTRATION_OPEN` | `false` | `true` = inscription publique sur `/auth/register` ; sinon les comptes sont créés par un admin |
+| `REGISTRATION_OPEN` | `false` | Politique d'inscription **par défaut** : `true` = inscription publique sur `/auth/register`. Un administrateur peut l'ouvrir ou la fermer à chaud (page Administration ou `PUT /admin/settings`), la surcharge est persistée en base |
 | `EXPOSE_API_DOCS` | `false` | `true` = expose `/docs`, `/redoc`, `/openapi.json` (développement) |
 | `LOG_LEVEL` | `INFO` | Niveau des logs (format JSON) |
 | `RATE_LIMIT_ENABLED` | `true` | Limitation de débit en mémoire (par processus) |
@@ -129,7 +129,8 @@ uv run pytest
 ### Authentification
 
 ```bash
-# Créer un compte (uniquement si REGISTRATION_OPEN=true ; sinon via un admin : POST /admin/users)
+# Créer un compte (uniquement si l'inscription est ouverte — GET /auth/registration ;
+# sinon via un admin : POST /admin/users)
 curl -X POST http://localhost:8000/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username": "alice", "password": "motdepasse"}'
@@ -207,7 +208,7 @@ curl -X POST http://localhost:8000/detect/trace \
 |---|---|
 | `user` | Détecter, anonymiser, gérer ses préférences |
 | `supervisor` | + Consulter le journal d'audit, accéder à `/detect/trace`, tableau de bord |
-| `admin` | + Gérer les comptes utilisateurs (créer, modifier, supprimer) |
+| `admin` | + Gérer les comptes utilisateurs (créer, modifier, supprimer), ouvrir ou fermer l'inscription publique |
 
 ---
 

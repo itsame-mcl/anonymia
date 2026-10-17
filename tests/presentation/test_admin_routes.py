@@ -11,6 +11,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from anonymia.presentation.dependencies import (
+    get_app_settings_service,
     get_auth_service,
     get_current_user,
     get_user_repository,
@@ -237,4 +238,62 @@ async def test_delete_self_returns_422(app_as_admin, admin_client: AsyncClient) 
 
     resp = await admin_client.delete(f"/admin/users/{admin_cur.user_id}")
 
+    assert resp.status_code == 422
+
+
+# ── Politique d'inscription (GET / PUT /admin/settings) ──────────────────────
+
+
+class _FakeAppSettings:
+    def __init__(self, is_open: bool = False) -> None:
+        self.is_open = is_open
+        self.updated_by: uuid.UUID | None = None
+
+    async def is_registration_open(self) -> bool:
+        return self.is_open
+
+    async def set_registration_open(self, is_open: bool, *, updated_by: uuid.UUID) -> bool:
+        self.is_open = is_open
+        self.updated_by = updated_by
+        return is_open
+
+
+async def test_get_settings_requires_admin(app_as_supervisor) -> None:
+    app_as_supervisor.dependency_overrides[get_app_settings_service] = _FakeAppSettings
+    async with AsyncClient(
+        transport=ASGITransport(app=app_as_supervisor), base_url="http://test"
+    ) as ac:
+        assert (await ac.get("/admin/settings")).status_code == 403
+        resp = await ac.put("/admin/settings", json={"registration_open": True})
+    assert resp.status_code == 403
+
+
+async def test_get_settings_returns_registration_policy(
+    app_as_admin, admin_client: AsyncClient
+) -> None:
+    app_as_admin.dependency_overrides[get_app_settings_service] = lambda: _FakeAppSettings(True)
+    resp = await admin_client.get("/admin/settings")
+    assert resp.status_code == 200
+    assert resp.json() == {"registration_open": True}
+
+
+async def test_update_settings_toggles_registration_and_traces_admin(
+    app_as_admin, admin_client: AsyncClient
+) -> None:
+    fake = _FakeAppSettings(False)
+    app_as_admin.dependency_overrides[get_app_settings_service] = lambda: fake
+
+    resp = await admin_client.put("/admin/settings", json={"registration_open": True})
+
+    assert resp.status_code == 200
+    assert resp.json() == {"registration_open": True}
+    assert fake.is_open is True
+    assert fake.updated_by is not None
+
+
+async def test_update_settings_rejects_invalid_body(
+    app_as_admin, admin_client: AsyncClient
+) -> None:
+    app_as_admin.dependency_overrides[get_app_settings_service] = _FakeAppSettings
+    resp = await admin_client.put("/admin/settings", json={"registration_open": "oui"})
     assert resp.status_code == 422

@@ -143,6 +143,13 @@ class AnonymiaClient:
             resp.raise_for_status()
             return resp.json()
 
+    def registration_status(self) -> bool:
+        """True si l'inscription publique est ouverte (endpoint public)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(f"{self._base}/auth/registration")
+            resp.raise_for_status()
+            return bool(resp.json().get("open", False))
+
     def register(self, username: str, password: str) -> dict:
         """Crée un compte utilisateur public (rôle user)."""
         with httpx.Client(timeout=_TIMEOUT) as c:
@@ -233,3 +240,24 @@ class AnonymiaClient:
                 headers={"Authorization": f"Bearer {token}"},
             )
             resp.raise_for_status()
+
+    def admin_get_settings(self, token: str) -> dict:
+        """Réglages applicatifs en vigueur (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(
+                f"{self._base}/admin/settings",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def admin_update_settings(self, token: str, *, registration_open: bool) -> dict:
+        """Ouvre ou ferme l'inscription publique (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.put(
+                f"{self._base}/admin/settings",
+                json={"registration_open": registration_open},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()

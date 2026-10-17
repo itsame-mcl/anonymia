@@ -4,18 +4,28 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from anonymia.presentation.dependencies import (
+    get_app_settings_service,
     get_auth_service,
     get_current_user,
     rate_limit_auth,
 )
 from anonymia.presentation.rate_limit import RateLimitTicket
+from anonymia.presentation.schemas.app_settings import RegistrationStatusOut
 from anonymia.presentation.schemas.auth import RegisterRequest, TokenResponse, UserInfo
+from anonymia.service.app_settings_service import AppSettingsService
 from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.exceptions import AuthenticationError
-from anonymia.settings import Settings, get_settings
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.get("/registration", response_model=RegistrationStatusOut)
+async def registration_status(
+    app_settings: Annotated[AppSettingsService, Depends(get_app_settings_service)],
+) -> RegistrationStatusOut:
+    """Indique si l'inscription publique est ouverte (le front masque le formulaire sinon)."""
+    return RegistrationStatusOut(open=await app_settings.is_registration_open())
 
 
 @router.post("/register", response_model=UserInfo, status_code=status.HTTP_201_CREATED)
@@ -24,15 +34,17 @@ async def register(
     # Limitation par IP avant toute autre dépendance : pas de BDD sollicitée
     # pour une requête rejetée.
     _ticket: Annotated[RateLimitTicket, Depends(rate_limit_auth)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    app_settings: Annotated[AppSettingsService, Depends(get_app_settings_service)],
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> UserInfo:
-    """Inscription publique — uniquement si REGISTRATION_OPEN=true.
+    """Inscription publique — uniquement si la politique d'inscription est ouverte.
 
-    Fermée par défaut : les comptes sont créés par un administrateur
-    (POST /admin/users), ce qui évite qu'un inconnu consomme le quota LLM.
+    Fermée par défaut (REGISTRATION_OPEN) ; un administrateur peut l'ouvrir ou
+    la fermer à chaud (PUT /admin/settings). Les comptes sont sinon créés par
+    un administrateur (POST /admin/users), ce qui évite qu'un inconnu
+    consomme le quota LLM.
     """
-    if not settings.registration_open:
+    if not await app_settings.is_registration_open():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Inscription fermée : contactez un administrateur pour obtenir un compte.",

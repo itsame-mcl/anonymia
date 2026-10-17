@@ -59,7 +59,8 @@ d'avoir rendu le 401/403.
 | Méthode | Route | Accès | Rôle |
 |---|---|---|---|
 | GET | `/health` | public | Sonde de vie (Docker/K8s) |
-| POST | `/auth/register` | public | Créer un compte (rôle `user`) — seulement si `REGISTRATION_OPEN=true`, sinon 403 |
+| GET | `/auth/registration` | public | Indique si l'inscription publique est ouverte (le dashboard masque le formulaire sinon) |
+| POST | `/auth/register` | public | Créer un compte (rôle `user`) — seulement si l'inscription est ouverte, sinon 403 |
 | POST | `/auth/token` | public | Obtenir un JWT (OAuth2 password) |
 | GET | `/auth/me` | authentifié | Identité du token courant |
 | GET | `/detect/detectors` | authentifié | Détecteurs disponibles sur l'instance |
@@ -73,6 +74,8 @@ d'avoir rendu le 401/403.
 | POST | `/admin/users` | admin | Créer un compte avec rôle choisi |
 | PATCH | `/admin/users/{id}` | admin | Modifier rôle / activation |
 | DELETE | `/admin/users/{id}` | admin | Supprimer le compte + audit en cascade (RGPD) |
+| GET | `/admin/settings` | admin | Politique d'inscription en vigueur |
+| PUT | `/admin/settings` | admin | Ouvrir / fermer l'inscription publique à chaud (persisté dans `app_settings`, `REGISTRATION_OPEN` n'est que le défaut ; fail-closed si la BDD est indisponible) |
 
 « superviseur » inclut le rôle `admin` (`require_supervisor` accepte les
 deux) ; la documentation interactive complète est sur `/docs` (Swagger).
@@ -121,7 +124,7 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
 | Risque | Mécanisme | Où |
 |---|---|---|
 | Détournement de `llm_direct` en générateur de texte | Fallback masquage forcé sur suspicion d'injection (filtre ou juge) ; vérification de similarité source/sortie (texte hors PII conservé, génération bornée) | `LLMAnonymizationStrategy`, `LLMAnonymizationVerifier` |
-| Consommation du quota LLM | Inscription fermée par défaut, limitation de débit par utilisateur avec pénalité sur injection, `timeout`/`max_retries`/`max_tokens` par appel, journal `llm_usage` (tokens, finalité, utilisateur) | `settings.py`, `presentation/rate_limit.py`, `SSPCloudClient` |
+| Consommation du quota LLM | Inscription fermée par défaut et pilotable à chaud par un admin (table `app_settings`, fail-closed), limitation de débit par utilisateur avec pénalité sur injection, `timeout`/`max_retries`/`max_tokens` par appel, journal `llm_usage` (tokens, finalité, utilisateur) | `settings.py`, `presentation/rate_limit.py`, `SSPCloudClient` |
 | Déni de service CPU | `content` borné à 50 000 caractères, regex EMAIL linéaire, détecteur regex et bcrypt exécutés hors event loop | `schemas/detection.py`, `RegexDetector`, `AuthService` |
 | Forge de token | Clé < 32 octets refusée au démarrage, algorithmes symétriques seuls, avertissement sur clé par défaut | `settings.py` |
 | Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, le mot de passe de la DSN ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |

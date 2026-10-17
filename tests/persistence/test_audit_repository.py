@@ -17,15 +17,18 @@ from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.entities.audit import AuditEntry
 from anonymia.service.entities.user import UserRole
 
+# 127.0.0.1 plutôt que localhost : sur Windows, localhost se résout d'abord en
+# ::1 (IPv6) alors que le port Docker n'est publié qu'en IPv4 ; on évite une
+# première tentative vouée à l'échec et les cas où elle ne se termine pas.
 DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://anonymia:anonymia@localhost:5432/anonymia"
+    "DATABASE_URL", "postgresql://anonymia:anonymia@127.0.0.1:5432/anonymia"
 )
 
 
 @pytest.fixture
 async def conn() -> AsyncGenerator[psycopg.AsyncConnection[Any], None]:
     """Connexion dédiée par test ; rollback systématique pour l'isolation."""
-    c = await psycopg.AsyncConnection.connect(DATABASE_URL)
+    c = await psycopg.AsyncConnection.connect(DATABASE_URL, connect_timeout=5)
     try:
         yield c
     finally:

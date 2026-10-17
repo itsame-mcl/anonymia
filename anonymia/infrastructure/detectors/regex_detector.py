@@ -7,6 +7,7 @@ Les types à format libre (PERSON, LOCATION, ORG, ADDRESS_FULL) sont délégués
 au LLMDetector, qui sait les contextualiser.
 """
 
+import asyncio
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,8 +16,12 @@ from anonymia.service.entities.pii import PIISpan, PIIType
 
 # ── Patterns compilés ───────────────────────────────────────────────────────
 
+# Le lookbehind négatif impose que le match commence au début d'un « mot »
+# d'adresse : sans lui, le moteur retente la partie locale à chaque position
+# d'une longue séquence sans « @ » (coût quadratique — ReDoS mesuré à 12 s
+# pour 100 000 caractères). Avec lui, une seule tentative par séquence.
 _PATTERN_EMAIL = re.compile(
-    r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+    r"(?<![a-zA-Z0-9._%+\-])[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
 )
 
 _PATTERN_PHONE = re.compile(
@@ -152,10 +157,17 @@ class RegexDetector:
 
         Garantie d'offset : pour chaque span retourné,
         content[span.start:span.end] == span.text.
+
+        Le balayage est CPU-bound et synchrone : il est délégué au thread pool
+        pour ne pas bloquer l'event loop sur un document volumineux.
         """
         if not content:
             return []
 
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(None, self._scan, content)
+
+    def _scan(self, content: str) -> list[PIISpan]:
         spans: list[PIISpan] = []
 
         for rule in _RULES:

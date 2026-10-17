@@ -1,3 +1,4 @@
+import dataclasses
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -32,7 +33,12 @@ class AnonymizationService:
         user_id: UUID,
     ) -> AnonymizedDocument:
         detection = await self._detection_service.detect_all(content)
-        doc = await strategy.apply(content, detection.spans)
+        doc = await strategy.apply(
+            content,
+            list(detection.spans),
+            injection_suspected=detection.injection_detected,
+        )
+        doc = dataclasses.replace(doc, injection_detected=detection.injection_detected)
 
         source_hash = doc.source_id
         pii_summary = {pii_type.value: count for pii_type, count in doc.pii_count.items()}

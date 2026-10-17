@@ -16,9 +16,13 @@ class AuditService:
         username: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[AuditEntry]:
         return await self._repo.find_all(
             username=username,
             date_from=date_from,
             date_to=date_to,
+            limit=limit,
+            offset=offset,
         )

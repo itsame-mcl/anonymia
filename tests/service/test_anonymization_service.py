@@ -39,8 +39,10 @@ class FakeAuditRepository:
         username: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[AuditEntry]:
-        return list(self.created)
+        return list(self.created)[offset : offset + limit]
 
 
 _USER_ID = uuid.uuid4()
@@ -77,9 +79,9 @@ async def test_anonymize_calls_detect_then_strategy() -> None:
 
     result = await svc.anonymize("a@test.com", strategy=strategy, user_id=_USER_ID)
 
-    assert result is doc
+    assert result == doc
     svc._detection_service.detect_all.assert_awaited_once_with("a@test.com")
-    strategy.apply.assert_awaited_once_with("a@test.com", (span,))
+    strategy.apply.assert_awaited_once_with("a@test.com", [span], injection_suspected=False)
 
 
 async def test_anonymize_logs_audit_entry() -> None:
@@ -160,4 +162,4 @@ async def test_anonymize_returns_doc_even_if_audit_fails() -> None:
 
     result = await svc.anonymize("test@example.com", strategy=strategy, user_id=_USER_ID)
 
-    assert result is doc
+    assert result == doc

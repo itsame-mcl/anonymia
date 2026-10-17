@@ -6,6 +6,7 @@ les isoler derrière un port n'apporterait ni testabilité ni mode dégradé.
 La règle vise les dépendances d'infrastructure (psycopg, openai, spaCy…).
 """
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
@@ -17,6 +18,11 @@ from anonymia.service.entities.user import CurrentUser, User, UserRole
 from anonymia.service.exceptions import AuthenticationError, PersistenceError
 from anonymia.service.interfaces.user_repository import UserRepository
 
+# bcrypt ignore (versions < 5) ou refuse (versions >= 5) les mots de passe de
+# plus de 72 octets. La borne est vérifiée ici et dans les schémas d'entrée.
+MAX_PASSWORD_BYTES: int = 72
+MIN_PASSWORD_LENGTH: int = 8
+
 
 def _hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
@@ -24,6 +30,22 @@ def _hash_password(password: str) -> str:
 
 def _verify_password(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
+
+
+async def _hash_password_async(password: str) -> str:
+    """bcrypt coûte ~0,2 s de CPU : délégué au thread pool pour ne pas bloquer
+    l'event loop (une rafale de logins sérialiserait sinon toute l'instance)."""
+    return await asyncio.get_running_loop().run_in_executor(None, _hash_password, password)
+
+
+async def _verify_password_async(password: str, hashed: str) -> bool:
+    return await asyncio.get_running_loop().run_in_executor(
+        None, _verify_password, password, hashed
+    )
+
+
+def _password_within_bounds(password: str) -> bool:
+    return MIN_PASSWORD_LENGTH <= len(password) and len(password.encode()) <= MAX_PASSWORD_BYTES
 
 
 # Hash factice comparé quand le compte n'existe pas. Sans lui, la réponse
@@ -82,9 +104,15 @@ class AuthService:
     async def create_user(self, username: str, password: str, role: UserRole) -> User:
         """Crée un compte avec le rôle spécifié (usage admin).
 
-        Lève AuthenticationError si le nom d'utilisateur est déjà pris.
+        Lève AuthenticationError si le nom d'utilisateur est déjà pris ou si
+        le mot de passe est hors bornes (8 caractères min, 72 octets max).
         """
-        password_hash = _hash_password(password)
+        if not _password_within_bounds(password):
+            raise AuthenticationError(
+                f"Le mot de passe doit faire entre {MIN_PASSWORD_LENGTH} caractères "
+                f"et {MAX_PASSWORD_BYTES} octets."
+            )
+        password_hash = await _hash_password_async(password)
         try:
             return await self._repo.create(username, password_hash, role)
         except PersistenceError as exc:
@@ -99,13 +127,17 @@ class AuthService:
         assumé — chaque méthode du port a une responsabilité unique, et le
         surcoût d'un aller-retour BDD est négligeable sur un login.
         """
+        if len(password.encode()) > MAX_PASSWORD_BYTES:
+            # Aucun hash stocké ne peut correspondre : inutile (et impossible
+            # avec bcrypt >= 5) de le vérifier.
+            raise AuthenticationError("Identifiants incorrects.")
         stored_hash = await self._repo.get_password_hash(username)
         if stored_hash is None:
             # Compte inconnu : on paie quand même le coût d'un bcrypt pour
             # égaliser le temps de réponse (anti-énumération par timing).
-            _verify_password(password, _DUMMY_HASH)
+            await _verify_password_async(password, _DUMMY_HASH)
             raise AuthenticationError("Identifiants incorrects.")
-        if not _verify_password(password, stored_hash):
+        if not await _verify_password_async(password, stored_hash):
             # Message volontairement générique pour ne pas divulguer si le
             # compte existe.
             raise AuthenticationError("Identifiants incorrects.")

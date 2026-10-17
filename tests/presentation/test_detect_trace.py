@@ -11,6 +11,7 @@ from httpx import ASGITransport, AsyncClient
 from anonymia.presentation.dependencies import (
     get_current_user,
     get_detection_service,
+    get_verified_user,
     require_supervisor,
 )
 from anonymia.presentation.main import create_app
@@ -80,6 +81,7 @@ class _FakeDetectionServiceWithLLM:
 def app_as_supervisor():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _supervisor
+    app.dependency_overrides[get_verified_user] = _supervisor
     app.dependency_overrides[require_supervisor] = _supervisor
     return app
 
@@ -88,6 +90,7 @@ def app_as_supervisor():  # type: ignore[no-untyped-def]
 def app_as_user():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _regular_user
+    app.dependency_overrides[get_verified_user] = _regular_user
     return app
 
 

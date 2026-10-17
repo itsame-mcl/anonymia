@@ -61,6 +61,8 @@ class PostgresAuditRepository:
         username: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[AuditEntry]:
         query = """
             SELECT
@@ -83,7 +85,8 @@ class PostgresAuditRepository:
             query += " AND ae.timestamp <= %s"
             params.append(date_to)
 
-        query += " ORDER BY ae.timestamp DESC"
+        query += " ORDER BY ae.timestamp DESC LIMIT %s OFFSET %s"
+        params.extend([limit, offset])
 
         try:
             async with self._conn.cursor(row_factory=dict_row) as cur:

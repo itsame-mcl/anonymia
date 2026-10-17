@@ -59,20 +59,23 @@ d'avoir rendu le 401/403.
 | Méthode | Route | Accès | Rôle |
 |---|---|---|---|
 | GET | `/health` | public | Sonde de vie (Docker/K8s) |
-| POST | `/auth/register` | public | Créer un compte (rôle `user`) |
+| GET | `/auth/registration` | public | Indique si l'inscription publique est ouverte (le dashboard masque le formulaire sinon) |
+| POST | `/auth/register` | public | Créer un compte (rôle `user`) — seulement si l'inscription est ouverte, sinon 403 |
 | POST | `/auth/token` | public | Obtenir un JWT (OAuth2 password) |
 | GET | `/auth/me` | authentifié | Identité du token courant |
 | GET | `/detect/detectors` | authentifié | Détecteurs disponibles sur l'instance |
 | POST | `/detect` | authentifié | Détection seule (sans anonymisation ni audit) |
 | POST | `/detect/trace` | superviseur | Pipeline complet avec trace de sécurité (F5/FO3) |
 | POST | `/anonymize` | authentifié | Détection + anonymisation + entrée d'audit (F3/F4) |
-| GET | `/audit` | superviseur | Journal d'audit, filtres `username`/`date_from`/`date_to` |
+| GET | `/audit` | superviseur | Journal d'audit paginé (`limit` ≤ 500, `offset`), filtres `username`/`date_from`/`date_to` |
 | GET | `/users/preferences` | authentifié | Préférences de l'utilisateur connecté |
 | PUT | `/users/preferences` | authentifié | Sauvegarder les préférences |
 | GET | `/admin/users` | admin | Lister les comptes |
 | POST | `/admin/users` | admin | Créer un compte avec rôle choisi |
 | PATCH | `/admin/users/{id}` | admin | Modifier rôle / activation |
 | DELETE | `/admin/users/{id}` | admin | Supprimer le compte + audit en cascade (RGPD) |
+| GET | `/admin/settings` | admin | Politique d'inscription en vigueur |
+| PUT | `/admin/settings` | admin | Ouvrir / fermer l'inscription publique à chaud (persisté dans `app_settings`, `REGISTRATION_OPEN` n'est que le défaut ; fail-closed si la BDD est indisponible) |
 
 « superviseur » inclut le rôle `admin` (`require_supervisor` accepte les
 deux) ; la documentation interactive complète est sur `/docs` (Swagger).
@@ -99,13 +102,14 @@ Deux limites connues, choisies et non accidentelles — à présenter comme
 sujets de discussion plutôt qu'à « corriger » silencieusement :
 
 - **Désactivation de compte vs JWT stateless.** `get_current_user` valide le
-  token sans requête BDD (c'est tout l'intérêt du JWT). Conséquence : la
-  désactivation d'un compte (`is_active = false`) ne prend effet qu'à
-  l'expiration du token en cours (60 min par défaut). L'alternative —
-  vérifier `is_active` en BDD à chaque requête — réintroduit un aller-retour
-  BDD par appel authentifié et transforme le JWT en simple identifiant de
-  session. Pour un besoin de révocation immédiate, les pistes classiques
-  sont une liste de révocation ou des tokens courts + refresh token.
+  token sans requête BDD (c'est tout l'intérêt du JWT). Le compromis retenu
+  est hybride : les routes bon marché (`/auth/me`, préférences, liste des
+  détecteurs) restent stateless, tandis que les routes coûteuses ou sensibles
+  (`/detect`, `/anonymize`, `/detect/trace`, `/audit`, `/admin/*`) passent
+  par `get_verified_user`, qui relit le compte en BDD : un compte désactivé
+  est rejeté (401) et un changement de rôle s'applique immédiatement, même si
+  le token est encore valide. La durée de vie des tokens est courte
+  (15 min par défaut) pour borner la fenêtre des routes stateless.
 
 - **`user_preferences.default_detectors` n'est pas appliqué par l'API.**
   La préférence est stockée et exposée par `/users/preferences`, mais
@@ -115,6 +119,22 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
   `detect_all(enabled_detectors=…)`) est un bon exercice d'extension —
   attention alors à l'aller-retour BDD supplémentaire par requête.
 
+## Durcissement — où sont les garde-fous
+
+| Risque | Mécanisme | Où |
+|---|---|---|
+| Détournement de `llm_direct` en générateur de texte | Fallback masquage forcé sur suspicion d'injection (filtre ou juge) ; vérification de similarité source/sortie (texte hors PII conservé, génération bornée) | `LLMAnonymizationStrategy`, `LLMAnonymizationVerifier` |
+| Consommation du quota LLM | Inscription fermée par défaut et pilotable à chaud par un admin (table `app_settings`, fail-closed), limitation de débit par utilisateur avec pénalité sur injection, `timeout`/`max_retries`/`max_tokens` par appel, journal `llm_usage` (tokens, finalité, utilisateur) | `settings.py`, `presentation/rate_limit.py`, `SSPCloudClient` |
+| Déni de service CPU | `content` borné à 50 000 caractères, regex EMAIL linéaire, détecteur regex et bcrypt exécutés hors event loop | `schemas/detection.py`, `RegexDetector`, `AuthService` |
+| Forge de token | Clé < 32 octets refusée au démarrage, algorithmes symétriques seuls, avertissement sur clé par défaut | `settings.py` |
+| Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, le mot de passe de la DSN ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |
+| Révocation différée | `get_verified_user` sur les routes de traitement et d'administration | `presentation/dependencies.py` |
+| Exposition | `/docs` désactivé hors développement, `Cache-Control: no-store`, conteneurs non-root, port BDD publié sur la boucle locale seulement | `main.py`, `Dockerfile*`, `docker-compose.yml` |
+
+Le limiteur de débit est en mémoire et local au processus : derrière
+plusieurs réplicas, la limite effective est multipliée par leur nombre. Un
+store partagé (Redis) serait la suite logique, hors périmètre pédagogique.
+
 ## Mode dégradé — récapitulatif
 
 | Défaillance | Comportement |
@@ -122,6 +142,7 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
 | LLM indisponible (timeout, 503, non-JSON) | `LLMUnavailableError` capté par `DetectionService` (`asyncio.gather(..., return_exceptions=True)`) — les regex continuent |
 | spaCy non installé | Démarrage sans `SpacyDetector` (warning) |
 | Juge LLM indisponible | Verdict par défaut non bloquant (`is_adversarial=False`, confiance 0) |
-| Vérification oracle FO2 échouée | Fallback masquage regex, `used_fallback=True` visible dans l'audit |
+| Injection suspectée en FO2 (filtre ou juge) | Le LLM n'est pas sollicité : fallback masquage regex, `used_fallback=True` |
+| Vérification FO2 échouée (PII oracle présente, texte non conservé, génération parasite) | Fallback masquage regex, `used_fallback=True` visible dans l'audit |
 | Écriture d'audit échouée | Le document anonymisé est quand même retourné (erreur journalisée) |
 | BDD inaccessible au démarrage | Échec franc et explicite — pas de mode dégradé sur la persistance |

@@ -7,8 +7,11 @@ services:
       POSTGRES_USER: anonymia
       POSTGRES_PASSWORD: anonymia
       POSTGRES_DB: anonymia
+    # Port publié sur la boucle locale uniquement : joignable depuis la machine
+    # de développement (tests d'intégration, psql), jamais depuis le réseau.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+      - "[::1]:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -28,17 +31,31 @@ services:
     environment:
       DATABASE_URL: postgresql://anonymia:anonymia@db:5432/anonymia
       BOOTSTRAP_DB: "true"
-      # Fallback ≥ 32 octets (PyJWT avertit en dessous, RFC 7518 §3.2)
+      # Valeur de repli connue publiquement : l'application démarre mais
+      # journalise un avertissement. Définir SECRET_KEY dans .env (≥ 32 octets).
       SECRET_KEY: ${SECRET_KEY:-changeme-not-for-production-32-bytes-min}
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN:-false}
+      EXPOSE_API_DOCS: ${EXPOSE_API_DOCS:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       LLM_ENABLED: ${LLM_ENABLED:-false}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       SSPCLOUD_API_KEY: ${SSPCLOUD_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-1}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-4096}
       SPACY_ENABLED: ${SPACY_ENABLED:-false}
+      PYTHONDONTWRITEBYTECODE: "1"
+      UV_CACHE_DIR: /tmp/uv-cache
     ports:
       - "8000:8000"
+    # Système de fichiers en lecture seule : seul /tmp est inscriptible.
+    read_only: true
+    tmpfs:
+      - /tmp
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
       interval: 10s

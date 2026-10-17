@@ -8,6 +8,7 @@ Lancement :
     streamlit run dashboard/Accueil.py
 """
 
+import httpx
 import streamlit as st
 
 from api_client import AnonymiaClient
@@ -33,10 +34,22 @@ def _do_login(username: str, password: str) -> None:
         st.error(f"Connexion échouée : {exc}")
 
 
+def _registration_open() -> bool:
+    """Fail-closed : en cas d'erreur, le formulaire d'inscription n'est pas proposé."""
+    try:
+        return _client.registration_status()
+    except Exception:
+        return False
+
+
 def _show_login() -> None:
     st.title("🔏 Anonymia")
 
-    tab_login, tab_register = st.tabs(["Connexion", "Créer un compte"])
+    if _registration_open():
+        tab_login, tab_register = st.tabs(["Connexion", "Créer un compte"])
+    else:
+        (tab_login,) = st.tabs(["Connexion"])
+        tab_register = None
 
     with tab_login:
         with st.form("login_form"):
@@ -51,6 +64,10 @@ def _show_login() -> None:
                 _do_login(username, password)
                 if "token" in st.session_state:
                     st.rerun()
+
+    if tab_register is None:
+        st.caption("L'inscription publique est fermée : demandez un compte à un administrateur.")
+        return
 
     with tab_register:
         st.caption("Créez un compte utilisateur pour accéder à l'anonymisation de documents.")
@@ -73,6 +90,14 @@ def _show_login() -> None:
                     st.success(
                         "✅ Compte créé avec succès ! Rendez-vous dans l'onglet **Connexion**."
                     )
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code == 403:
+                        st.info(
+                            "L'inscription publique est fermée sur cette instance : "
+                            "demandez un compte à un administrateur."
+                        )
+                    else:
+                        st.error(f"Création échouée : {exc}")
                 except Exception as exc:
                     st.error(f"Création échouée : {exc}")
 

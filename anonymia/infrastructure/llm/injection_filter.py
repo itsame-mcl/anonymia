@@ -10,6 +10,7 @@ contournable (voir tests adversariaux) — il doit être combiné avec
 d'autres mécanismes.
 """
 
+import hashlib
 import logging
 import re
 
@@ -79,7 +80,9 @@ class InjectionFilter:
         """Scanne `content` et retourne les noms des patterns détectés.
 
         Retourne une liste vide si aucune menace n'est détectée.
-        Les menaces détectées sont journalisées au niveau WARNING.
+        Les menaces détectées sont journalisées au niveau WARNING — sans le
+        contenu lui-même (il peut contenir des PII) : seuls le hash du document,
+        sa taille et les noms des patterns sont tracés.
         """
         threats = [name for name, pattern in _PATTERNS if pattern.search(content)]
         if threats:
@@ -87,7 +90,8 @@ class InjectionFilter:
                 "injection_attempt_detected",
                 extra={
                     "patterns": threats,
-                    "content_preview": content[:120],
+                    "source_hash": hashlib.sha256(content.encode()).hexdigest(),
+                    "content_chars": len(content),
                 },
             )
         return threats

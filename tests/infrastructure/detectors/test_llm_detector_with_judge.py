@@ -127,3 +127,32 @@ async def test_detector_without_judge_behaves_as_before() -> None:
 
     assert spans == []
     assert detector.injection_detected() is False
+
+
+# ── Seuil de confiance du juge (M7) ──────────────────────────────────────────
+
+async def test_judge_verdict_below_threshold_is_not_an_injection() -> None:
+    client = AsyncMock()
+    client.complete.return_value = {"spans": []}
+    judge = AsyncMock()
+    judge.judge.return_value = _make_verdict(is_adversarial=True, confidence=0.3)
+    detector = LLMDetector(
+        client=client, injection_filter=InjectionFilter(), output_verifier=OutputVerifier(),
+        judge=judge, judge_threshold=0.5,
+    )
+    await detector.detect("Texte anodin.")
+    assert detector.injection_detected() is False
+    assert detector.judge_verdict() is not None
+
+
+async def test_judge_verdict_at_threshold_is_an_injection() -> None:
+    client = AsyncMock()
+    client.complete.return_value = {"spans": []}
+    judge = AsyncMock()
+    judge.judge.return_value = _make_verdict(is_adversarial=True, confidence=0.5)
+    detector = LLMDetector(
+        client=client, injection_filter=InjectionFilter(), output_verifier=OutputVerifier(),
+        judge=judge, judge_threshold=0.5,
+    )
+    await detector.detect("Texte anodin.")
+    assert detector.injection_detected() is True

@@ -4,6 +4,9 @@ FROM python:3.13-slim
 # Copie uniquement le binaire uv depuis l'image officielle
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
+# Utilisateur applicatif sans privilège : le processus ne tourne jamais en root.
+RUN groupadd --system app && useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app
+
 WORKDIR /app
 
 # Couche dépendances (invalidée seulement si pyproject.toml ou uv.lock changent)
@@ -20,8 +23,13 @@ RUN uv sync --frozen --no-dev --extra nlp
 # Cache invalidé uniquement si la version spaCy change dans uv.lock.
 RUN uv run python -m spacy download fr_core_news_lg
 
+RUN chown -R app:app /app
+USER app
+
 EXPOSE 8000
 
-# Sur Linux, uvicorn utilise SelectorEventLoop par défaut : pas de workaround nécessaire
-CMD ["uv", "run", "uvicorn", "anonymia.presentation.main:app", \
-     "--host", "0.0.0.0", "--port", "8000"]
+# Sur Linux, uvicorn utilise SelectorEventLoop par défaut : pas de workaround nécessaire.
+# --proxy-headers : derrière un ingress, l'IP cliente (limitation de débit) est
+# lue dans X-Forwarded-For ; restreindre --forwarded-allow-ips à l'ingress en prod.
+CMD ["uv", "run", "--no-sync", "uvicorn", "anonymia.presentation.main:app", \
+     "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

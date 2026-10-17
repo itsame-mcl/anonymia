@@ -8,15 +8,47 @@ from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 
 
+@pytest.fixture(autouse=True)
+def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Rend les tests indépendants du `.env` du développeur.
+
+    `Settings()` lit `.env` ; un fichier local avec EXPOSE_API_DOCS=true ou
+    REGISTRATION_OPEN=true ferait échouer les tests de valeurs par défaut.
+    Les variables d'environnement priment sur `.env` : on fixe ici celles
+    qui conditionnent le comportement testé, et on vide le cache de
+    get_settings() avant et après chaque test. Les variables LLM ne sont
+    pas touchées : les tests d'intégration en ont besoin telles quelles.
+    """
+    from anonymia.settings import get_settings
+
+    monkeypatch.setenv("EXPOSE_API_DOCS", "false")
+    monkeypatch.setenv("REGISTRATION_OPEN", "false")
+    monkeypatch.setenv("RATE_LIMIT_ENABLED", "true")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 def _make_sspcloud_client():  # type: ignore[no-untyped-def]
+    """Client réel, uniquement si le LLM est explicitement activé.
+
+    Garde-fou : un runner qui disposerait d'une clé dans son environnement
+    sans LLM_ENABLED=true ne doit jamais envoyer de prompt (ni consommer de
+    quota) par simple exécution de `pytest -m integration`.
+    """
     from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
     from anonymia.settings import get_settings
 
     settings = get_settings()
+    if not settings.llm_enabled or not settings.sspcloud_api_key.get_secret_value():
+        pytest.skip("LLM non activé (LLM_ENABLED=true et SSPCLOUD_API_KEY requis)")
     return SSPCloudClient(
         base_url=settings.llm_base_url,
         api_key=settings.sspcloud_api_key.get_secret_value(),
         model=settings.llm_model,
+        timeout_seconds=settings.llm_timeout_seconds,
+        max_retries=settings.llm_max_retries,
+        max_output_tokens=settings.llm_max_output_tokens,
     )
 
 

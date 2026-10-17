@@ -5,6 +5,7 @@ Réservée au rôle admin. Permet de :
 - Créer un compte avec un rôle choisi
 - Activer / désactiver un compte
 - Supprimer un compte (RGPD — effacement + logs d'audit en cascade)
+- Ouvrir ou fermer l'inscription publique, sans redémarrage de l'API
 
 Note pédagogique : la suppression déclenche un ON DELETE CASCADE en base,
 ce qui efface les entrées d'audit de l'utilisateur conformément au droit
@@ -35,10 +36,45 @@ token: str = st.session_state["token"]
 current_username: str = st.session_state.get("username", "")
 client = AnonymiaClient()
 
-# ── Chargement de la liste ────────────────────────────────────────────────────
-
 st.title("👑 Administration")
 st.caption("Gestion des comptes utilisateurs Anonymia.")
+
+# ── Politique d'inscription ───────────────────────────────────────────────────
+
+st.subheader("Inscription publique")
+
+try:
+    _app_settings: dict = client.admin_get_settings(token)
+except Exception as exc:
+    st.error(f"Impossible de charger les réglages : {exc}")
+    _app_settings = {}
+
+if _app_settings:
+    _currently_open = bool(_app_settings.get("registration_open", False))
+    st.caption(
+        "Fermée : seuls les administrateurs créent des comptes (ci-dessous). "
+        "Ouverte : toute personne peut créer un compte depuis la page d'accueil, "
+        "et donc solliciter le LLM. Le changement est immédiat et persistant."
+    )
+    wanted_open = st.toggle(
+        "Autoriser la création de compte depuis la page d'accueil",
+        value=_currently_open,
+        key="registration_open_toggle",
+    )
+    if wanted_open != _currently_open:
+        try:
+            result = client.admin_update_settings(token, registration_open=wanted_open)
+            st.success(
+                "✅ Inscription publique **ouverte**."
+                if result.get("registration_open")
+                else "✅ Inscription publique **fermée**."
+            )
+        except Exception as exc:
+            st.error(f"Erreur lors de la mise à jour : {exc}")
+
+st.divider()
+
+# ── Chargement de la liste ────────────────────────────────────────────────────
 
 
 @st.cache_data(ttl=10, show_spinner=False)

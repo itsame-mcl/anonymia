@@ -13,9 +13,12 @@ class AnonymizedDocument:
     en clair, cf. F4). `pii_count` résume les PII remplacées par type.
 
     `used_fallback` est True si LLMAnonymizationStrategy a dû basculer sur le
-    masquage faute de LLM disponible ou suite à un échec de vérification oracle.
-    `leaks` liste les PII oracle qui sont réapparues dans la sortie LLM (non vide
-    uniquement quand la vérification a échoué et déclenché le fallback).
+    masquage (LLM indisponible, suspicion d'injection, vérification échouée).
+    `leaks` liste les *types* (jamais le texte) des PII oracle réapparues dans
+    la sortie LLM — non vide uniquement quand la vérification a échoué.
+    `injection_detected` reporte le verdict de la détection (filtre statique
+    ou juge LLM) pour que la couche présentation puisse en tirer les
+    conséquences (pénalité de débit) sans relancer l'analyse.
     """
 
     source_id: str
@@ -24,3 +27,4 @@ class AnonymizedDocument:
     pii_count: dict[PIIType, int] = field(default_factory=dict)
     used_fallback: bool = False
     leaks: list[str] = field(default_factory=list)
+    injection_detected: bool = False

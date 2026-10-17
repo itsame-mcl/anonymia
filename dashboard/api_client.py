@@ -49,9 +49,15 @@ class AnonymiaClient:
         username: str | None = None,
         date_from: str | None = None,
         date_to: str | None = None,
+        limit: int = 500,
+        offset: int = 0,
     ) -> list[dict]:
-        """Retourne la liste des entrées d'audit (supervisor uniquement)."""
-        params: dict = {}
+        """Retourne une page d'entrées d'audit (supervisor uniquement).
+
+        L'API pagine (500 entrées au plus par appel) : le tableau de bord
+        affiche la page la plus récente, affinable par les filtres.
+        """
+        params: dict = {"limit": limit, "offset": offset}
         if username:
             params["username"] = username
         if date_from:
@@ -136,6 +142,13 @@ class AnonymiaClient:
             )
             resp.raise_for_status()
             return resp.json()
+
+    def registration_status(self) -> bool:
+        """True si l'inscription publique est ouverte (endpoint public)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(f"{self._base}/auth/registration")
+            resp.raise_for_status()
+            return bool(resp.json().get("open", False))
 
     def register(self, username: str, password: str) -> dict:
         """Crée un compte utilisateur public (rôle user)."""
@@ -227,3 +240,24 @@ class AnonymiaClient:
                 headers={"Authorization": f"Bearer {token}"},
             )
             resp.raise_for_status()
+
+    def admin_get_settings(self, token: str) -> dict:
+        """Réglages applicatifs en vigueur (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.get(
+                f"{self._base}/admin/settings",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def admin_update_settings(self, token: str, *, registration_open: bool) -> dict:
+        """Ouvre ou ferme l'inscription publique (admin uniquement)."""
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            resp = c.put(
+                f"{self._base}/admin/settings",
+                json={"registration_open": registration_open},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            resp.raise_for_status()
+            return resp.json()

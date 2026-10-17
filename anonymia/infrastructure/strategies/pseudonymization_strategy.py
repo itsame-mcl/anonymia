@@ -97,7 +97,13 @@ class PseudonymizationStrategy:
     def name(self) -> str:
         return "pseudonymization"
 
-    async def apply(self, content: str, spans: list[PIISpan]) -> AnonymizedDocument:
+    async def apply(
+        self,
+        content: str,
+        spans: list[PIISpan],
+        *,
+        injection_suspected: bool = False,
+    ) -> AnonymizedDocument:
         source_id = hashlib.sha256(content.encode()).hexdigest()
 
         # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention

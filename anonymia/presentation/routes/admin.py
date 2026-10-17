@@ -6,6 +6,8 @@ Opérations disponibles :
 - Modifier le rôle ou l'état d'un compte (PATCH /admin/users/{user_id})
 - Supprimer un compte + données associées — droit RGPD à l'effacement
   (DELETE /admin/users/{user_id})
+- Consulter / modifier la politique d'inscription publique
+  (GET, PUT /admin/settings)
 
 La suppression déclenche un ON DELETE CASCADE sur audit_entries et
 user_preferences : les logs d'audit de l'utilisateur sont effacés avec
@@ -17,6 +19,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from anonymia.presentation.dependencies import (
+    get_app_settings_service,
     get_auth_service,
     get_user_repository,
     require_admin,
@@ -26,12 +29,16 @@ from anonymia.presentation.schemas.admin import (
     UpdateUserRequest,
     UserAdminOut,
 )
+from anonymia.presentation.schemas.app_settings import AppSettingsOut, UpdateAppSettingsRequest
+from anonymia.service.app_settings_service import AppSettingsService
 from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.exceptions import AuthenticationError, PersistenceError
 from anonymia.service.interfaces.user_repository import UserRepository
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+_PERSISTENCE_ERROR = "Erreur interne de persistance."
 
 
 def _user_out(user: object) -> UserAdminOut:
@@ -87,8 +94,9 @@ async def update_user(
     try:
         updated = await user_repo.update(user_id, role=body.role, is_active=body.is_active)
     except PersistenceError as exc:
+        # Message fixe : le détail d'une erreur de persistance ne sort pas de l'API.
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
         ) from exc
 
     if updated is None:
@@ -113,11 +121,42 @@ async def delete_user(
     try:
         deleted = await user_repo.delete(user_id)
     except PersistenceError as exc:
+        # Message fixe : le détail d'une erreur de persistance ne sort pas de l'API.
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
         ) from exc
 
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable."
         )
+
+
+# ── Réglages applicatifs ──────────────────────────────────────────────────────
+
+
+@router.get("/settings", response_model=AppSettingsOut)
+async def get_app_settings(
+    _admin: Annotated[CurrentUser, Depends(require_admin)],
+    app_settings: Annotated[AppSettingsService, Depends(get_app_settings_service)],
+) -> AppSettingsOut:
+    """Politique d'inscription en vigueur (surcharge BDD ou défaut d'environnement)."""
+    return AppSettingsOut(registration_open=await app_settings.is_registration_open())
+
+
+@router.put("/settings", response_model=AppSettingsOut)
+async def update_app_settings(
+    body: UpdateAppSettingsRequest,
+    current_admin: Annotated[CurrentUser, Depends(require_admin)],
+    app_settings: Annotated[AppSettingsService, Depends(get_app_settings_service)],
+) -> AppSettingsOut:
+    """Ouvre ou ferme l'inscription publique, sans redémarrage."""
+    try:
+        is_open = await app_settings.set_registration_open(
+            body.registration_open, updated_by=current_admin.user_id
+        )
+    except PersistenceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
+        ) from exc
+    return AppSettingsOut(registration_open=is_open)

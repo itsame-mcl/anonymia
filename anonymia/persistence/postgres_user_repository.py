@@ -100,7 +100,7 @@ class PostgresUserRepository:
     ) -> User | None:
         """Met à jour le rôle et/ou l'état d'activation d'un utilisateur."""
         if role is None and is_active is None:
-            return await self._find_by_id(user_id)
+            return await self.find_by_id(user_id)
 
         parts: list[str] = []
         params: list[Any] = []
@@ -133,7 +133,8 @@ class PostgresUserRepository:
         except psycopg.Error as exc:
             raise PersistenceError("Erreur lors de la suppression de l'utilisateur") from exc
 
-    async def _find_by_id(self, user_id: UUID) -> User | None:
+    async def find_by_id(self, user_id: UUID) -> User | None:
+        """Retourne l'utilisateur par identifiant (actif ou non), ou None."""
         try:
             async with self._conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(

@@ -313,3 +313,34 @@ async def test_detector_name_in_spans(detector):
     content = "Contact : z@z.fr"
     spans = await detector.detect(content)
     assert all(s.detector_name == detector.name() for s in spans)
+
+
+# ── Robustesse (C3 : pas de backtracking quadratique) ────────────────────────
+
+async def test_email_regex_is_linear_on_long_runs(detector: RegexDetector) -> None:
+    """100 000 caractères sans « @ » : < 1 s (12 s avant correction)."""
+    import time
+
+    content = "a" * 100_000
+    started = time.perf_counter()
+    spans = await detector.detect(content)
+    assert time.perf_counter() - started < 1.0
+    assert spans == []
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "Contact : alice@example.fr.",
+        "(alice@example.fr)",
+        "<alice@example.fr>",
+        "mail:alice@example.fr",
+        "alice.dupont+pro@sous.domaine.org",
+    ],
+)
+async def test_email_still_detected_in_context(detector: RegexDetector, content: str) -> None:
+    spans = await detector.detect(content)
+    assert [s.type for s in spans] == [PIIType.EMAIL]
+    s = spans[0]
+    assert content[s.start:s.end] == s.text
+    assert "@" in s.text

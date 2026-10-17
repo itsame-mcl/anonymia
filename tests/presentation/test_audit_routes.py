@@ -12,6 +12,7 @@ from httpx import ASGITransport, AsyncClient
 from anonymia.presentation.dependencies import (
     get_audit_service,
     get_current_user,
+    get_verified_user,
     require_supervisor,
 )
 from anonymia.presentation.main import create_app
@@ -49,6 +50,7 @@ def _regular_user() -> CurrentUser:
 def app_as_supervisor():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _supervisor
+    app.dependency_overrides[get_verified_user] = _supervisor
     app.dependency_overrides[require_supervisor] = _supervisor
     return app
 
@@ -57,6 +59,7 @@ def app_as_supervisor():  # type: ignore[no-untyped-def]
 def app_as_user():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _regular_user
+    app.dependency_overrides[get_verified_user] = _regular_user
     return app
 
 
@@ -122,7 +125,7 @@ async def test_audit_passes_username_filter(
 
     assert response.status_code == 200
     fake_svc.find_entries.assert_awaited_once_with(
-        username="alice", date_from=None, date_to=None
+        username="alice", date_from=None, date_to=None, limit=100, offset=0
     )
 
 
@@ -137,3 +140,28 @@ async def test_audit_empty_list_returns_200(
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+# ── Pagination (M3) ──────────────────────────────────────────────────────────
+
+async def test_audit_page_size_above_max_returns_422(
+    app_as_supervisor, supervisor_client: AsyncClient
+) -> None:
+    app_as_supervisor.dependency_overrides[get_audit_service] = lambda: AsyncMock()
+    response = await supervisor_client.get("/audit?limit=501")
+    assert response.status_code == 422
+
+
+async def test_audit_passes_pagination_params(
+    app_as_supervisor, supervisor_client: AsyncClient
+) -> None:
+    fake_svc = AsyncMock()
+    fake_svc.find_entries.return_value = []
+    app_as_supervisor.dependency_overrides[get_audit_service] = lambda: fake_svc
+
+    response = await supervisor_client.get("/audit?limit=20&offset=40")
+
+    assert response.status_code == 200
+    fake_svc.find_entries.assert_awaited_once_with(
+        username=None, date_from=None, date_to=None, limit=20, offset=40
+    )

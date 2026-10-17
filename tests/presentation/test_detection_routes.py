@@ -15,6 +15,7 @@ from anonymia.presentation.dependencies import (
     get_current_user,
     get_db_conn,
     get_detection_service,
+    get_verified_user,
 )
 from anonymia.presentation.main import create_app
 from anonymia.service.entities.detection_result import DetectionResult
@@ -42,6 +43,7 @@ async def _fake_db_conn() -> AsyncGenerator[AsyncMock, None]:
 def test_app():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _fake_current_user
+    app.dependency_overrides[get_verified_user] = _fake_current_user
     app.dependency_overrides[get_db_conn] = _fake_db_conn
     return app
 
@@ -148,3 +150,19 @@ async def test_anonymize_requires_auth() -> None:
     ) as ac:
         response = await ac.post("/anonymize", json={"content": "texte"})
     assert response.status_code == 401
+
+
+# ── Borne de taille du contenu (C3) ──────────────────────────────────────────
+
+async def test_detect_content_over_limit_returns_422(client: AsyncClient) -> None:
+    from anonymia.presentation.schemas.detection import MAX_CONTENT_CHARS
+
+    response = await client.post("/detect", json={"content": "a" * (MAX_CONTENT_CHARS + 1)})
+    assert response.status_code == 422
+
+
+async def test_anonymize_content_over_limit_returns_422(client: AsyncClient) -> None:
+    from anonymia.presentation.schemas.detection import MAX_CONTENT_CHARS
+
+    response = await client.post("/anonymize", json={"content": "a" * (MAX_CONTENT_CHARS + 1)})
+    assert response.status_code == 422

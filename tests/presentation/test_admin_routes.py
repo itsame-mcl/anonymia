@@ -14,6 +14,7 @@ from anonymia.presentation.dependencies import (
     get_auth_service,
     get_current_user,
     get_user_repository,
+    get_verified_user,
     require_admin,
 )
 from anonymia.presentation.main import create_app
@@ -51,6 +52,7 @@ def _user() -> CurrentUser:
 def app_as_admin():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _admin
+    app.dependency_overrides[get_verified_user] = _admin
     app.dependency_overrides[require_admin] = _admin
     return app
 
@@ -59,6 +61,7 @@ def app_as_admin():  # type: ignore[no-untyped-def]
 def app_as_supervisor():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _supervisor
+    app.dependency_overrides[get_verified_user] = _supervisor
     return app
 
 
@@ -66,6 +69,7 @@ def app_as_supervisor():  # type: ignore[no-untyped-def]
 def app_as_user():  # type: ignore[no-untyped-def]
     app = create_app(lifespan=False)
     app.dependency_overrides[get_current_user] = _user
+    app.dependency_overrides[get_verified_user] = _user
     return app
 
 

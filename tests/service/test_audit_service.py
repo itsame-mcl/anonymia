@@ -38,11 +38,14 @@ class FakeAuditRepository:
         username: str | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[AuditEntry]:
-        return [
+        matching = [
             e for e in self._entries
             if (username is None or e.username == username)
         ]
+        return matching[offset : offset + limit]
 
 
 async def test_find_entries_returns_all_when_no_filter() -> None:

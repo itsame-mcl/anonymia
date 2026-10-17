@@ -7,9 +7,12 @@ from anonymia.presentation.dependencies import (
     get_current_user,
     get_detection_service,
     get_llm_client,
+    get_verified_user,
+    rate_limit_processing,
     require_supervisor,
     select_strategy,
 )
+from anonymia.presentation.rate_limit import RateLimitTicket
 from anonymia.presentation.schemas.detection import (
     AnonymizeRequest,
     AnonymizeResponse,
@@ -26,6 +29,7 @@ from anonymia.service.detection_service import DetectionService
 from anonymia.service.entities.pii import PIISpan
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.interfaces.llm_client import LLMClient
+from anonymia.settings import Settings, get_settings
 
 router = APIRouter(tags=["detection"])
 
@@ -53,12 +57,17 @@ async def list_detectors(
 @router.post("/detect", response_model=DetectResponse)
 async def detect(
     body: DetectRequest,
+    # Auth vérifiée en BDD puis limitation de débit, avant toute dépendance coûteuse.
+    _current_user: Annotated[CurrentUser, Depends(get_verified_user)],
+    ticket: Annotated[RateLimitTicket, Depends(rate_limit_processing)],
+    settings: Annotated[Settings, Depends(get_settings)],
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
-    _current_user: Annotated[CurrentUser, Depends(get_current_user)],
 ) -> DetectResponse:
     result = await detection_service.detect_all(
         body.content, enabled_detectors=body.enabled_detectors
     )
+    if result.injection_detected:
+        ticket.penalize(settings.rate_limit_injection_penalty)
     return DetectResponse(spans=[_to_span_out(s) for s in result.spans])
 
 
@@ -66,6 +75,8 @@ async def detect(
 async def detect_trace(
     body: TraceRequest,
     _supervisor: Annotated[CurrentUser, Depends(require_supervisor)],
+    ticket: Annotated[RateLimitTicket, Depends(rate_limit_processing)],
+    settings: Annotated[Settings, Depends(get_settings)],
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
     llm_client: Annotated[LLMClient | None, Depends(get_llm_client)],
 ) -> TraceResponse:
@@ -83,15 +94,21 @@ async def detect_trace(
     detectors_active = {name: (name in effective_names) for name in available_names}
 
     detection = await detection_service.detect_all(body.content, enabled_detectors=enabled_param)
+    if detection.injection_detected:
+        ticket.penalize(settings.rate_limit_injection_penalty)
 
     if "llm" in effective_names:
         llm_threats, llm_verdict = detection_service.get_llm_trace()
     else:
         llm_threats, llm_verdict = [], None
 
-    doc = await strategy.apply(body.content, list(detection.spans))
+    doc = await strategy.apply(
+        body.content,
+        list(detection.spans),
+        injection_suspected=detection.injection_detected,
+    )
 
-    # Trace FO2 : fallback déclenché et PII ayant fui (supervisor only)
+    # Trace FO2 : fallback déclenché et types de PII ayant fui (supervisor only)
     llm_anon_fallback = doc.used_fallback
     llm_anon_leaks = doc.leaks
 
@@ -123,8 +140,10 @@ async def detect_trace(
 async def anonymize(
     body: AnonymizeRequest,
     # Auth en premier : les dépendances sont résolues dans l'ordre de la
-    # signature, on ne veut pas ouvrir une connexion BDD avant le contrôle 401.
-    current_user: Annotated[CurrentUser, Depends(get_current_user)],
+    # signature, on ne veut pas instancier les services avant le contrôle 401.
+    current_user: Annotated[CurrentUser, Depends(get_verified_user)],
+    ticket: Annotated[RateLimitTicket, Depends(rate_limit_processing)],
+    settings: Annotated[Settings, Depends(get_settings)],
     anonymization_service: Annotated[AnonymizationService, Depends(get_anonymization_service)],
     llm_client: Annotated[LLMClient | None, Depends(get_llm_client)],
 ) -> AnonymizeResponse:
@@ -134,6 +153,8 @@ async def anonymize(
         strategy=strategy,
         user_id=current_user.user_id,
     )
+    if doc.injection_detected:
+        ticket.penalize(settings.rate_limit_injection_penalty)
     return AnonymizeResponse(
         source_id=doc.source_id,
         content=doc.content,

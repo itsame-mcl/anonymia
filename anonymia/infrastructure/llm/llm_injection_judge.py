@@ -17,7 +17,11 @@ requise dans le contexte pédagogique actuel.
 
 import logging
 
-from anonymia.infrastructure.llm.prompt_templates import JUDGE_SYSTEM_PROMPT, build_judge_message
+from anonymia.infrastructure.llm.prompt_templates import (
+    JUDGE_MAX_TOKENS,
+    JUDGE_SYSTEM_PROMPT,
+    build_judge_message,
+)
 from anonymia.service.exceptions import LLMUnavailableError
 from anonymia.service.interfaces.injection_judge import JudgeVerdict
 from anonymia.service.interfaces.llm_client import LLMClient
@@ -57,7 +61,10 @@ class LLMInjectionJudge:
         """
         try:
             raw = await self._client.complete(
-                JUDGE_SYSTEM_PROMPT, build_judge_message(content)
+                JUDGE_SYSTEM_PROMPT,
+                build_judge_message(content),
+                max_tokens=JUDGE_MAX_TOKENS,
+                purpose="judge",
             )
         except LLMUnavailableError:
             logger.warning("llm_judge_unavailable: verdict par défaut appliqué")

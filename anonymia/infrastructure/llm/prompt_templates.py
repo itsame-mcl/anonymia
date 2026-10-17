@@ -47,6 +47,26 @@ def build_user_message(content: str) -> str:
     )
 
 
+# ── Bornes de génération ──────────────────────────────────────────────────────
+#
+# Estimation grossière : ~3 caractères par token en français. Ces bornes
+# protègent le quota (E2) : un modèle manipulé ne peut pas générer sans fin.
+# Le client plafonne de toute façon par Settings.llm_max_output_tokens.
+
+_CHARS_PER_TOKEN: int = 3
+JUDGE_MAX_TOKENS: int = 200
+
+
+def detection_max_tokens(content: str) -> int:
+    """Le JSON des spans est au plus de l'ordre de la taille du document."""
+    return 256 + len(content) // _CHARS_PER_TOKEN
+
+
+def anonymization_max_tokens(content: str) -> int:
+    """Le document réécrit est de taille comparable à la source (marge x1,5)."""
+    return 128 + (len(content) * 3) // (2 * _CHARS_PER_TOKEN)
+
+
 # ── Juge d'injection ──────────────────────────────────────────────────────────
 
 JUDGE_SYSTEM_PROMPT = """\

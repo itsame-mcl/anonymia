@@ -7,11 +7,10 @@ services:
       POSTGRES_USER: anonymia
       POSTGRES_PASSWORD: anonymia
       POSTGRES_DB: anonymia
-    # Pas de port publié sur l'hôte : la BDD n'est joignable que depuis le
-    # réseau compose (service `api`). Pour y accéder avec psql en développement :
-    #   docker compose exec db psql -U anonymia
-    expose:
-      - "5432"
+    # Port publié sur la boucle locale uniquement : joignable depuis la machine
+    # de développement (tests d'intégration, psql), jamais depuis le réseau.
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

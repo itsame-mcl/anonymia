@@ -22,7 +22,7 @@ DATABASE_URL = os.environ.get(
 
 @pytest.fixture
 async def conn() -> AsyncGenerator[psycopg.AsyncConnection[Any], None]:
-    c = await psycopg.AsyncConnection.connect(DATABASE_URL)
+    c = await psycopg.AsyncConnection.connect(DATABASE_URL, connect_timeout=5)
     try:
         yield c
     finally:
@@ -54,6 +54,3 @@ async def test_set_then_get_roundtrip(
     assert await repo.get(key) is True
     await repo.set(key, False, updated_by=admin_id)
     assert await repo.get(key) is False
-    async with conn.cursor() as cur:
-        await cur.execute("DELETE FROM app_settings WHERE key = %s", (key,))
-    await conn.commit()

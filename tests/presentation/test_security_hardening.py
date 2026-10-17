@@ -3,6 +3,7 @@ import uuid
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
+import pytest
 from httpx import ASGITransport, AsyncClient
 
 from anonymia.presentation.dependencies import (
@@ -34,18 +35,10 @@ async def test_api_docs_hidden_by_default() -> None:
         assert (await ac.get("/openapi.json")).status_code == 404
 
 
-async def test_api_docs_exposed_when_enabled() -> None:
+async def test_api_docs_exposed_when_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EXPOSE_API_DOCS", "true")
     get_settings.cache_clear()
-    try:
-        import os
-
-        os.environ["EXPOSE_API_DOCS"] = "true"
-        os.environ["SECRET_KEY"] = _KEY
-        app = create_app(lifespan=False)
-    finally:
-        os.environ.pop("EXPOSE_API_DOCS", None)
-        os.environ.pop("SECRET_KEY", None)
-        get_settings.cache_clear()
+    app = create_app(lifespan=False)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as ac:
         assert (await ac.get("/openapi.json")).status_code == 200
 

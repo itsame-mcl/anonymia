@@ -129,7 +129,7 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
 | Forge de token | Clé < 32 octets refusée au démarrage, algorithmes symétriques seuls, avertissement sur clé par défaut | `settings.py` |
 | Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, le mot de passe de la DSN ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |
 | Révocation différée | `get_verified_user` sur les routes de traitement et d'administration | `presentation/dependencies.py` |
-| Exposition | `/docs` désactivé hors développement, `Cache-Control: no-store`, conteneurs non-root, BDD non publiée sur l'hôte | `main.py`, `Dockerfile*`, `docker-compose.yml` |
+| Exposition | `/docs` désactivé hors développement, `Cache-Control: no-store`, conteneurs non-root, port BDD publié sur la boucle locale seulement | `main.py`, `Dockerfile*`, `docker-compose.yml` |
 
 Le limiteur de débit est en mémoire et local au processus : derrière
 plusieurs réplicas, la limite effective est multipliée par leur nombre. Un

@@ -22,7 +22,7 @@ DATABASE_URL = os.environ.get(
 @pytest.fixture
 async def conn() -> AsyncGenerator[psycopg.AsyncConnection[Any], None]:
     """Connexion dédiée par test ; rollback systématique pour l'isolation."""
-    c = await psycopg.AsyncConnection.connect(DATABASE_URL)
+    c = await psycopg.AsyncConnection.connect(DATABASE_URL, connect_timeout=5)
     try:
         yield c
     finally:

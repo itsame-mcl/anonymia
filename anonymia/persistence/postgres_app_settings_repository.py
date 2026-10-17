@@ -35,6 +35,5 @@ class PostgresAppSettingsRepository:
                     """,
                     (key, Jsonb(value), updated_by),
                 )
-            await self._conn.commit()
         except psycopg.Error as exc:
             raise PersistenceError("Erreur lors de la mise à jour des réglages") from exc

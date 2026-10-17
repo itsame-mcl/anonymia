@@ -49,9 +49,15 @@ class AnonymiaClient:
         username: str | None = None,
         date_from: str | None = None,
         date_to: str | None = None,
+        limit: int = 500,
+        offset: int = 0,
     ) -> list[dict]:
-        """Retourne la liste des entrées d'audit (supervisor uniquement)."""
-        params: dict = {}
+        """Retourne une page d'entrées d'audit (supervisor uniquement).
+
+        L'API pagine (500 entrées au plus par appel) : le tableau de bord
+        affiche la page la plus récente, affinable par les filtres.
+        """
+        params: dict = {"limit": limit, "offset": offset}
         if username:
             params["username"] = username
         if date_from:

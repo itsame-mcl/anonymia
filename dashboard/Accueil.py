@@ -8,6 +8,7 @@ Lancement :
     streamlit run dashboard/Accueil.py
 """
 
+import httpx
 import streamlit as st
 
 from api_client import AnonymiaClient
@@ -73,6 +74,14 @@ def _show_login() -> None:
                     st.success(
                         "✅ Compte créé avec succès ! Rendez-vous dans l'onglet **Connexion**."
                     )
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code == 403:
+                        st.info(
+                            "L'inscription publique est fermée sur cette instance : "
+                            "demandez un compte à un administrateur."
+                        )
+                    else:
+                        st.error(f"Création échouée : {exc}")
                 except Exception as exc:
                     st.error(f"Création échouée : {exc}")
 

@@ -27,7 +27,7 @@ docker compose up --build
 
 - API : http://localhost:8000
 - Dashboard Streamlit : http://localhost:8501
-- Documentation interactive (Swagger) : http://localhost:8000/docs
+- Documentation interactive (Swagger) : http://localhost:8000/docs — uniquement si `EXPOSE_API_DOCS=true`
 
 ---
 
@@ -41,11 +41,24 @@ Copier `.env.example` en `.env` et adapter les variables :
 | `BOOTSTRAP_DB` | `false` | `true` = crée le schéma et le compte admin au démarrage |
 | `BOOTSTRAP_ADMIN_USERNAME` | *(vide)* | Nom du compte admin créé automatiquement |
 | `BOOTSTRAP_ADMIN_PASSWORD` | *(vide)* | Mot de passe du compte admin |
-| `SECRET_KEY` | *(valeur par défaut non sécurisée)* | Clé de signature JWT — **à changer en production** |
+| `SECRET_KEY` | *(valeur par défaut non sécurisée)* | Clé de signature JWT, ≥ 32 octets (refus de démarrage sinon) — **à changer en production**, un avertissement est journalisé tant que la valeur par défaut est utilisée |
+| `JWT_ALGORITHM` | `HS256` | `HS256`, `HS384` ou `HS512` (symétriques uniquement) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `15` | Durée de vie des tokens |
+| `REGISTRATION_OPEN` | `false` | `true` = inscription publique sur `/auth/register` ; sinon les comptes sont créés par un admin |
+| `EXPOSE_API_DOCS` | `false` | `true` = expose `/docs`, `/redoc`, `/openapi.json` (développement) |
+| `LOG_LEVEL` | `INFO` | Niveau des logs (format JSON) |
+| `RATE_LIMIT_ENABLED` | `true` | Limitation de débit en mémoire (par processus) |
+| `RATE_LIMIT_AUTH_PER_MINUTE` | `10` | Requêtes d'authentification par minute et par IP |
+| `RATE_LIMIT_PROCESSING_PER_MINUTE` | `30` | Requêtes de traitement (`/detect`, `/anonymize`, `/detect/trace`) par minute et par utilisateur |
+| `RATE_LIMIT_INJECTION_PENALTY` | `5` | Places supplémentaires consommées quand une injection de prompt est détectée |
 | `LLM_ENABLED` | `false` | `true` = active le détecteur LLM |
 | `LLM_BASE_URL` | `https://llm.lab.sspcloud.fr/api` | URL de l'API LLM (OpenAI-compatible) |
 | `SSPCLOUD_API_KEY` | *(vide)* | Clé API SSPCloud (ou `ollama` pour Ollama local) |
 | `LLM_MODEL` | *(vide)* | Nom du modèle à utiliser |
+| `LLM_TIMEOUT_SECONDS` | `30` | Délai maximal d'un appel LLM |
+| `LLM_MAX_RETRIES` | `1` | Nouvelles tentatives du SDK en cas d'erreur réseau |
+| `LLM_MAX_OUTPUT_TOKENS` | `4096` | Plafond de génération par appel (coût) |
+| `INJECTION_JUDGE_THRESHOLD` | `0.5` | Confiance minimale du juge FO3 pour retenir un verdict adversarial |
 | `SPACY_ENABLED` | `false` | `true` = active le détecteur NER spaCy (fr_core_news_lg) |
 
 ### Ollama en local
@@ -116,7 +129,7 @@ uv run pytest
 ### Authentification
 
 ```bash
-# Créer un compte
+# Créer un compte (uniquement si REGISTRATION_OPEN=true ; sinon via un admin : POST /admin/users)
 curl -X POST http://localhost:8000/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username": "alice", "password": "motdepasse"}'
@@ -236,11 +249,23 @@ Détails (composition réelle, tableau des endpoints, modes dégradés) :
 ## Sécurité
 
 - Aucun contenu brut stocké en base de données : uniquement un hash SHA-256.
+  Les logs (JSON) ne contiennent ni contenu soumis, ni PII, ni secrets.
 - Tous les appels LLM passent par un filtre anti-injection et un vérificateur de sortie.
+  En anonymisation directe (`llm_direct`), toute suspicion d'injection (filtre
+  ou juge) force le masquage déterministe, et la sortie LLM n'est acceptée que
+  si elle conserve le texte hors PII de la source sans génération parasite.
 - LLM souverain uniquement : SSPCloud ou Ollama local, jamais d'API LLM commerciale.
-- Mots de passe hashés avec bcrypt (avec égalisation du temps de réponse
-  contre l'énumération de comptes).
-- Authentification stateless par JWT.
+  Chaque appel est borné (timeout, retries, `max_tokens`) et sa consommation de
+  tokens est journalisée avec l'utilisateur et la finalité (`llm_usage`).
+- Mots de passe hashés avec bcrypt (8 caractères min, 72 octets max, avec
+  égalisation du temps de réponse contre l'énumération de comptes).
+- Authentification par JWT (15 min) ; les routes de traitement et
+  d'administration revérifient le compte en base (désactivation et changement
+  de rôle immédiats).
+- Inscription fermée par défaut, limitation de débit par IP (authentification)
+  et par utilisateur (traitement), documents limités à 50 000 caractères.
+- Conteneurs non-root, réponses `Cache-Control: no-store`, documentation
+  interactive désactivée hors développement.
 
 ---
 

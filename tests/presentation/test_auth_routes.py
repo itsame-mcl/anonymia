@@ -57,7 +57,9 @@ def test_app(fake_repo: FakeUserRepository):  # type: ignore[no-untyped-def]
 
     # get_settings et get_auth_service doivent partager la même clé secrète
     # pour que les tokens émis par login soient vérifiables par get_current_user.
-    app.dependency_overrides[get_settings] = lambda: Settings(secret_key=_TEST_SECRET)
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        secret_key=_TEST_SECRET, registration_open=True
+    )
     app.dependency_overrides[get_auth_service] = lambda: AuthService(
         repo=fake_repo,
         secret_key=_TEST_SECRET,
@@ -164,4 +166,50 @@ async def test_me_without_token_returns_401(client: AsyncClient) -> None:
 
 async def test_me_with_invalid_token_returns_401(client: AsyncClient) -> None:
     response = await client.get("/auth/me", headers={"Authorization": "Bearer jeton.invalide.ici"})
+    assert response.status_code == 401
+
+
+# ── Durcissement (E1, E4, M6) ────────────────────────────────────────────────
+
+async def test_register_closed_by_default(fake_repo: FakeUserRepository) -> None:
+    app = create_app(lifespan=False)
+    app.dependency_overrides[get_settings] = lambda: Settings(secret_key=_TEST_SECRET)
+    app.dependency_overrides[get_auth_service] = lambda: AuthService(
+        repo=fake_repo, secret_key=_TEST_SECRET, algorithm="HS256", token_expire_minutes=60,
+    )
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        response = await ac.post(
+            "/auth/register", json={"username": "alice", "password": "motdepasse123"}
+        )
+    assert response.status_code == 403
+    assert "alice" not in fake_repo._users
+
+
+async def test_register_duplicate_message_is_generic(client: AsyncClient) -> None:
+    await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
+    response = await client.post(
+        "/auth/register", json={"username": "alice", "password": "autremdp1"}
+    )
+    assert response.status_code == 409
+    assert "alice" not in response.json()["detail"]
+
+
+async def test_register_password_over_72_bytes_returns_422(client: AsyncClient) -> None:
+    response = await client.post(
+        "/auth/register", json={"username": "alice", "password": "x" * 100}
+    )
+    assert response.status_code == 422
+
+
+async def test_register_password_over_72_bytes_multibyte_returns_422(client: AsyncClient) -> None:
+    # 40 caractères mais 80 octets en UTF-8
+    response = await client.post("/auth/register", json={"username": "alice", "password": "é" * 40})
+    assert response.status_code == 422
+
+
+async def test_login_password_over_72_bytes_returns_401_not_500(client: AsyncClient) -> None:
+    await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
+    response = await client.post(
+        "/auth/token", data={"username": "alice", "password": "y" * 100}
+    )
     assert response.status_code == 401

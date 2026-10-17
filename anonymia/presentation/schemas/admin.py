@@ -1,9 +1,12 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
+from anonymia.service.auth_service import MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH
 from anonymia.service.entities.user import UserRole
+
+MAX_USERNAME_LENGTH: int = 64
 
 
 class UserAdminOut(BaseModel):
@@ -15,7 +18,7 @@ class UserAdminOut(BaseModel):
 
 
 class CreateUserRequest(BaseModel):
-    username: str
+    username: str = Field(max_length=MAX_USERNAME_LENGTH)
     password: str
     role: UserRole = UserRole.USER
 
@@ -28,9 +31,16 @@ class CreateUserRequest(BaseModel):
 
     @field_validator("password")
     @classmethod
-    def password_min_length(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
+    def password_within_bounds(cls, v: str) -> str:
+        if len(v) < MIN_PASSWORD_LENGTH:
+            raise ValueError(
+                f"Le mot de passe doit contenir au moins {MIN_PASSWORD_LENGTH} caractères."
+            )
+        if len(v.encode()) > MAX_PASSWORD_BYTES:
+            # Limite bcrypt : au-delà, le hash est tronqué (< 5) ou refusé (>= 5).
+            raise ValueError(
+                f"Le mot de passe ne peut pas dépasser {MAX_PASSWORD_BYTES} octets."
+            )
         return v
 
 

@@ -39,6 +39,9 @@ class FakeUserRepository:
     async def find_by_username(self, username: str) -> User | None:
         return self._users.get(username)
 
+    async def find_by_id(self, user_id: uuid.UUID) -> User | None:
+        return next((u for u in self._users.values() if u.id == user_id), None)
+
     async def get_password_hash(self, username: str) -> str | None:
         return self._hashes.get(username)
 

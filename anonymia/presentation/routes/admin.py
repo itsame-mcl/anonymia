@@ -33,6 +33,8 @@ from anonymia.service.interfaces.user_repository import UserRepository
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
+_PERSISTENCE_ERROR = "Erreur interne de persistance."
+
 
 def _user_out(user: object) -> UserAdminOut:
     from anonymia.service.entities.user import User
@@ -87,8 +89,9 @@ async def update_user(
     try:
         updated = await user_repo.update(user_id, role=body.role, is_active=body.is_active)
     except PersistenceError as exc:
+        # Message fixe : le détail d'une erreur de persistance ne sort pas de l'API.
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
         ) from exc
 
     if updated is None:
@@ -113,8 +116,9 @@ async def delete_user(
     try:
         deleted = await user_repo.delete(user_id)
     except PersistenceError as exc:
+        # Message fixe : le détail d'une erreur de persistance ne sort pas de l'API.
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
         ) from exc
 
     if not deleted:

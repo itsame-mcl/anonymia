@@ -16,7 +16,7 @@ presentation/  ──►  service/  ──►  persistence/
 - `service/` ne connaît que ses **interfaces** (`service/interfaces/*.py`,
   des `Protocol` Python) : `PIIDetector`, `AnonymizationStrategy`,
   `LLMClient`, `AuditRepository`, `UserRepository`,
-  `UserPreferencesRepository`, `InjectionJudge`.
+  `UserPreferencesRepository`, `AppSettingsRepository`, `InjectionJudge`.
 - `infrastructure/` fournit les implémentations concrètes (RegexDetector,
   LLMDetector, SpacyDetector, stratégies, client fournisseur LLM OpenAI-compatible).
 - `persistence/` contient les DAO psycopg (sans ORM) et les migrations SQL.

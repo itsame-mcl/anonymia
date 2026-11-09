@@ -2,7 +2,7 @@
 
 API REST de caviardage automatique de documents administratifs en français.
 
-Anonymia détecte les données personnelles (PII) dans un texte soumis et renvoie une version anonymisée. La détection combine des expressions régulières (NIR, IBAN, téléphone…) et un LLM local ou SSPCloud (noms, adresses, organisations).
+Anonymia détecte les données personnelles (PII) dans un texte soumis et renvoie une version anonymisée. La détection combine des expressions régulières (NIR, IBAN, téléphone…) et un LLM servi par un fournisseur OpenAI-compatible, distant ou local (noms, adresses, organisations).
 
 ---
 
@@ -52,8 +52,8 @@ Copier `.env.example` en `.env` et adapter les variables :
 | `RATE_LIMIT_PROCESSING_PER_MINUTE` | `30` | Requêtes de traitement (`/detect`, `/anonymize`, `/detect/trace`) par minute et par utilisateur |
 | `RATE_LIMIT_INJECTION_PENALTY` | `5` | Places supplémentaires consommées quand une injection de prompt est détectée |
 | `LLM_ENABLED` | `false` | `true` = active le détecteur LLM |
-| `LLM_BASE_URL` | `https://llm.lab.sspcloud.fr/api` | URL de l'API LLM (OpenAI-compatible) |
-| `SSPCLOUD_API_KEY` | *(vide)* | Clé API SSPCloud (ou `ollama` pour Ollama local) |
+| `LLM_BASE_URL` | `http://localhost:11434/v1` | URL de l'API LLM (OpenAI-compatible) |
+| `LLM_API_KEY` | *(vide)* | Clé API du fournisseur LLM (ou `ollama` pour Ollama local) |
 | `LLM_MODEL` | *(vide)* | Nom du modèle à utiliser |
 | `LLM_TIMEOUT_SECONDS` | `30` | Délai maximal d'un appel LLM |
 | `LLM_MAX_RETRIES` | `1` | Nouvelles tentatives du SDK en cas d'erreur réseau |
@@ -66,7 +66,7 @@ Copier `.env.example` en `.env` et adapter les variables :
 ```bash
 LLM_ENABLED=true
 LLM_BASE_URL=http://localhost:11434/v1
-SSPCLOUD_API_KEY=ollama
+LLM_API_KEY=ollama
 LLM_MODEL=gemma3:4b   # ou tout modèle compatible JSON mode
 ```
 
@@ -255,7 +255,7 @@ Détails (composition réelle, tableau des endpoints, modes dégradés) :
   En anonymisation directe (`llm_direct`), toute suspicion d'injection (filtre
   ou juge) force le masquage déterministe, et la sortie LLM n'est acceptée que
   si elle conserve le texte hors PII de la source sans génération parasite.
-- LLM souverain uniquement : SSPCloud ou Ollama local, jamais d'API LLM commerciale.
+- LLM souverain uniquement : fournisseur OpenAI-compatible maîtrisé (ex. plateforme institutionnelle) ou Ollama local, jamais d'API LLM commerciale.
   Chaque appel est borné (timeout, retries, `max_tokens`) et sa consommation de
   tokens est journalisée avec l'utilisateur et la finalité (`llm_usage`).
 - Mots de passe hashés avec bcrypt (8 caractères min, 72 octets max, avec

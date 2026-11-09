@@ -55,13 +55,13 @@ class Settings(BaseSettings):
     # en mode dégradé (sans SpacyDetector).
     spacy_enabled: bool = False
 
-    # ── LLM (SSPCloud ou Ollama local) ────────────────────────────────────────
-    # Mettre llm_enabled=true et renseigner sspcloud_api_key + llm_model dans
+    # ── LLM (tout fournisseur OpenAI-compatible, distant ou Ollama local) ─────
+    # Mettre llm_enabled=true et renseigner llm_api_key + llm_model dans
     # .env pour activer la détection LLM. Sans ces variables, l'application
     # tourne en mode dégradé (regex seules).
     llm_enabled: bool = False
-    llm_base_url: str = "https://llm.lab.sspcloud.fr/api"
-    sspcloud_api_key: SecretStr = SecretStr("")
+    llm_base_url: str = "http://localhost:11434/v1"
+    llm_api_key: SecretStr = SecretStr("")
     llm_model: str = ""
     # Garde-fous de coût et de disponibilité sur chaque appel LLM.
     llm_timeout_seconds: float = 30.0

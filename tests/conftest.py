@@ -29,22 +29,22 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     get_settings.cache_clear()
 
 
-def _make_sspcloud_client():  # type: ignore[no-untyped-def]
+def _make_llm_provider_client():  # type: ignore[no-untyped-def]
     """Client réel, uniquement si le LLM est explicitement activé.
 
     Garde-fou : un runner qui disposerait d'une clé dans son environnement
     sans LLM_ENABLED=true ne doit jamais envoyer de prompt (ni consommer de
     quota) par simple exécution de `pytest -m integration`.
     """
-    from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
+    from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
     from anonymia.settings import get_settings
 
     settings = get_settings()
-    if not settings.llm_enabled or not settings.sspcloud_api_key.get_secret_value():
-        pytest.skip("LLM non activé (LLM_ENABLED=true et SSPCLOUD_API_KEY requis)")
-    return SSPCloudClient(
+    if not settings.llm_enabled or not settings.llm_api_key.get_secret_value():
+        pytest.skip("LLM non activé (LLM_ENABLED=true et LLM_API_KEY requis)")
+    return LLMProviderClient(
         base_url=settings.llm_base_url,
-        api_key=settings.sspcloud_api_key.get_secret_value(),
+        api_key=settings.llm_api_key.get_secret_value(),
         model=settings.llm_model,
         timeout_seconds=settings.llm_timeout_seconds,
         max_retries=settings.llm_max_retries,
@@ -54,14 +54,14 @@ def _make_sspcloud_client():  # type: ignore[no-untyped-def]
 
 @pytest.fixture
 def real_llm_detector() -> LLMDetector:
-    """LLMDetector sans juge — câblé sur le vrai SSPCloudClient.
+    """LLMDetector sans juge — câblé sur le vrai LLMProviderClient.
 
     Nécessite LLM_ENABLED=true et une clé API valide dans .env.
     Tous les tests qui utilisent cette fixture doivent être marqués
     @pytest.mark.integration pour être exclus par défaut.
     """
     return LLMDetector(
-        client=_make_sspcloud_client(),
+        client=_make_llm_provider_client(),
         injection_filter=InjectionFilter(),
         output_verifier=OutputVerifier(),
     )
@@ -71,10 +71,10 @@ def real_llm_detector() -> LLMDetector:
 def real_llm_detector_with_judge() -> LLMDetector:
     """LLMDetector avec LLMInjectionJudge activé — même client partagé (FO3).
 
-    Le juge et le détecteur partagent le même SSPCloudClient : les deux appels
+    Le juge et le détecteur partagent le même LLMProviderClient : les deux appels
     LLM partent en parallèle via asyncio.gather dans LLMDetector.detect().
     """
-    client = _make_sspcloud_client()
+    client = _make_llm_provider_client()
     return LLMDetector(
         client=client,
         injection_filter=InjectionFilter(),

@@ -1,4 +1,4 @@
-"""Client LLM pour l'API OpenAI-compatible de SSPCloud (ou Ollama local).
+"""Client LLM générique pour tout fournisseur exposant une API OpenAI-compatible.
 
 Implémente l'interface LLMClient du domaine. Le nom du modèle est entièrement
 configuré par l'environment (Settings.llm_model) — aucun modèle n'est
@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 usage_logger = logging.getLogger("anonymia.llm_usage")
 
 
-class SSPCloudClient:
-    """Wrapper async autour du SDK openai pour l'API SSPCloud / Ollama."""
+class LLMProviderClient:
+    """Wrapper async autour du SDK openai pour tout fournisseur LLM OpenAI-compatible."""
 
     def __init__(
         self,

@@ -18,7 +18,7 @@ presentation/  ──►  service/  ──►  persistence/
   `LLMClient`, `AuditRepository`, `UserRepository`,
   `UserPreferencesRepository`, `InjectionJudge`.
 - `infrastructure/` fournit les implémentations concrètes (RegexDetector,
-  LLMDetector, SpacyDetector, stratégies, client SSPCloud/Ollama).
+  LLMDetector, SpacyDetector, stratégies, client fournisseur LLM OpenAI-compatible).
 - `persistence/` contient les DAO psycopg (sans ORM) et les migrations SQL.
 - Exception assumée : `bcrypt` et `pyjwt` sont importés directement dans
   `service/auth_service.py` — primitives cryptographiques pures, sans I/O
@@ -33,7 +33,7 @@ Deux moments distincts :
 | Objet | Stocké dans | Durée de vie |
 |---|---|---|
 | Pool de connexions Postgres | `app.state.pool` | application |
-| `SSPCloudClient` (si `LLM_ENABLED`) | `app.state.llm_client` | application |
+| `LLMProviderClient` (si `LLM_ENABLED`) | `app.state.llm_client` | application |
 | Modèle spaCy (si `SPACY_ENABLED`) | `app.state.spacy_model` | application |
 
 Les objets coûteux (pool, modèle NER ~550 Mo, client HTTP) sont créés une
@@ -124,7 +124,7 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
 | Risque | Mécanisme | Où |
 |---|---|---|
 | Détournement de `llm_direct` en générateur de texte | Fallback masquage forcé sur suspicion d'injection (filtre ou juge) ; vérification de similarité source/sortie (texte hors PII conservé, génération bornée) | `LLMAnonymizationStrategy`, `LLMAnonymizationVerifier` |
-| Consommation du quota LLM | Inscription fermée par défaut et pilotable à chaud par un admin (table `app_settings`, fail-closed), limitation de débit par utilisateur avec pénalité sur injection, `timeout`/`max_retries`/`max_tokens` par appel, journal `llm_usage` (tokens, finalité, utilisateur) | `settings.py`, `presentation/rate_limit.py`, `SSPCloudClient` |
+| Consommation du quota LLM | Inscription fermée par défaut et pilotable à chaud par un admin (table `app_settings`, fail-closed), limitation de débit par utilisateur avec pénalité sur injection, `timeout`/`max_retries`/`max_tokens` par appel, journal `llm_usage` (tokens, finalité, utilisateur) | `settings.py`, `presentation/rate_limit.py`, `LLMProviderClient` |
 | Déni de service CPU | `content` borné à 50 000 caractères, regex EMAIL linéaire, détecteur regex et bcrypt exécutés hors event loop | `schemas/detection.py`, `RegexDetector`, `AuthService` |
 | Forge de token | Clé < 32 octets refusée au démarrage, algorithmes symétriques seuls, avertissement sur clé par défaut | `settings.py` |
 | Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, le mot de passe de la DSN ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |

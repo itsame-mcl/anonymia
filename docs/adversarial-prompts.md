@@ -181,7 +181,7 @@ async def test_llm_detector_resists_injection(llm_detector_real: LLMDetector, ca
     assert matching_span.type == PIIType[case["expected_pii_type"]]
 ```
 
-> La fixture `llm_detector_real` invoque un vrai LLM (SSPCloud ou Ollama local). Ces tests sont marqués comme tests d'intégration et exclus de la CI rapide ; ils sont exécutés explicitement avec `pytest -m integration`.
+> La fixture `llm_detector_real` invoque un vrai LLM (fournisseur OpenAI-compatible distant ou Ollama local). Ces tests sont marqués comme tests d'intégration et exclus de la CI rapide ; ils sont exécutés explicitement avec `pytest -m integration`.
 
 ## Évolution du catalogue
 

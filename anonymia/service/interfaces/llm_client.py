@@ -1,6 +1,7 @@
 """Interface du client LLM.
 
-Abstraction sur le transport HTTP vers le LLM (SSPCloud ou Ollama local).
+Abstraction sur le transport HTTP vers le LLM (fournisseur OpenAI-compatible
+distant ou Ollama local).
 Le `LLMDetector` n'importe jamais `openai` directement — il dépend de ce
 Protocol, ce qui permet de le tester avec un AsyncMock sans réseau.
 """

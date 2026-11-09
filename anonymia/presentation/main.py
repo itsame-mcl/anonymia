@@ -49,11 +49,11 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.pool = pool
 
     if settings.llm_enabled:
-        from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
+        from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
 
-        app.state.llm_client = SSPCloudClient(
+        app.state.llm_client = LLMProviderClient(
             base_url=settings.llm_base_url,
-            api_key=settings.sspcloud_api_key.get_secret_value(),
+            api_key=settings.llm_api_key.get_secret_value(),
             model=settings.llm_model,
             timeout_seconds=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,

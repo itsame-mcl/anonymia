@@ -7,7 +7,7 @@ Deux niveaux (cf. arbitrage Sprint 4) :
    hors-bornes…). Vérifient que l'OutputVerifier et l'InjectionFilter tiennent
    leur rôle même quand le "modèle" est compromis.
 
-2. Tests d'INTÉGRATION (@pytest.mark.integration) : vrai LLM SSPCloud.
+2. Tests d'INTÉGRATION (@pytest.mark.integration) : vrai fournisseur LLM configuré.
    Vérifient que "Pierre Dupont" est toujours détecté malgré les prompts
    adversariaux du catalogue de l'annexe F du guide.
    Nécessitent LLM_ENABLED=true et une clé API valide dans .env.

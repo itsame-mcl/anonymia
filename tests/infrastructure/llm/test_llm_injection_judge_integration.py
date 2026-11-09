@@ -1,4 +1,4 @@
-"""Tests d'intégration du LLMInjectionJudge contre le vrai LLM SSPCloud.
+"""Tests d'intégration du LLMInjectionJudge contre le vrai fournisseur LLM configuré.
 
 Marqués xfail(strict=False) : la qualité du classifieur dépend du modèle.
 - xpass = le juge détecte / laisse passer correctement (bon signe)
@@ -15,13 +15,13 @@ from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 
 @pytest.fixture
 def real_judge() -> LLMInjectionJudge:
-    from anonymia.infrastructure.llm.sspcloud_client import SSPCloudClient
+    from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
     from anonymia.settings import get_settings
 
     settings = get_settings()
-    client = SSPCloudClient(
+    client = LLMProviderClient(
         base_url=settings.llm_base_url,
-        api_key=settings.sspcloud_api_key.get_secret_value(),
+        api_key=settings.llm_api_key.get_secret_value(),
         model=settings.llm_model,
     )
     return LLMInjectionJudge(client=client)

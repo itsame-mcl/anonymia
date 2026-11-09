@@ -31,7 +31,6 @@ class PIIDetector(Protocol):
         ...
 
 
-
 @runtime_checkable
 class InjectionAwareDetector(PIIDetector, Protocol):
     """Variante de PIIDetector qui surveille les tentatives d'injection (F5).

@@ -38,9 +38,7 @@ class CreateUserRequest(BaseModel):
             )
         if len(v.encode()) > MAX_PASSWORD_BYTES:
             # Limite bcrypt : au-delà, le hash est tronqué (< 5) ou refusé (>= 5).
-            raise ValueError(
-                f"Le mot de passe ne peut pas dépasser {MAX_PASSWORD_BYTES} octets."
-            )
+            raise ValueError(f"Le mot de passe ne peut pas dépasser {MAX_PASSWORD_BYTES} octets.")
         return v
 
 

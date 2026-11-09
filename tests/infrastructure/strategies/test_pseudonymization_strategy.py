@@ -1,4 +1,5 @@
 """Tests unitaires de PseudonymizationStrategy."""
+
 import hashlib
 
 from anonymia.infrastructure.strategies.pseudonymization_strategy import (
@@ -14,8 +15,12 @@ from anonymia.service.entities.pii import PIISpan, PIIType
 
 def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
     return PIISpan(
-        type=pii_type, start=start, end=end, text=text,
-        confidence=1.0, detector_name="regex",
+        type=pii_type,
+        start=start,
+        end=end,
+        text=text,
+        confidence=1.0,
+        detector_name="regex",
     )
 
 
@@ -33,6 +38,7 @@ async def test_source_id_is_sha256_of_content() -> None:
 
 
 # ── PERSON ────────────────────────────────────────────────────────────────────
+
 
 async def test_same_person_twice_gets_same_pseudonym() -> None:
     content = "Alice Alice"
@@ -63,6 +69,7 @@ async def test_first_person_is_first_in_list() -> None:
 
 # ── EMAIL ─────────────────────────────────────────────────────────────────────
 
+
 async def test_email_gets_realistic_pseudonym() -> None:
     content = "alice@test.fr"
     spans = [_span(PIIType.EMAIL, 0, 13, "alice@test.fr")]
@@ -84,6 +91,7 @@ async def test_same_email_twice_gets_same_pseudonym() -> None:
 
 # ── PHONE ─────────────────────────────────────────────────────────────────────
 
+
 async def test_phone_gets_realistic_pseudonym() -> None:
     content = "0612345678"
     spans = [_span(PIIType.PHONE, 0, 10, "0612345678")]
@@ -92,6 +100,7 @@ async def test_phone_gets_realistic_pseudonym() -> None:
 
 
 # ── LOCATION ─────────────────────────────────────────────────────────────────
+
 
 async def test_location_gets_city_pseudonym() -> None:
     content = "Paris"
@@ -102,6 +111,7 @@ async def test_location_gets_city_pseudonym() -> None:
 
 # ── ORG ───────────────────────────────────────────────────────────────────────
 
+
 async def test_org_gets_org_pseudonym() -> None:
     content = "ACME Corp"
     spans = [_span(PIIType.ORG, 0, 9, "ACME Corp")]
@@ -110,6 +120,7 @@ async def test_org_gets_org_pseudonym() -> None:
 
 
 # ── Types à format fixe → label positionnel ──────────────────────────────────
+
 
 async def test_nir_gets_positional_label() -> None:
     content = "185067505600132"
@@ -126,6 +137,7 @@ async def test_iban_gets_positional_label() -> None:
 
 
 # ── Cohérence globale ──────────────────────────────────────────────────────────
+
 
 async def test_pii_count_reflects_total_occurrences() -> None:
     content = "Pierre Pierre"

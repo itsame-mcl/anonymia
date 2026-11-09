@@ -1,4 +1,5 @@
 """Résultat agrégé d'une détection multi-détecteurs."""
+
 from dataclasses import dataclass, field
 
 from anonymia.service.entities.pii import PIISpan

@@ -1,4 +1,5 @@
 """Tests unitaires d'AppSettingsService (politique d'inscription à chaud)."""
+
 import uuid
 
 from anonymia.service.app_settings_service import REGISTRATION_OPEN_KEY, AppSettingsService
@@ -30,12 +31,18 @@ _ADMIN = uuid.uuid4()
 
 
 async def test_default_comes_from_environment_when_no_override() -> None:
-    assert await AppSettingsService(
-        FakeAppSettingsRepository(), default_registration_open=True
-    ).is_registration_open() is True
-    assert await AppSettingsService(
-        FakeAppSettingsRepository(), default_registration_open=False
-    ).is_registration_open() is False
+    assert (
+        await AppSettingsService(
+            FakeAppSettingsRepository(), default_registration_open=True
+        ).is_registration_open()
+        is True
+    )
+    assert (
+        await AppSettingsService(
+            FakeAppSettingsRepository(), default_registration_open=False
+        ).is_registration_open()
+        is False
+    )
 
 
 async def test_database_override_wins_over_environment() -> None:

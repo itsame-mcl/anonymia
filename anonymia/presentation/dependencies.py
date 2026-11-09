@@ -138,8 +138,7 @@ def select_strategy(name: str, llm_client: LLMClient | None = None) -> Anonymiza
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=(
-                        "La stratégie 'llm_direct' requiert un LLM configuré"
-                        " (LLM_ENABLED=true)."
+                        "La stratégie 'llm_direct' requiert un LLM configuré (LLM_ENABLED=true)."
                     ),
                 )
             return LLMAnonymizationStrategy(
@@ -258,9 +257,7 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client is not None else "unknown"
 
 
-def _enforce(
-    limiter: SlidingWindowRateLimiter | None, key: str, limit: int
-) -> RateLimitTicket:
+def _enforce(limiter: SlidingWindowRateLimiter | None, key: str, limit: int) -> RateLimitTicket:
     if limiter is None:
         return RateLimitTicket(limiter=None, key=key)
     retry_after = limiter.check(key, limit=limit, window_seconds=_WINDOW_SECONDS)

@@ -1,4 +1,5 @@
 """Tests du limiteur de débit (unitaire) et de son application sur les routes."""
+
 import uuid
 
 import pytest
@@ -21,6 +22,7 @@ _KEY = "test-secret-key-32-bytes-minimum-ok"
 
 
 # ── Unitaire ──────────────────────────────────────────────────────────────────
+
 
 def test_limiter_accepts_until_limit_then_rejects() -> None:
     now = [100.0]
@@ -59,6 +61,7 @@ def test_ticket_without_limiter_is_noop() -> None:
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
+
 
 class _RejectingAuthService:
     async def login(self, username: str, password: str) -> str:

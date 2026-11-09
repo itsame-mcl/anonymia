@@ -4,6 +4,7 @@ Utilise httpx.AsyncClient avec l'app FastAPI sans lifespan (pas de BDD).
 Le FakeUserRepository remplace PostgresUserRepository via dependency_overrides,
 ce qui permet de tester la présentation sans infra.
 """
+
 import uuid
 from datetime import UTC, datetime
 
@@ -78,13 +79,12 @@ def test_app(fake_repo: FakeUserRepository):  # type: ignore[no-untyped-def]
 
 @pytest.fixture
 async def client(test_app) -> AsyncClient:  # type: ignore[no-untyped-def]
-    async with AsyncClient(
-        transport=ASGITransport(app=test_app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=test_app), base_url="http://test") as ac:
         yield ac
 
 
 # ── POST /auth/register ───────────────────────────────────────────────────────
+
 
 async def test_register_returns_201_with_user_info(client: AsyncClient) -> None:
     response = await client.post(
@@ -97,9 +97,7 @@ async def test_register_returns_201_with_user_info(client: AsyncClient) -> None:
 
 
 async def test_register_duplicate_returns_409(client: AsyncClient) -> None:
-    await client.post(
-        "/auth/register", json={"username": "alice", "password": "motdepasse123"}
-    )
+    await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
     response = await client.post(
         "/auth/register", json={"username": "alice", "password": "autremdp1"}
     )
@@ -119,6 +117,7 @@ async def test_register_empty_username_returns_422(client: AsyncClient) -> None:
 
 
 # ── POST /auth/token ──────────────────────────────────────────────────────────
+
 
 async def test_login_returns_token(client: AsyncClient) -> None:
     await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
@@ -151,6 +150,7 @@ async def test_login_unknown_user_returns_401(client: AsyncClient) -> None:
 
 # ── GET /auth/me ──────────────────────────────────────────────────────────────
 
+
 async def test_me_returns_current_user(client: AsyncClient) -> None:
     await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
     login = await client.post(
@@ -178,12 +178,16 @@ async def test_me_with_invalid_token_returns_401(client: AsyncClient) -> None:
 
 # ── Durcissement (E1, E4, M6) ────────────────────────────────────────────────
 
+
 async def test_register_closed_by_default(fake_repo: FakeUserRepository) -> None:
     app = create_app(lifespan=False)
     app.dependency_overrides[get_settings] = lambda: Settings(secret_key=_TEST_SECRET)
     app.dependency_overrides[get_app_settings_service] = lambda: _FakeAppSettings(False)
     app.dependency_overrides[get_auth_service] = lambda: AuthService(
-        repo=fake_repo, secret_key=_TEST_SECRET, algorithm="HS256", token_expire_minutes=60,
+        repo=fake_repo,
+        secret_key=_TEST_SECRET,
+        algorithm="HS256",
+        token_expire_minutes=60,
     )
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post(
@@ -217,13 +221,12 @@ async def test_register_password_over_72_bytes_multibyte_returns_422(client: Asy
 
 async def test_login_password_over_72_bytes_returns_401_not_500(client: AsyncClient) -> None:
     await client.post("/auth/register", json={"username": "alice", "password": "motdepasse123"})
-    response = await client.post(
-        "/auth/token", data={"username": "alice", "password": "y" * 100}
-    )
+    response = await client.post("/auth/token", data={"username": "alice", "password": "y" * 100})
     assert response.status_code == 401
 
 
 # ── GET /auth/registration ────────────────────────────────────────────────────
+
 
 async def test_registration_status_is_public() -> None:
     for is_open in (True, False):

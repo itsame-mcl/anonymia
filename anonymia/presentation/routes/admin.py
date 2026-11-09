@@ -13,6 +13,7 @@ La suppression déclenche un ON DELETE CASCADE sur audit_entries et
 user_preferences : les logs d'audit de l'utilisateur sont effacés avec
 le compte, conformément au droit à l'effacement (RGPD art. 17).
 """
+
 from typing import Annotated
 from uuid import UUID
 

@@ -17,11 +17,7 @@ if sys.platform == "win32":
             config: pytest.Config,
             item: pytest.Item,
         ) -> Mapping[str, Any]:
-            return {
-                "selector": lambda: asyncio.SelectorEventLoop(
-                    selectors.SelectSelector()
-                )
-            }
+            return {"selector": lambda: asyncio.SelectorEventLoop(selectors.SelectSelector())}
 
     def pytest_configure(config: pytest.Config) -> None:
         config.pluginmanager.register(_SelectorLoopPlugin(), "selector_loop")

@@ -1,4 +1,5 @@
 """Tests unitaires du LLMProviderClient (SDK openai mocké, aucun réseau)."""
+
 import logging
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -19,8 +20,12 @@ def _response(content: str, prompt_tokens: int = 10, completion_tokens: int = 5)
 @pytest.fixture
 def client() -> LLMProviderClient:
     c = LLMProviderClient(
-        base_url="http://llm.test/v1", api_key="k", model="m",
-        timeout_seconds=7.0, max_retries=0, max_output_tokens=1000,
+        base_url="http://llm.test/v1",
+        api_key="k",
+        model="m",
+        timeout_seconds=7.0,
+        max_retries=0,
+        max_output_tokens=1000,
     )
     c._client.chat.completions.create = AsyncMock(return_value=_response('{"spans": []}'))
     return c
@@ -28,8 +33,11 @@ def client() -> LLMProviderClient:
 
 async def test_timeout_and_retries_are_applied() -> None:
     c = LLMProviderClient(
-        base_url="http://llm.test/v1", api_key="k", model="m",
-        timeout_seconds=7.0, max_retries=0,
+        base_url="http://llm.test/v1",
+        api_key="k",
+        model="m",
+        timeout_seconds=7.0,
+        max_retries=0,
     )
     assert c._client.max_retries == 0
     assert c._client.timeout == 7.0

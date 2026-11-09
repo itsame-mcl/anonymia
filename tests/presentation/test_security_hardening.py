@@ -1,4 +1,5 @@
 """Tests transverses : en-têtes de sécurité, documentation, utilisateur vérifié."""
+
 import uuid
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
@@ -45,9 +46,13 @@ async def test_api_docs_exposed_when_enabled(monkeypatch: pytest.MonkeyPatch) ->
 
 # ── get_verified_user : révocation immédiate ──────────────────────────────────
 
+
 def _db_user(user_id: uuid.UUID, role: UserRole, is_active: bool) -> User:
     return User(
-        id=user_id, username="alice", role=role, created_at=datetime.now(UTC),
+        id=user_id,
+        username="alice",
+        role=role,
+        created_at=datetime.now(UTC),
         is_active=is_active,
     )
 

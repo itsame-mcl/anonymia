@@ -90,6 +90,7 @@ _PATTERN_LICENSE_PLATE = re.compile(
 
 # ── Validation algorithmique du NIR ─────────────────────────────────────────
 
+
 def _validate_nir(raw: str) -> bool:
     """Valide la clé de contrôle d'un NIR selon la méthode INSEE (modulo 97).
 
@@ -113,6 +114,7 @@ def _validate_nir(raw: str) -> bool:
 
 
 # ── Règle de détection ───────────────────────────────────────────────────────
+
 
 @dataclass(frozen=True, slots=True)
 class _Rule:

@@ -1,4 +1,5 @@
 """Interface du dépôt des réglages applicatifs modifiables à chaud."""
+
 from typing import Protocol, runtime_checkable
 from uuid import UUID
 

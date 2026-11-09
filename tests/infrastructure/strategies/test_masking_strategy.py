@@ -3,6 +3,7 @@
 Illustre la stratégie de remplacement de droite à gauche : chaque span est
 remplacé par [TYPE_N] sans que les offsets des spans précédents soient altérés.
 """
+
 import hashlib
 
 from anonymia.infrastructure.strategies.masking_strategy import MaskingStrategy
@@ -22,6 +23,7 @@ def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
 
 # ── Cas de base ───────────────────────────────────────────────────────────────
 
+
 async def test_masking_no_spans_returns_original_content() -> None:
     strategy = MaskingStrategy()
     content = "Aucune donnée personnelle ici."
@@ -36,6 +38,7 @@ def test_masking_name() -> None:
 
 
 # ── Remplacement ──────────────────────────────────────────────────────────────
+
 
 async def test_masking_single_email() -> None:
     strategy = MaskingStrategy()
@@ -87,6 +90,7 @@ async def test_masking_preserves_text_outside_spans() -> None:
 
 # ── source_id (SHA-256) ───────────────────────────────────────────────────────
 
+
 async def test_masking_source_id_is_sha256_of_original_content() -> None:
     """Le source_id est le hash du contenu *source*, pas du contenu masqué."""
     strategy = MaskingStrategy()
@@ -107,6 +111,7 @@ async def test_masking_source_id_same_when_no_spans() -> None:
 
 
 # ── Cohérence des offsets (remplacement droite → gauche) ──────────────────────
+
 
 async def test_masking_unknown_span_not_anonymized() -> None:
     """UNKNOWN (ex : entité MISC spaCy) reste dans le texte source non modifié."""

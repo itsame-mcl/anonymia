@@ -2,6 +2,7 @@
 
 Vérifie le contrôle d'accès (superviseur only) et la délégation au service.
 """
+
 import uuid
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
@@ -35,15 +36,11 @@ def _entry(username: str = "alice") -> AuditEntry:
 
 
 def _supervisor() -> CurrentUser:
-    return CurrentUser(
-        user_id=uuid.uuid4(), username="sup", role=UserRole.SUPERVISOR
-    )
+    return CurrentUser(user_id=uuid.uuid4(), username="sup", role=UserRole.SUPERVISOR)
 
 
 def _regular_user() -> CurrentUser:
-    return CurrentUser(
-        user_id=uuid.uuid4(), username="alice", role=UserRole.USER
-    )
+    return CurrentUser(user_id=uuid.uuid4(), username="alice", role=UserRole.USER)
 
 
 @pytest.fixture
@@ -73,19 +70,16 @@ async def supervisor_client(app_as_supervisor) -> AsyncClient:  # type: ignore[n
 
 @pytest.fixture
 async def user_client(app_as_user) -> AsyncClient:  # type: ignore[no-untyped-def]
-    async with AsyncClient(
-        transport=ASGITransport(app=app_as_user), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app_as_user), base_url="http://test") as ac:
         yield ac
 
 
 # ── Contrôle d'accès ──────────────────────────────────────────────────────────
 
+
 async def test_audit_requires_auth() -> None:
     app = create_app(lifespan=False)
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.get("/audit")
     assert response.status_code == 401
 
@@ -96,6 +90,7 @@ async def test_audit_forbidden_for_regular_user(user_client: AsyncClient) -> Non
 
 
 # ── Fonctionnement nominal ─────────────────────────────────────────────────────
+
 
 async def test_audit_returns_entries_for_supervisor(
     app_as_supervisor, supervisor_client: AsyncClient
@@ -143,6 +138,7 @@ async def test_audit_empty_list_returns_200(
 
 
 # ── Pagination (M3) ──────────────────────────────────────────────────────────
+
 
 async def test_audit_page_size_above_max_returns_422(
     app_as_supervisor, supervisor_client: AsyncClient

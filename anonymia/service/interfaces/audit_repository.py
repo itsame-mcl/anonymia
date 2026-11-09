@@ -1,4 +1,5 @@
 """Interface du dépôt d'audit."""
+
 from datetime import datetime
 from typing import Protocol, runtime_checkable
 

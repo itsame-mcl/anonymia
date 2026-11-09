@@ -70,9 +70,7 @@ class OutputVerifier:
                 continue
             seen_texts.add(key)
 
-            pii_type = (
-                PIIType(type_str) if type_str in PIIType.__members__ else PIIType.UNKNOWN
-            )
+            pii_type = PIIType(type_str) if type_str in PIIType.__members__ else PIIType.UNKNOWN
 
             raw_conf = item.get("confidence")
             if isinstance(raw_conf, (int, float)) and not isinstance(raw_conf, bool):

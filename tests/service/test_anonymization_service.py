@@ -5,6 +5,7 @@ détection à DetectionService et l'anonymisation à AnonymizationStrategy,
 tous deux mockés ici. L'AuditRepository est fakéé pour vérifier que le
 service journalise effectivement chaque traitement.
 """
+
 import uuid
 from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock
@@ -19,8 +20,12 @@ from anonymia.service.exceptions import PersistenceError
 
 def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
     return PIISpan(
-        type=pii_type, start=start, end=end, text=text,
-        confidence=1.0, detector_name="mock",
+        type=pii_type,
+        start=start,
+        end=end,
+        text=text,
+        confidence=1.0,
+        detector_name="mock",
     )
 
 
@@ -69,7 +74,9 @@ def _make_service(
 async def test_anonymize_calls_detect_then_strategy() -> None:
     span = _span(PIIType.EMAIL, 0, 10, "a@test.com")
     doc = AnonymizedDocument(
-        source_id="abc123", content="[EMAIL_1]", strategy="masking",
+        source_id="abc123",
+        content="[EMAIL_1]",
+        strategy="masking",
         pii_count={PIIType.EMAIL: 1},
     )
     svc, _ = _make_service([span], doc)
@@ -86,7 +93,9 @@ async def test_anonymize_calls_detect_then_strategy() -> None:
 
 async def test_anonymize_logs_audit_entry() -> None:
     doc = AnonymizedDocument(
-        source_id="abc123", content="[EMAIL_1]", strategy="masking",
+        source_id="abc123",
+        content="[EMAIL_1]",
+        strategy="masking",
         pii_count={PIIType.EMAIL: 1},
     )
     svc, repo = _make_service([_span(PIIType.EMAIL, 0, 10, "a@test.com")], doc)
@@ -123,7 +132,9 @@ async def test_anonymize_source_hash_comes_from_doc_source_id() -> None:
 
 async def test_anonymize_returns_strategy_result() -> None:
     doc = AnonymizedDocument(
-        source_id="deadbeef", content="[NIR_1]", strategy="masking",
+        source_id="deadbeef",
+        content="[NIR_1]",
+        strategy="masking",
         pii_count={PIIType.NIR: 1},
     )
     svc, _ = _make_service([_span(PIIType.NIR, 0, 15, "185067505600132")], doc)

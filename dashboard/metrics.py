@@ -40,12 +40,14 @@ def resolve_annotations(text: str, rows: list[dict]) -> list[dict]:
         if not ann_text or not pii_type:
             continue
         for m in re.finditer(re.escape(ann_text), text):
-            spans.append({
-                "start": m.start(),
-                "end": m.end(),
-                "text": ann_text,
-                "type": pii_type,
-            })
+            spans.append(
+                {
+                    "start": m.start(),
+                    "end": m.end(),
+                    "text": ann_text,
+                    "type": pii_type,
+                }
+            )
     return spans
 
 

@@ -31,9 +31,7 @@ def app_as_user():  # type: ignore[no-untyped-def]
 
 @pytest.fixture
 async def user_client(app_as_user) -> AsyncClient:  # type: ignore[no-untyped-def]
-    async with AsyncClient(
-        transport=ASGITransport(app=app_as_user), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app_as_user), base_url="http://test") as ac:
         yield ac
 
 
@@ -65,9 +63,7 @@ async def test_get_preferences_returns_defaults_when_not_set(
     assert data["default_detectors"] is None
 
 
-async def test_get_preferences_returns_saved_values(
-    app_as_user, user_client: AsyncClient
-) -> None:
+async def test_get_preferences_returns_saved_values(app_as_user, user_client: AsyncClient) -> None:
     cur = _user()
     app_as_user.dependency_overrides[get_current_user] = lambda: cur
 

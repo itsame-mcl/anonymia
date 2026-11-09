@@ -14,6 +14,7 @@ Modèle de menace, en deux volets :
    texte hors PII doit être conservé, et les mots nouveaux ne doivent pas
    excéder ce qu'exigent les pseudonymes.
 """
+
 import logging
 import re
 from collections import Counter
@@ -89,9 +90,7 @@ class LLMAnonymizationVerifier:
         """
         if not raw_output or not raw_output.strip():
             logger.warning("llm_anon_verif_empty_output")
-            return AnonymizationVerification(
-                is_valid=False, anonymized="", reason="empty_output"
-            )
+            return AnonymizationVerification(is_valid=False, anonymized="", reason="empty_output")
 
         ratio = len(raw_output) / max(len(source), 1)
         if ratio < self._MIN_RATIO or ratio > self._MAX_RATIO:
@@ -104,7 +103,9 @@ class LLMAnonymizationVerifier:
                 },
             )
             return AnonymizationVerification(
-                is_valid=False, anonymized=raw_output, length_ratio=ratio,
+                is_valid=False,
+                anonymized=raw_output,
+                length_ratio=ratio,
                 reason="length_anomaly",
             )
 
@@ -112,17 +113,17 @@ class LLMAnonymizationVerifier:
         preserved_ratio, missing_tokens, novel_tokens, pii_tokens = self._similarity(
             source, raw_output, spans
         )
-        if (
-            preserved_ratio < self.MIN_PRESERVED_RATIO
-            and missing_tokens > self.NOVELTY_ALLOWANCE
-        ):
+        if preserved_ratio < self.MIN_PRESERVED_RATIO and missing_tokens > self.NOVELTY_ALLOWANCE:
             logger.warning(
                 "llm_anon_verif_text_not_preserved",
                 extra={"preserved_ratio": round(preserved_ratio, 2)},
             )
             return AnonymizationVerification(
-                is_valid=False, anonymized=raw_output, length_ratio=ratio,
-                preserved_ratio=preserved_ratio, novel_tokens=novel_tokens,
+                is_valid=False,
+                anonymized=raw_output,
+                length_ratio=ratio,
+                preserved_ratio=preserved_ratio,
+                novel_tokens=novel_tokens,
                 reason="text_not_preserved",
             )
         novelty_budget = self.NOVELTY_ALLOWANCE + self.NOVELTY_FACTOR * pii_tokens
@@ -132,8 +133,11 @@ class LLMAnonymizationVerifier:
                 extra={"novel_tokens": novel_tokens, "budget": novelty_budget},
             )
             return AnonymizationVerification(
-                is_valid=False, anonymized=raw_output, length_ratio=ratio,
-                preserved_ratio=preserved_ratio, novel_tokens=novel_tokens,
+                is_valid=False,
+                anonymized=raw_output,
+                length_ratio=ratio,
+                preserved_ratio=preserved_ratio,
+                novel_tokens=novel_tokens,
                 reason="unexpected_generation",
             )
 
@@ -160,9 +164,7 @@ class LLMAnonymizationVerifier:
         )
 
     @staticmethod
-    def _similarity(
-        source: str, output: str, spans: list[PIISpan]
-    ) -> tuple[float, int, int, int]:
+    def _similarity(source: str, output: str, spans: list[PIISpan]) -> tuple[float, int, int, int]:
         """Retourne (part des mots hors PII conservés, mots hors PII manquants,
         mots nouveaux, mots de PII).
 
@@ -182,9 +184,7 @@ class LLMAnonymizationVerifier:
             else:
                 source_outside[token] += 1
 
-        output_tokens: Counter[str] = Counter(
-            m.group().lower() for m in _TOKEN_RE.finditer(output)
-        )
+        output_tokens: Counter[str] = Counter(m.group().lower() for m in _TOKEN_RE.finditer(output))
 
         outside_total = sum(source_outside.values())
         preserved = sum(min(n, output_tokens[t]) for t, n in source_outside.items())

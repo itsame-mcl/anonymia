@@ -76,9 +76,7 @@ def app_as_user():  # type: ignore[no-untyped-def]
 
 @pytest.fixture
 async def admin_client(app_as_admin) -> AsyncClient:  # type: ignore[no-untyped-def]
-    async with AsyncClient(
-        transport=ASGITransport(app=app_as_admin), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app_as_admin), base_url="http://test") as ac:
         yield ac
 
 
@@ -101,9 +99,7 @@ async def test_list_users_forbidden_for_supervisor(app_as_supervisor) -> None:
 
 
 async def test_list_users_forbidden_for_user(app_as_user) -> None:
-    async with AsyncClient(
-        transport=ASGITransport(app=app_as_user), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app_as_user), base_url="http://test") as ac:
         resp = await ac.get("/admin/users")
     assert resp.status_code == 403
 
@@ -169,9 +165,7 @@ async def test_update_user_role(app_as_admin, admin_client: AsyncClient) -> None
     fake_repo.update.return_value = updated
     app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
 
-    resp = await admin_client.patch(
-        f"/admin/users/{target_id}", json={"role": "supervisor"}
-    )
+    resp = await admin_client.patch(f"/admin/users/{target_id}", json={"role": "supervisor"})
 
     assert resp.status_code == 200
     assert resp.json()["role"] == "supervisor"
@@ -183,9 +177,7 @@ async def test_update_user_404(app_as_admin, admin_client: AsyncClient) -> None:
     fake_repo.update.return_value = None
     app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
 
-    resp = await admin_client.patch(
-        f"/admin/users/{missing_id}", json={"is_active": False}
-    )
+    resp = await admin_client.patch(f"/admin/users/{missing_id}", json={"is_active": False})
 
     assert resp.status_code == 404
 
@@ -197,9 +189,7 @@ async def test_update_self_returns_422(app_as_admin, admin_client: AsyncClient) 
     app_as_admin.dependency_overrides[require_admin] = lambda: admin_cur
     app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
 
-    resp = await admin_client.patch(
-        f"/admin/users/{admin_cur.user_id}", json={"role": "user"}
-    )
+    resp = await admin_client.patch(f"/admin/users/{admin_cur.user_id}", json={"role": "user"})
 
     assert resp.status_code == 422
 

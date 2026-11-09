@@ -3,6 +3,7 @@
 Utilise httpx.AsyncClient avec dependency_overrides pour court-circuiter la
 BDD et les détecteurs réels. Les services sont remplacés par des fakes simples.
 """
+
 import uuid
 from collections.abc import AsyncGenerator
 from unittest.mock import AsyncMock
@@ -26,8 +27,12 @@ from anonymia.service.entities.user import CurrentUser, UserRole
 
 def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
     return PIISpan(
-        type=pii_type, start=start, end=end, text=text,
-        confidence=0.99, detector_name="regex",
+        type=pii_type,
+        start=start,
+        end=end,
+        text=text,
+        confidence=0.99,
+        detector_name="regex",
     )
 
 
@@ -50,13 +55,12 @@ def test_app():  # type: ignore[no-untyped-def]
 
 @pytest.fixture
 async def client(test_app) -> AsyncClient:  # type: ignore[no-untyped-def]
-    async with AsyncClient(
-        transport=ASGITransport(app=test_app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=test_app), base_url="http://test") as ac:
         yield ac
 
 
 # ── POST /detect ──────────────────────────────────────────────────────────────
+
 
 async def test_detect_returns_spans(test_app, client: AsyncClient) -> None:
     email_span = _span(PIIType.EMAIL, 7, 22, "alice@example.fr")
@@ -92,14 +96,13 @@ async def test_detect_empty_content_returns_422(client: AsyncClient) -> None:
 
 async def test_detect_requires_auth() -> None:
     app = create_app(lifespan=False)
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/detect", json={"content": "texte"})
     assert response.status_code == 401
 
 
 # ── POST /anonymize ───────────────────────────────────────────────────────────
+
 
 async def test_anonymize_returns_document(test_app, client: AsyncClient) -> None:
     doc = AnonymizedDocument(
@@ -124,7 +127,9 @@ async def test_anonymize_returns_document(test_app, client: AsyncClient) -> None
 async def test_anonymize_no_pii(test_app, client: AsyncClient) -> None:
     content = "Texte sans données personnelles."
     doc = AnonymizedDocument(
-        source_id="deadbeef", content=content, strategy="masking",
+        source_id="deadbeef",
+        content=content,
+        strategy="masking",
     )
     fake_anon = AsyncMock()
     fake_anon.anonymize.return_value = doc
@@ -145,14 +150,13 @@ async def test_anonymize_empty_content_returns_422(client: AsyncClient) -> None:
 async def test_anonymize_requires_auth() -> None:
     app = create_app(lifespan=False)
     app.dependency_overrides[get_db_conn] = _fake_db_conn
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/anonymize", json={"content": "texte"})
     assert response.status_code == 401
 
 
 # ── Borne de taille du contenu (C3) ──────────────────────────────────────────
+
 
 async def test_detect_content_over_limit_returns_422(client: AsyncClient) -> None:
     from anonymia.presentation.schemas.detection import MAX_CONTENT_CHARS

@@ -1,4 +1,5 @@
 """Utilitaires de connexion et d'initialisation du schéma Postgres."""
+
 import logging
 import uuid
 from pathlib import Path
@@ -44,9 +45,7 @@ async def _bootstrap_from_cli() -> None:
         await conn.close()
 
 
-async def bootstrap_admin(
-    conn: AsyncConnection[Any], username: str, password: str
-) -> None:
+async def bootstrap_admin(conn: AsyncConnection[Any], username: str, password: str) -> None:
     """Crée un utilisateur admin si le nom d'utilisateur n'existe pas encore.
 
     Idempotent : ON CONFLICT DO NOTHING garantit la sécurité en cas de redémarrage.

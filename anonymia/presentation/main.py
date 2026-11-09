@@ -69,9 +69,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             app.state.spacy_model = spacy.load("fr_core_news_lg")
             logger.info("Modèle spaCy fr_core_news_lg chargé.")
         except (ImportError, OSError) as exc:
-            logger.warning(
-                "spaCy indisponible (%s) — mode dégradé sans détecteur NER.", exc
-            )
+            logger.warning("spaCy indisponible (%s) — mode dégradé sans détecteur NER.", exc)
             app.state.spacy_model = None
     else:
         app.state.spacy_model = None

@@ -148,16 +148,16 @@ TOKEN="votre-token-jwt"
 curl -X POST http://localhost:8000/detect \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"content": "Monsieur Pierre Dupont, né le 12 mars 1985, NIR 1 85 03 75 042 123 56."}'
+  -d '{"content": "Monsieur Pierre Dupont, né le 12 mars 1985, NIR 1 85 03 75 042 123 88."}'
 ```
 
 Réponse :
 ```json
 {
   "spans": [
-    {"type": "PERSON", "start": 10, "end": 23, "text": "Pierre Dupont", "confidence": 0.9, "detector_name": "llm"},
-    {"type": "DATE_OF_BIRTH", "start": 29, "end": 46, "text": "12 mars 1985", "confidence": 1.0, "detector_name": "regex"},
-    {"type": "NIR", "start": 53, "end": 72, "text": "1 85 03 75 042 123 56", "confidence": 1.0, "detector_name": "regex"}
+    {"type": "PERSON", "start": 9, "end": 22, "text": "Pierre Dupont", "confidence": 0.9, "detector_name": "llm"},
+    {"type": "DATE_OF_BIRTH", "start": 24, "end": 42, "text": "né le 12 mars 1985", "confidence": 1.0, "detector_name": "regex"},
+    {"type": "NIR", "start": 48, "end": 69, "text": "1 85 03 75 042 123 88", "confidence": 1.0, "detector_name": "regex"}
   ]
 }
 ```
@@ -197,7 +197,7 @@ comprendre le fonctionnement interne — et celui qu'utilise le Playground.
 curl -X POST http://localhost:8000/detect/trace \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"content": "Pierre Dupont, NIR 1 85 03 75 042 123 56.", "strategy": "masking"}'
+  -d '{"content": "Pierre Dupont, NIR 1 85 03 75 042 123 88.", "strategy": "masking"}'
 ```
 
 ---
@@ -242,8 +242,12 @@ Règle de dépendance : présentation → service → persistance. Les implémen
 concrètes (RegexDetector, LLMDetector, SpacyDetector…) sont injectées au
 démarrage via FastAPI.
 
-Détails (composition réelle, tableau des endpoints, modes dégradés) :
-[`docs/architecture.md`](docs/architecture.md).
+Pour aller plus loin :
+
+- [`docs/architecture.md`](docs/architecture.md) — composition réelle, tableau des endpoints, garde-fous, modes dégradés ;
+- [`docs/guide-pedagogique.md`](docs/guide-pedagogique.md) — sujet complet, architecture cible, typologie des PII, annexes techniques ;
+- [`docs/adversarial-prompts.md`](docs/adversarial-prompts.md) — catalogue des prompts adversariaux testés (F5) ;
+- [`docs/llm-position-finding.md`](docs/llm-position-finding.md) — pourquoi le LLM ne calcule pas lui-même les positions des PII.
 
 ---
 

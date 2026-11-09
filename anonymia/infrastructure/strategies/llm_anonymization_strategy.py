@@ -22,6 +22,7 @@ Modèle de menace (différence clé avec F5) :
   supposé sûr à diffuser, ou texte arbitraire généré sur le quota de l'école.
   Conséquences bien plus graves, d'où le blocage sur simple suspicion.
 """
+
 import hashlib
 import logging
 

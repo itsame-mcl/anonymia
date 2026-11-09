@@ -3,6 +3,7 @@
 Le LLMClient est remplacé par un AsyncMock — aucun appel réseau.
 Ces tests vérifient l'orchestration Filter → Prompt → Client → Verifier.
 """
+
 from unittest.mock import AsyncMock
 
 import pytest
@@ -34,9 +35,7 @@ def _make_detector(
 
 async def test_detect_returns_valid_spans() -> None:
     content = "Pierre Dupont habite à Lyon."
-    detector, _ = _make_detector({
-        "spans": [{"text": "Pierre Dupont", "type": "PERSON"}]
-    })
+    detector, _ = _make_detector({"spans": [{"text": "Pierre Dupont", "type": "PERSON"}]})
 
     spans = await detector.detect(content)
 
@@ -85,12 +84,14 @@ async def test_llm_unavailable_propagates_exception() -> None:
 
 async def test_output_verifier_filters_invalid_spans() -> None:
     content = "Pierre Dupont habite Lyon."
-    detector, _ = _make_detector({
-        "spans": [
-            {"text": "Jean Inconnu", "type": "PERSON"},  # absent du contenu → rejeté
-            {"text": "Pierre Dupont", "type": "PERSON"},  # présent → valide
-        ]
-    })
+    detector, _ = _make_detector(
+        {
+            "spans": [
+                {"text": "Jean Inconnu", "type": "PERSON"},  # absent du contenu → rejeté
+                {"text": "Pierre Dupont", "type": "PERSON"},  # présent → valide
+            ]
+        }
+    )
 
     spans = await detector.detect(content)
 

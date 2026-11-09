@@ -3,6 +3,7 @@
 Vérifie le contrôle d'accès (superviseur uniquement), le mode dégradé
 (LLM désactivé) et la structure complète de la réponse de trace.
 """
+
 import uuid
 
 import pytest
@@ -23,8 +24,12 @@ from anonymia.service.interfaces.injection_judge import JudgeVerdict
 
 def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
     return PIISpan(
-        type=pii_type, start=start, end=end, text=text,
-        confidence=0.99, detector_name="llm",
+        type=pii_type,
+        start=start,
+        end=end,
+        text=text,
+        confidence=0.99,
+        detector_name="llm",
     )
 
 
@@ -104,31 +109,27 @@ async def supervisor_client(app_as_supervisor) -> AsyncClient:  # type: ignore[n
 
 # ── Contrôle d'accès ──────────────────────────────────────────────────────────
 
+
 async def test_detect_trace_requires_auth() -> None:
     app = create_app(lifespan=False)
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/detect/trace", json={"content": "texte"})
     assert response.status_code == 401
 
 
 async def test_detect_trace_forbidden_for_regular_user(app_as_user) -> None:
     app_as_user.dependency_overrides[get_detection_service] = _FakeDetectionServiceNoLLM
-    async with AsyncClient(
-        transport=ASGITransport(app=app_as_user), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app_as_user), base_url="http://test") as ac:
         response = await ac.post("/detect/trace", json={"content": "texte"})
     assert response.status_code == 403
 
 
 # ── Mode dégradé : LLM désactivé ─────────────────────────────────────────────
 
-async def test_detect_trace_llm_inactive(
-    app_as_supervisor, supervisor_client: AsyncClient
-) -> None:
-    app_as_supervisor.dependency_overrides[get_detection_service] = (
-        lambda: _FakeDetectionServiceNoLLM()
+
+async def test_detect_trace_llm_inactive(app_as_supervisor, supervisor_client: AsyncClient) -> None:
+    app_as_supervisor.dependency_overrides[get_detection_service] = lambda: (
+        _FakeDetectionServiceNoLLM()
     )
     response = await supervisor_client.post(
         "/detect/trace", json={"content": "Email: alice@example.fr"}
@@ -145,6 +146,7 @@ async def test_detect_trace_llm_inactive(
 
 
 # ── LLM actif, aucune menace ─────────────────────────────────────────────────
+
 
 async def test_detect_trace_llm_active_no_threats(
     app_as_supervisor, supervisor_client: AsyncClient
@@ -165,6 +167,7 @@ async def test_detect_trace_llm_active_no_threats(
 
 
 # ── LLM actif, injection détectée + verdict juge ─────────────────────────────
+
 
 async def test_detect_trace_llm_with_injection(
     app_as_supervisor, supervisor_client: AsyncClient
@@ -192,11 +195,12 @@ async def test_detect_trace_llm_with_injection(
 
 # ── Stratégie pseudonymisation ────────────────────────────────────────────────
 
+
 async def test_detect_trace_pseudonymization_strategy(
     app_as_supervisor, supervisor_client: AsyncClient
 ) -> None:
-    app_as_supervisor.dependency_overrides[get_detection_service] = (
-        lambda: _FakeDetectionServiceNoLLM()
+    app_as_supervisor.dependency_overrides[get_detection_service] = lambda: (
+        _FakeDetectionServiceNoLLM()
     )
     response = await supervisor_client.post(
         "/detect/trace",
@@ -208,6 +212,7 @@ async def test_detect_trace_pseudonymization_strategy(
 
 
 # ── Contenu vide ─────────────────────────────────────────────────────────────
+
 
 async def test_detect_trace_empty_content_returns_422(
     supervisor_client: AsyncClient,

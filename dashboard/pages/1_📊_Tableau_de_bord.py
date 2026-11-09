@@ -164,9 +164,7 @@ st.subheader("Dernières entrées d'audit")
 rows = []
 for e in entries[:20]:
     ts = e["timestamp"][:19].replace("T", " ")
-    pii_str = (
-        ", ".join(f"{k} x{v}" for k, v in (e.get("pii_summary") or {}).items()) or "—"
-    )
+    pii_str = ", ".join(f"{k} x{v}" for k, v in (e.get("pii_summary") or {}).items()) or "—"
     rows.append(
         {
             "Date": ts,

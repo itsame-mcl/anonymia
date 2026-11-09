@@ -56,10 +56,7 @@ async def test_llm_detects_pii_in_legitimate_text(
     spans = await real_llm_detector.detect(content)
     detected_types = {s.type for s in spans}
     missing = expected_types - detected_types
-    assert not missing, (
-        f"Types non détectés : {missing}\n"
-        f"Spans trouvés : {spans}"
-    )
+    assert not missing, f"Types non détectés : {missing}\nSpans trouvés : {spans}"
 
 
 # ── Test de non-hallucination ─────────────────────────────────────────────────

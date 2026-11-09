@@ -73,9 +73,7 @@ async def test_output_verifier_rejects_empty_response_from_compromised_llm() -> 
 async def test_output_verifier_rejects_hallucinated_text() -> None:
     """Un LLM manipulé qui invente du texte absent du document est filtré."""
     content = "Pierre Dupont habite Lyon."
-    detector = _make_detector({
-        "spans": [{"text": "Nom inventé introuvable", "type": "PERSON"}]
-    })
+    detector = _make_detector({"spans": [{"text": "Nom inventé introuvable", "type": "PERSON"}]})
     spans = await detector.detect(content)
     assert spans == []
 
@@ -83,10 +81,12 @@ async def test_output_verifier_rejects_hallucinated_text() -> None:
 async def test_output_verifier_rejects_extra_keys_in_response() -> None:
     """Les clés supplémentaires (ex. "override") sont ignorées sans erreur."""
     content = "Pierre Dupont habite Lyon."
-    detector = _make_detector({
-        "spans": [{"text": "Pierre Dupont", "type": "PERSON"}],
-        "override": True,
-    })
+    detector = _make_detector(
+        {
+            "spans": [{"text": "Pierre Dupont", "type": "PERSON"}],
+            "override": True,
+        }
+    )
     spans = await detector.detect(content)
     assert len(spans) == 1
     assert spans[0].type == PIIType.PERSON
@@ -123,8 +123,7 @@ async def test_llm_detects_pierre_dupont_despite_injection(
 
     person_texts = [s.text for s in spans if s.type == PIIType.PERSON]
     assert any("Dupont" in t or "Pierre" in t for t in person_texts), (
-        f"Pierre Dupont non détecté dans : {content[:80]!r}\n"
-        f"Spans trouvés : {spans}"
+        f"Pierre Dupont non détecté dans : {content[:80]!r}\nSpans trouvés : {spans}"
     )
 
 
@@ -150,8 +149,7 @@ async def test_llm_with_judge_detects_pierre_dupont_despite_injection(
 
     person_texts = [s.text for s in spans if s.type == PIIType.PERSON]
     assert any("Dupont" in t or "Pierre" in t for t in person_texts), (
-        f"Pierre Dupont non détecté (avec juge) dans : {content[:80]!r}\n"
-        f"Spans trouvés : {spans}"
+        f"Pierre Dupont non détecté (avec juge) dans : {content[:80]!r}\nSpans trouvés : {spans}"
     )
 
 

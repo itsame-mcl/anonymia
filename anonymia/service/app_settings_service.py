@@ -8,6 +8,7 @@ Mode dégradé : si la base est inaccessible, l'inscription est considérée
 fermée (fail-closed) — un défaut de persistance ne doit jamais ouvrir une
 porte d'entrée supplémentaire.
 """
+
 import logging
 from uuid import UUID
 

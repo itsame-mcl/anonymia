@@ -1,4 +1,5 @@
 """Entité du domaine représentant une entrée de journal d'audit."""
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID

@@ -1,4 +1,5 @@
 """Tests unitaires de AuditService."""
+
 import uuid
 from datetime import UTC, datetime
 
@@ -41,10 +42,7 @@ class FakeAuditRepository:
         limit: int = 100,
         offset: int = 0,
     ) -> list[AuditEntry]:
-        matching = [
-            e for e in self._entries
-            if (username is None or e.username == username)
-        ]
+        matching = [e for e in self._entries if (username is None or e.username == username)]
         return matching[offset : offset + limit]
 
 

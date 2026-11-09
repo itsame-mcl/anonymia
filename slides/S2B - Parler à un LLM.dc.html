@@ -257,10 +257,10 @@
       <div style="background: #10222e; color: #d5e3ec; padding: 44px 48px; font-family: 'IBM Plex Mono', monospace; font-size: 27px; line-height: 1.8;">
         <div style="color: #7da7bf;"># .env — cible SSPCloud</div>
         <div><span style="color: #9fd0e8;">LLM_BASE_URL</span>=https://llm.lab.sspcloud.fr/api</div>
-        <div><span style="color: #9fd0e8;">SSPCLOUD_API_KEY</span>=&lt;clé personnelle&gt;</div>
+        <div><span style="color: #9fd0e8;">LLM_API_KEY</span>=&lt;clé personnelle&gt;</div>
         <div style="margin-top: 34px; color: #7da7bf;"># .env — cible Ollama local</div>
         <div><span style="color: #9fd0e8;">LLM_BASE_URL</span>=http://localhost:11434/v1</div>
-        <div><span style="color: #9fd0e8;">SSPCLOUD_API_KEY</span>=ollama</div>
+        <div><span style="color: #9fd0e8;">LLM_API_KEY</span>=ollama</div>
       </div>
       <div style="display: flex; flex-direction: column; gap: 26px;">
         <div style="background: white; border: 1px solid var(--line); padding: 34px 40px;">
@@ -295,7 +295,7 @@
 <div><span style="color: #c792ea;">import</span> os, json</div>
 <div style="margin-top: 14px;">client = AsyncOpenAI(</div>
 <div>&nbsp;&nbsp;&nbsp;&nbsp;base_url=os.environ[<span style="color: #ffd48a;">"LLM_BASE_URL"</span>],</div>
-<div>&nbsp;&nbsp;&nbsp;&nbsp;api_key=os.environ[<span style="color: #ffd48a;">"SSPCLOUD_API_KEY"</span>],</div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;api_key=os.environ[<span style="color: #ffd48a;">"LLM_API_KEY"</span>],</div>
 <div>)</div>
 <div style="margin-top: 14px;"><span style="color: #c792ea;">async def</span> <span style="color: #82aaff;">detect_pii</span>(document: str) -&gt; list:</div>
 <div>&nbsp;&nbsp;&nbsp;&nbsp;response = <span style="color: #c792ea;">await</span> client.chat.completions.create(</div>

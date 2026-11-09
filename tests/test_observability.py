@@ -1,4 +1,5 @@
 """Tests du formateur JSON et du contexte utilisateur."""
+
 import json
 import logging
 

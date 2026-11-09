@@ -1,4 +1,5 @@
 """Tests unitaires de l'OutputVerifier (schéma text-based)."""
+
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
 from anonymia.service.entities.pii import PIIType
 
@@ -146,16 +147,18 @@ def test_duplicate_text_type_processed_once() -> None:
 
 def test_accented_text_found_correctly() -> None:
     content = "M. Gontrand Théodule, né le 12/05/1987 à Cherbourg."
-    raw = {"spans": [
-        {"text": "Gontrand Théodule", "type": "PERSON"},
-        {"text": "12/05/1987", "type": "DATE_OF_BIRTH"},
-        {"text": "Cherbourg", "type": "LOCATION"},
-    ]}
+    raw = {
+        "spans": [
+            {"text": "Gontrand Théodule", "type": "PERSON"},
+            {"text": "12/05/1987", "type": "DATE_OF_BIRTH"},
+            {"text": "Cherbourg", "type": "LOCATION"},
+        ]
+    }
     spans = _ov().verify(raw, content)
     assert len(spans) == 3
     assert spans[0].text == "Gontrand Théodule"
-    assert content[spans[0].start:spans[0].end] == "Gontrand Théodule"
+    assert content[spans[0].start : spans[0].end] == "Gontrand Théodule"
     assert spans[1].text == "12/05/1987"
-    assert content[spans[1].start:spans[1].end] == "12/05/1987"
+    assert content[spans[1].start : spans[1].end] == "12/05/1987"
     assert spans[2].text == "Cherbourg"
-    assert content[spans[2].start:spans[2].end] == "Cherbourg"
+    assert content[spans[2].start : spans[2].end] == "Cherbourg"

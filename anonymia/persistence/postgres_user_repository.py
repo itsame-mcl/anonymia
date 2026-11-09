@@ -82,9 +82,7 @@ class PostgresUserRepository:
         """Retourne tous les utilisateurs, triés par date de création."""
         try:
             async with self._conn.cursor(row_factory=dict_row) as cur:
-                await cur.execute(
-                    f"SELECT {_SELECT_COLS} FROM users ORDER BY created_at ASC"
-                )
+                await cur.execute(f"SELECT {_SELECT_COLS} FROM users ORDER BY created_at ASC")
                 rows = await cur.fetchall()
         except psycopg.Error as exc:
             raise PersistenceError("Erreur lors de la liste des utilisateurs") from exc
@@ -137,9 +135,7 @@ class PostgresUserRepository:
         """Retourne l'utilisateur par identifiant (actif ou non), ou None."""
         try:
             async with self._conn.cursor(row_factory=dict_row) as cur:
-                await cur.execute(
-                    f"SELECT {_SELECT_COLS} FROM users WHERE id = %s", (user_id,)
-                )
+                await cur.execute(f"SELECT {_SELECT_COLS} FROM users WHERE id = %s", (user_id,))
                 row = await cur.fetchone()
         except psycopg.Error as exc:
             raise PersistenceError("Erreur lors de la recherche de l'utilisateur") from exc

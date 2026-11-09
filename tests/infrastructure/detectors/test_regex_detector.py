@@ -16,6 +16,7 @@ from anonymia.service.entities.pii import PIIType
 
 # ── Fixture ──────────────────────────────────────────────────────────────────
 
+
 @pytest.fixture
 def detector() -> RegexDetector:
     return RegexDetector()
@@ -23,17 +24,19 @@ def detector() -> RegexDetector:
 
 # ── Utilitaire ────────────────────────────────────────────────────────────────
 
+
 def assert_offsets_correct(content: str, spans) -> None:
     """Vérifie que content[start:end] == text pour chaque span."""
     for span in spans:
-        assert content[span.start:span.end] == span.text, (
+        assert content[span.start : span.end] == span.text, (
             f"Offset incorrect pour {span.type}: "
-            f"content[{span.start}:{span.end}]={content[span.start:span.end]!r} "
+            f"content[{span.start}:{span.end}]={content[span.start : span.end]!r} "
             f"!= text={span.text!r}"
         )
 
 
 # ── Cas de base ───────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_detect_returns_empty_on_empty_string(detector):
@@ -52,6 +55,7 @@ async def test_detect_name(detector):
 
 
 # ── EMAIL ─────────────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_email_simple(detector):
@@ -87,14 +91,18 @@ async def test_email_multiple(detector):
 
 # ── PHONE ─────────────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
-@pytest.mark.parametrize("phone", [
-    "06 12 34 56 78",
-    "01 23 45 67 89",
-    "+33 6 12 34 56 78",
-    "+33612345678",
-    "0033 6 12 34 56 78",
-])
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "06 12 34 56 78",
+        "01 23 45 67 89",
+        "+33 6 12 34 56 78",
+        "+33612345678",
+        "0033 6 12 34 56 78",
+    ],
+)
 async def test_phone_formats(detector, phone):
     content = f"Appelez-moi au {phone} si besoin."
     spans = await detector.detect(content)
@@ -114,8 +122,8 @@ async def test_phone_formats(detector, phone):
 NIR_VALID_STD = "1 85 06 75 056 001 32"
 NIR_VALID_2A = "1 90 03 2A 004 001 95"
 NIR_VALID_2B = "2 65 12 2B 789 456 37"
-NIR_INVALID_KEY = "1 85 06 75 056 001 33"   # clé 33 au lieu de 32
-NIR_VALID_NO_SPACES = "185067505600132"       # même NIR, sans séparateurs
+NIR_INVALID_KEY = "1 85 06 75 056 001 33"  # clé 33 au lieu de 32
+NIR_VALID_NO_SPACES = "185067505600132"  # même NIR, sans séparateurs
 
 
 @pytest.mark.asyncio
@@ -172,6 +180,7 @@ async def test_nir_without_spaces(detector):
 
 # ── Validation NIR (tests unitaires purs, sans async) ──────────────────────
 
+
 def test_validate_nir_standard():
     assert _validate_nir(NIR_VALID_STD) is True
 
@@ -198,6 +207,7 @@ def test_validate_nir_no_spaces():
 
 # ── IBAN ──────────────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_iban_with_spaces(detector):
     content = "IBAN : FR76 3000 6000 0112 3456 7890 189."
@@ -220,6 +230,7 @@ async def test_iban_without_spaces(detector):
 
 
 # ── DATE_OF_BIRTH ─────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_date_of_birth_detected(detector):
@@ -255,6 +266,7 @@ async def test_calendar_date_not_detected(detector):
 
 # ── LICENSE_PLATE ─────────────────────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_license_plate_detected(detector):
     content = "Le véhicule immatriculé AB-123-CD était stationné devant l'immeuble."
@@ -277,6 +289,7 @@ async def test_license_plate_case_sensitive(detector):
 
 
 # ── Multi-PII ─────────────────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_multiple_pii_types_in_one_document(detector):
@@ -317,6 +330,7 @@ async def test_detector_name_in_spans(detector):
 
 # ── Robustesse (C3 : pas de backtracking quadratique) ────────────────────────
 
+
 async def test_email_regex_is_linear_on_long_runs(detector: RegexDetector) -> None:
     """100 000 caractères sans « @ » : < 1 s (12 s avant correction)."""
     import time
@@ -342,5 +356,5 @@ async def test_email_still_detected_in_context(detector: RegexDetector, content:
     spans = await detector.detect(content)
     assert [s.type for s in spans] == [PIIType.EMAIL]
     s = spans[0]
-    assert content[s.start:s.end] == s.text
+    assert content[s.start : s.end] == s.text
     assert "@" in s.text

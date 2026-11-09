@@ -1,4 +1,5 @@
 """Tests de la validation des Settings (clé JWT, algorithme)."""
+
 import logging
 
 import pytest

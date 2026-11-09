@@ -3,6 +3,7 @@
 Utilise un FakeUserRepository en mémoire — aucune dépendance externe.
 Illustre comment tester la logique métier d'authentification de façon isolée.
 """
+
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -15,6 +16,7 @@ from anonymia.service.exceptions import AuthenticationError, PersistenceError
 from anonymia.service.interfaces.user_repository import UserRepository
 
 # ── Faux dépôt en mémoire ─────────────────────────────────────────────────────
+
 
 class FakeUserRepository:
     """Implémentation en mémoire du protocole UserRepository."""
@@ -98,6 +100,7 @@ def _service(repo: FakeUserRepository | None = None) -> AuthService:
 
 # ── register ──────────────────────────────────────────────────────────────────
 
+
 async def test_register_creates_user_with_user_role() -> None:
     svc = _service()
     user = await svc.register("alice", "motdepasse123")
@@ -123,6 +126,7 @@ async def test_register_duplicate_raises_authentication_error() -> None:
 
 # ── login ─────────────────────────────────────────────────────────────────────
 
+
 async def test_login_returns_token_string() -> None:
     svc = _service()
     await svc.register("alice", "motdepasse123")
@@ -145,6 +149,7 @@ async def test_login_unknown_user_raises_authentication_error() -> None:
 
 
 # ── decode_token ──────────────────────────────────────────────────────────────
+
 
 async def test_decode_token_returns_current_user() -> None:
     svc = _service()

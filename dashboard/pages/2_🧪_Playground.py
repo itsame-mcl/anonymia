@@ -78,10 +78,17 @@ _DETECTOR_BADGE: dict[str, str] = {
 _STRATEGIES = ["masking", "pseudonymization", "llm_direct"]
 
 PII_TYPES = [
-    "PERSON", "LOCATION", "ORG", "EMAIL", "PHONE",
-    "NIR", "IBAN", "DATE_OF_BIRTH", "LICENSE_PLATE", "ADDRESS_FULL",
+    "PERSON",
+    "LOCATION",
+    "ORG",
+    "EMAIL",
+    "PHONE",
+    "NIR",
+    "IBAN",
+    "DATE_OF_BIRTH",
+    "LICENSE_PLATE",
+    "ADDRESS_FULL",
 ]
-
 
 
 def _strategy_label(s: str) -> str:
@@ -141,9 +148,7 @@ def _highlight_text(content: str, spans: list[dict], raw_spans: list[dict]) -> s
 
     return (
         "<div style='font-family:monospace;line-height:1.8;"
-        "white-space:pre-wrap;padding:0.5rem'>"
-        + "".join(parts)
-        + "</div>"
+        "white-space:pre-wrap;padding:0.5rem'>" + "".join(parts) + "</div>"
     )
 
 
@@ -245,8 +250,7 @@ with col_sec:
     spacy_active: bool = detectors_active.get("spacy", False)
 
     st.markdown(
-        "🔤 **regex** — "
-        + ("✅ actif" if detectors_active.get("regex", True) else "⬜ inactif")
+        "🔤 **regex** — " + ("✅ actif" if detectors_active.get("regex", True) else "⬜ inactif")
     )
     st.markdown("🤖 **LLM** — " + ("✅ actif" if llm_active else "⬜ inactif"))
     st.markdown("🏷️ **spaCy** — " + ("✅ actif" if spacy_active else "⬜ inactif"))
@@ -291,15 +295,12 @@ with col_sec:
             leaks: list[str] = result.get("llm_anon_leaks", [])
             leak_detail = ""
             if leaks:
-                leak_detail = "\n\nPII ayant fui : " + ", ".join(
-                    f"`{t}`" for t in leaks[:5]
-                )
+                leak_detail = "\n\nPII ayant fui : " + ", ".join(f"`{t}`" for t in leaks[:5])
                 if len(leaks) > 5:
                     leak_detail += f" … (+{len(leaks) - 5})"
             st.error(
                 "⚠️ **Fallback déclenché** — vérification oracle a échoué.  \n"
-                "Le masquage regex a été appliqué en substitution."
-                + leak_detail
+                "Le masquage regex a été appliqué en substitution." + leak_detail
             )
         else:
             st.success("✅ Anonymisation LLM validée par l'oracle regex.")
@@ -345,15 +346,17 @@ with col_pii:
                 for s in spans:
                     dets = _overlapping_detectors(s, raw_spans)
                     badges = " ".join(_DETECTOR_BADGE.get(d, "❓") for d in dets)
-                    rows.append({
-                        "Type": s["type"],
-                        "Texte": s["text"],
-                        "Début": s["start"],
-                        "Fin": s["end"],
-                        "Confiance": f"{s['confidence']:.0%}",
-                        "Détecteur (gagnant)": s["detector_name"],
-                        "Votes": badges,
-                    })
+                    rows.append(
+                        {
+                            "Type": s["type"],
+                            "Texte": s["text"],
+                            "Début": s["start"],
+                            "Fin": s["end"],
+                            "Confiance": f"{s['confidence']:.0%}",
+                            "Détecteur (gagnant)": s["detector_name"],
+                            "Votes": badges,
+                        }
+                    )
                 st.dataframe(rows, use_container_width=True, hide_index=True)
 
             with tab_raw:
@@ -445,8 +448,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
 
     if not active_dets:
         st.info(
-            "Aucun span brut disponible — "
-            "les métriques nécessitent au moins un détecteur actif."
+            "Aucun span brut disponible — les métriques nécessitent au moins un détecteur actif."
         )
     else:
         if "pg_n_annotations" not in st.session_state:
@@ -510,7 +512,8 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                 spans_by_det = {
                     d: [
                         {"start": s["start"], "end": s["end"], "type": s["type"], "text": s["text"]}
-                        for s in raw_spans if s.get("detector_name") == d
+                        for s in raw_spans
+                        if s.get("detector_name") == d
                     ]
                     for d in active_dets
                 }
@@ -533,26 +536,28 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                 st.dataframe(summary_rows, use_container_width=True, hide_index=True)
 
                 det_labels = [f"{_DETECTOR_BADGE.get(d, '❓')} {d}" for d in active_dets]
-                fig = go.Figure(data=[
-                    go.Bar(
-                        name="Précision",
-                        x=det_labels,
-                        y=[metrics[d]["precision"] for d in active_dets],
-                        marker_color="#4C78A8",
-                    ),
-                    go.Bar(
-                        name="Rappel",
-                        x=det_labels,
-                        y=[metrics[d]["recall"] for d in active_dets],
-                        marker_color="#F58518",
-                    ),
-                    go.Bar(
-                        name="F1",
-                        x=det_labels,
-                        y=[metrics[d]["f1"] for d in active_dets],
-                        marker_color="#54A24B",
-                    ),
-                ])
+                fig = go.Figure(
+                    data=[
+                        go.Bar(
+                            name="Précision",
+                            x=det_labels,
+                            y=[metrics[d]["precision"] for d in active_dets],
+                            marker_color="#4C78A8",
+                        ),
+                        go.Bar(
+                            name="Rappel",
+                            x=det_labels,
+                            y=[metrics[d]["recall"] for d in active_dets],
+                            marker_color="#F58518",
+                        ),
+                        go.Bar(
+                            name="F1",
+                            x=det_labels,
+                            y=[metrics[d]["f1"] for d in active_dets],
+                            marker_color="#54A24B",
+                        ),
+                    ]
+                )
                 fig.update_layout(
                     barmode="group",
                     yaxis={"tickformat": ".0%", "range": [0, 1.05], "title": "Score"},
@@ -570,20 +575,21 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                             type_rows = []
                             for det_name in active_dets:
                                 type_spans = [
-                                    s for s in spans_by_det[det_name]
-                                    if s["type"] == pii_type
+                                    s for s in spans_by_det[det_name] if s["type"] == pii_type
                                 ]
                                 m = compute_metrics(type_annot, type_spans)
                                 badge = _DETECTOR_BADGE.get(det_name, "❓")
-                                type_rows.append({
-                                    "Détecteur": f"{badge} {det_name}",
-                                    "Attendus": len(type_annot),
-                                    "TP": m["tp"],
-                                    "FP": m["fp"],
-                                    "FN": m["fn"],
-                                    "Rappel": f"{m['recall']:.0%}",
-                                    "Précision": f"{m['precision']:.0%}",
-                                })
+                                type_rows.append(
+                                    {
+                                        "Détecteur": f"{badge} {det_name}",
+                                        "Attendus": len(type_annot),
+                                        "TP": m["tp"],
+                                        "FP": m["fp"],
+                                        "FN": m["fn"],
+                                        "Rappel": f"{m['recall']:.0%}",
+                                        "Précision": f"{m['precision']:.0%}",
+                                    }
+                                )
                             n_occ = len(type_annot)
                             st.markdown(f"**{pii_type}** — {n_occ} occurrence(s) annotée(s)")
                             st.dataframe(type_rows, use_container_width=True, hide_index=True)

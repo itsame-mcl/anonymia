@@ -3,6 +3,7 @@
 GET  /users/preferences — retourne les préférences (valeurs par défaut si non définies).
 PUT  /users/preferences — sauvegarde/met à jour les préférences.
 """
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends

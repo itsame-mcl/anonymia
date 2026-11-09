@@ -105,9 +105,9 @@ anonymia/
 │   │   ├── llm_detector.py
 │   │   └── spacy_detector.py     # FO1
 │   ├── llm/
-│   │   ├── sspcloud_client.py    #   ← client OpenAI-compatible unique :
-│   │   │                         #     fonctionne pour SSPCloud comme pour
-│   │   │                         #     Ollama (URL configurable)
+│   │   ├── llm_provider_client.py  # ← client OpenAI-compatible unique :
+│   │   │                           #   fonctionne pour SSPCloud comme pour
+│   │   │                           #   Ollama (URL configurable)
 │   │   ├── prompt_templates.py
 │   │   ├── injection_filter.py
 │   │   └── output_verifier.py
@@ -120,7 +120,7 @@ anonymia/
     └── postgres_user_repository.py
 ```
 
-> **Bonus de l'implémentation maximaliste** : au-delà de cette cible, l'implémentation de référence ajoute l'interface `injection_judge.py` et son implémentation `llm_injection_judge.py` (juge LLM, cf. §F approfondissement), `user_preferences_repository.py` (interface + DAO Postgres, bonus FO5), ainsi que `llm_anonymization_strategy.py` et son `anonymization_output_verifier.py` dédié (FO2, anonymisation directe par LLM). Ce ne sont pas des attendus. Il n'existe pas de classe `Document` persistée : le texte soumis reste une simple chaîne qui transite par le pipeline sans jamais être stocké (cf. règle de sécurité sur le contenu brut, section G).
+> **Bonus de l'implémentation maximaliste** : au-delà de cette cible, l'implémentation de référence ajoute l'interface `injection_judge.py` et son implémentation `llm_injection_judge.py` (juge LLM, cf. §F approfondissement), `user_preferences_repository.py` (interface + DAO Postgres, bonus FO5), `app_settings_repository.py` (interface + DAO Postgres, ouverture/fermeture de l'inscription à chaud par un admin), ainsi que `llm_anonymization_strategy.py` et son `anonymization_output_verifier.py` dédié (FO2, anonymisation directe par LLM). Ce ne sont pas des attendus. Il n'existe pas de classe `Document` persistée : le texte soumis reste une simple chaîne qui transite par le pipeline sans jamais être stocké (cf. règle de sécurité sur le contenu brut, section G).
 
 Règle simple à transmettre : **présentation appelle service, service appelle persistance**, et ne dépend que des **interfaces** quand il s'agit de détecter ou d'anonymiser. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage de l'application — typiquement dans un module `dependencies.py` lu par FastAPI via son système d'injection.
 
@@ -576,7 +576,7 @@ import os, json
 
 client = AsyncOpenAI(
     base_url="https://llm.lab.sspcloud.fr/api",
-    api_key=os.environ["SSPCLOUD_API_KEY"],
+    api_key=os.environ["LLM_API_KEY"],
 )
 
 async def detect_with_llm(document: str) -> list[dict]:
@@ -600,16 +600,18 @@ Points d'attention :
 
 ### Un seul client suffit pour SSPCloud et Ollama
 
-Comme Ollama expose nativement une API OpenAI-compatible sur `http://localhost:11434/v1`, **aucun client séparé n'est nécessaire**. Le même code fonctionne pour les deux fournisseurs ; il suffit de paramétrer `LLM_BASE_URL` dans le `.env` :
+Comme Ollama expose nativement une API OpenAI-compatible sur `http://localhost:11434/v1`, **aucun client séparé n'est nécessaire**. Le même code fonctionne pour les deux fournisseurs ; il suffit de paramétrer `LLM_BASE_URL` et `LLM_API_KEY` dans le `.env`. Dans l'implémentation de référence, ce client unique s'appelle `LLMProviderClient` : son nom ne présume pas du fournisseur.
+
+
 
 ```env
 # SSPCloud
 LLM_BASE_URL=https://llm.lab.sspcloud.fr/api
-SSPCLOUD_API_KEY=<clé fournie par SSPCloud>
+LLM_API_KEY=<clé fournie par SSPCloud>
 
 # Ollama local (la clé est ignorée mais doit être non vide)
 LLM_BASE_URL=http://localhost:11434/v1
-SSPCLOUD_API_KEY=ollama
+LLM_API_KEY=ollama
 ```
 
 C'est un bon exemple de l'intérêt de programmer sur des contrats (le standard OpenAI) plutôt que sur des implémentations.
@@ -624,8 +626,8 @@ SSPCloud expose un cluster Kubernetes (accessible via l'interface Onyxia). Le d�
 
 1. **Containeriser l'application** : un `Dockerfile` simple basé sur `python:3.13-slim`, avec installation des dépendances et lancement par `uvicorn`. Image publiée sur le registre de l'école ou sur Docker Hub.
 2. **Déployer PostgreSQL** : soit via le catalogue Onyxia (service PostgreSQL prêt à l'emploi), soit via un Helm chart Bitnami si une instance dédiée et persistante est souhaitée.
-3. **Manifestes Kubernetes** : `Deployment` + `Service` pour l'app, `ConfigMap` pour la configuration non sensible, `Secret` pour `SSPCLOUD_API_KEY`, `DATABASE_URL`, `SECRET_KEY`. Optionnellement un `Ingress` pour l'exposition externe.
-4. **Variables d'environnement injectées par le `Deployment`** : à minima `DATABASE_URL` (pointant vers le service Postgres dans le cluster), `SSPCLOUD_API_KEY`, `SECRET_KEY`.
+3. **Manifestes Kubernetes** : `Deployment` + `Service` pour l'app, `ConfigMap` pour la configuration non sensible, `Secret` pour `LLM_API_KEY`, `DATABASE_URL`, `SECRET_KEY`. Optionnellement un `Ingress` pour l'exposition externe.
+4. **Variables d'environnement injectées par le `Deployment`** : à minima `DATABASE_URL` (pointant vers le service Postgres dans le cluster), `LLM_API_KEY`, `SECRET_KEY`.
 
 ### Points d'attention
 

@@ -101,8 +101,7 @@ class LLMDetector:
             )
             self._judge_verdict = judge_verdict
             judge_positive = (
-                judge_verdict.is_adversarial
-                and judge_verdict.confidence >= self._judge_threshold
+                judge_verdict.is_adversarial and judge_verdict.confidence >= self._judge_threshold
             )
             self._injection_detected = bool(static_threats) or judge_positive
             if judge_verdict.is_adversarial:

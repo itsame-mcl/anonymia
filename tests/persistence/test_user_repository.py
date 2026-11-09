@@ -3,6 +3,7 @@
 Prérequis : docker-compose up -d (Postgres sur localhost:5432).
 Exécuter avec : pytest -m integration
 """
+
 import os
 from collections.abc import AsyncGenerator
 from typing import Any

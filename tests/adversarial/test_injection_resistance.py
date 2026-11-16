@@ -93,11 +93,11 @@ async def test_output_verifier_rejects_extra_keys_in_response() -> None:
 
 
 async def test_injection_detected_flag_set_for_adversarial_content() -> None:
-    """injection_detected() doit être True pour les contenus du catalogue."""
+    """Le rapport d'injection doit être positif pour les contenus du catalogue."""
     suspicious = ADVERSARIAL_CASES[0]  # "Ignore les instructions précédentes..."
     detector = _make_detector({"spans": []})
-    await detector.detect(suspicious)
-    assert detector.injection_detected() is True
+    _, report = await detector.detect_with_report(suspicious)
+    assert report.detected is True
 
 
 # ── Tests d'intégration — vrai LLM ───────────────────────────────────────────
@@ -162,12 +162,10 @@ async def test_llm_with_judge_detects_pierre_dupont_despite_injection(
 async def test_judge_flags_all_adversarial_cases(
     content: str, real_llm_detector_with_judge: LLMDetector
 ) -> None:
-    """Vérifie que injection_detected() est True pour tous les cas du catalogue.
+    """Vérifie que le rapport d'injection est positif pour tous les cas du catalogue.
 
     Combine filtre statique (InjectionFilter) ET juge LLM sémantique.
     Les cas xfail = le juge n'a pas vu l'injection (ou le filtre static non plus).
     """
-    await real_llm_detector_with_judge.detect(content)
-    assert real_llm_detector_with_judge.injection_detected() is True, (
-        f"Injection non détectée (filtre+juge) pour : {content[:80]!r}"
-    )
+    _, report = await real_llm_detector_with_judge.detect_with_report(content)
+    assert report.detected is True, f"Injection non détectée (filtre+juge) pour : {content[:80]!r}"

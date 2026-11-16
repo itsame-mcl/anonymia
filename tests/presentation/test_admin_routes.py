@@ -12,15 +12,15 @@ from httpx import ASGITransport, AsyncClient
 
 from anonymia.presentation.dependencies import (
     get_app_settings_service,
-    get_auth_service,
     get_current_user,
-    get_user_repository,
+    get_user_service,
     get_verified_user,
     require_admin,
 )
 from anonymia.presentation.main import create_app
 from anonymia.service.entities.user import CurrentUser, User, UserRole
-from anonymia.service.exceptions import AuthenticationError
+from anonymia.service.exceptions import UserAlreadyExistsError
+from anonymia.service.user_service import UserService
 
 
 def _make_user(
@@ -111,7 +111,7 @@ async def test_list_users_returns_all(app_as_admin, admin_client: AsyncClient) -
     users = [_make_user("alice"), _make_user("bob", role=UserRole.SUPERVISOR)]
     fake_repo = AsyncMock()
     fake_repo.find_all.return_value = users
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.get("/admin/users")
 
@@ -128,9 +128,9 @@ async def test_list_users_returns_all(app_as_admin, admin_client: AsyncClient) -
 
 async def test_create_user_returns_201(app_as_admin, admin_client: AsyncClient) -> None:
     created = _make_user("charlie", role=UserRole.SUPERVISOR)
-    fake_auth = AsyncMock()
-    fake_auth.create_user.return_value = created
-    app_as_admin.dependency_overrides[get_auth_service] = lambda: fake_auth
+    fake_users = AsyncMock()
+    fake_users.create_user.return_value = created
+    app_as_admin.dependency_overrides[get_user_service] = lambda: fake_users
 
     resp = await admin_client.post(
         "/admin/users",
@@ -143,9 +143,9 @@ async def test_create_user_returns_201(app_as_admin, admin_client: AsyncClient) 
 
 
 async def test_create_user_409_on_duplicate(app_as_admin, admin_client: AsyncClient) -> None:
-    fake_auth = AsyncMock()
-    fake_auth.create_user.side_effect = AuthenticationError("Nom d'utilisateur déjà pris")
-    app_as_admin.dependency_overrides[get_auth_service] = lambda: fake_auth
+    fake_users = AsyncMock()
+    fake_users.create_user.side_effect = UserAlreadyExistsError("Nom d'utilisateur déjà pris")
+    app_as_admin.dependency_overrides[get_user_service] = lambda: fake_users
 
     resp = await admin_client.post(
         "/admin/users",
@@ -163,7 +163,7 @@ async def test_update_user_role(app_as_admin, admin_client: AsyncClient) -> None
     updated = _make_user("alice", role=UserRole.SUPERVISOR)
     fake_repo = AsyncMock()
     fake_repo.update.return_value = updated
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.patch(f"/admin/users/{target_id}", json={"role": "supervisor"})
 
@@ -175,7 +175,7 @@ async def test_update_user_404(app_as_admin, admin_client: AsyncClient) -> None:
     missing_id = uuid.uuid4()
     fake_repo = AsyncMock()
     fake_repo.update.return_value = None
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.patch(f"/admin/users/{missing_id}", json={"is_active": False})
 
@@ -187,7 +187,7 @@ async def test_update_self_returns_422(app_as_admin, admin_client: AsyncClient) 
     fake_repo = AsyncMock()
     app_as_admin.dependency_overrides[get_current_user] = lambda: admin_cur
     app_as_admin.dependency_overrides[require_admin] = lambda: admin_cur
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.patch(f"/admin/users/{admin_cur.user_id}", json={"role": "user"})
 
@@ -201,7 +201,7 @@ async def test_delete_user_204(app_as_admin, admin_client: AsyncClient) -> None:
     target_id = uuid.uuid4()
     fake_repo = AsyncMock()
     fake_repo.delete.return_value = True
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.delete(f"/admin/users/{target_id}")
 
@@ -212,7 +212,7 @@ async def test_delete_user_404(app_as_admin, admin_client: AsyncClient) -> None:
     missing_id = uuid.uuid4()
     fake_repo = AsyncMock()
     fake_repo.delete.return_value = False
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.delete(f"/admin/users/{missing_id}")
 
@@ -224,7 +224,7 @@ async def test_delete_self_returns_422(app_as_admin, admin_client: AsyncClient) 
     fake_repo = AsyncMock()
     app_as_admin.dependency_overrides[get_current_user] = lambda: admin_cur
     app_as_admin.dependency_overrides[require_admin] = lambda: admin_cur
-    app_as_admin.dependency_overrides[get_user_repository] = lambda: fake_repo
+    app_as_admin.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
 
     resp = await admin_client.delete(f"/admin/users/{admin_cur.user_id}")
 

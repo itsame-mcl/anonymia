@@ -1,7 +1,6 @@
 import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from urllib.parse import urlsplit, urlunsplit
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
@@ -11,24 +10,11 @@ from anonymia.observability import configure_logging
 from anonymia.persistence.database import bootstrap_admin, bootstrap_schema, create_pool
 from anonymia.presentation.rate_limit import SlidingWindowRateLimiter
 from anonymia.presentation.routes import admin, audit, auth, detection, preferences
+from anonymia.service.exceptions import PersistenceError
+from anonymia.service.passwords import hash_password
 from anonymia.settings import get_settings
 
 logger = logging.getLogger(__name__)
-
-
-def _redact_dsn(dsn: str) -> str:
-    """Masque le mot de passe d'une URL de connexion avant journalisation."""
-    try:
-        parts = urlsplit(dsn)
-    except ValueError:
-        return "<dsn illisible>"
-    if parts.password is None:
-        return dsn
-    host = parts.hostname or ""
-    if parts.port:
-        host = f"{host}:{parts.port}"
-    netloc = f"{parts.username}:***@{host}" if parts.username else f"***@{host}"
-    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
 @asynccontextmanager
@@ -40,10 +26,10 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     try:
         await pool.open(wait=True, timeout=10)
     except PoolTimeout as exc:
+        # La DSN n'est pas journalisée : elle contient le mot de passe de la base.
         logger.critical(
-            "Impossible de se connecter à la base de données (%s). "
-            "Vérifiez que PostgreSQL est démarré et que DATABASE_URL est correcte.",
-            _redact_dsn(settings.database_url),
+            "Impossible de se connecter à la base de données. "
+            "Vérifiez que PostgreSQL est démarré et que DATABASE_URL est correcte."
         )
         raise RuntimeError("Base de données inaccessible au démarrage") from exc
     app.state.pool = pool
@@ -78,11 +64,10 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         if settings.bootstrap_db:
             async with pool.connection() as conn:
                 await bootstrap_schema(conn)
-            admin_user = settings.bootstrap_admin_username
-            admin_pass = settings.bootstrap_admin_password.get_secret_value()
-            if admin_user and admin_pass:
-                async with pool.connection() as conn:
-                    await bootstrap_admin(conn, admin_user, admin_pass)
+                admin_user = settings.bootstrap_admin_username
+                admin_pass = settings.bootstrap_admin_password.get_secret_value()
+                if admin_user and admin_pass:
+                    await bootstrap_admin(conn, admin_user, await hash_password(admin_pass))
         yield
     finally:
         await pool.close()
@@ -114,6 +99,12 @@ def create_app(*, lifespan: bool = True) -> FastAPI:
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
+
+    @app.exception_handler(PersistenceError)
+    async def _persistence_error(request: Request, exc: PersistenceError) -> JSONResponse:
+        """Réponse fixe : le détail d'une erreur de persistance ne sort pas de l'API."""
+        logger.error("persistence_error", extra={"path": request.url.path, "error": str(exc)})
+        return JSONResponse(status_code=500, content={"detail": "Erreur interne de persistance."})
 
     @app.get("/health", include_in_schema=False)
     async def health() -> JSONResponse:

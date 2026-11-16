@@ -7,6 +7,7 @@ from anonymia.presentation.dependencies import (
     get_app_settings_service,
     get_auth_service,
     get_current_user,
+    get_user_service,
     rate_limit_auth,
 )
 from anonymia.presentation.rate_limit import RateLimitTicket
@@ -15,7 +16,12 @@ from anonymia.presentation.schemas.auth import RegisterRequest, TokenResponse, U
 from anonymia.service.app_settings_service import AppSettingsService
 from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import CurrentUser
-from anonymia.service.exceptions import AuthenticationError
+from anonymia.service.exceptions import (
+    AuthenticationError,
+    InvalidPasswordError,
+    UserAlreadyExistsError,
+)
+from anonymia.service.user_service import UserService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -35,7 +41,7 @@ async def register(
     # pour une requête rejetée.
     _ticket: Annotated[RateLimitTicket, Depends(rate_limit_auth)],
     app_settings: Annotated[AppSettingsService, Depends(get_app_settings_service)],
-    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> UserInfo:
     """Inscription publique — uniquement si la politique d'inscription est ouverte.
 
@@ -50,8 +56,8 @@ async def register(
             detail="Inscription fermée : contactez un administrateur pour obtenir un compte.",
         )
     try:
-        user = await auth_service.register(body.username, body.password)
-    except AuthenticationError as exc:
+        user = await user_service.create_user(body.username, body.password)
+    except (UserAlreadyExistsError, InvalidPasswordError) as exc:
         # Message générique : ne révèle pas si le nom d'utilisateur existe déjà.
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

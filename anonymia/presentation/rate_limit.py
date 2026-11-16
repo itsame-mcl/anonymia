@@ -54,14 +54,6 @@ class SlidingWindowRateLimiter:
         bucket = self._hits.setdefault(key, deque())
         bucket.extend([now] * max(cost, 0))
 
-    def remaining(self, key: str, *, limit: int, window_seconds: float) -> int:
-        now = self._clock()
-        bucket = self._hits.get(key)
-        if bucket is None:
-            return limit
-        self._prune(bucket, now - window_seconds)
-        return max(limit - len(bucket), 0)
-
     @staticmethod
     def _prune(bucket: deque[float], threshold: float) -> None:
         while bucket and bucket[0] <= threshold:
@@ -81,13 +73,15 @@ class SlidingWindowRateLimiter:
 class RateLimitTicket:
     """Référence à la clé limitée pour la requête en cours.
 
-    Permet aux routes d'appliquer une pénalité a posteriori (injection
-    détectée) sans connaître l'implémentation du limiteur.
+    Permet aux routes d'appliquer la pénalité a posteriori (injection
+    détectée) sans connaître ni le limiteur ni le barème. `limiter` vaut None
+    quand la limitation de débit est désactivée : la pénalité est alors sans effet.
     """
 
     limiter: SlidingWindowRateLimiter | None
     key: str
+    injection_penalty: int = 0
 
-    def penalize(self, cost: int) -> None:
-        if self.limiter is not None and cost > 0:
-            self.limiter.penalize(self.key, cost)
+    def penalize_injection(self) -> None:
+        if self.limiter is not None:
+            self.limiter.penalize(self.key, self.injection_penalty)

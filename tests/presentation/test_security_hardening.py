@@ -9,11 +9,12 @@ from httpx import ASGITransport, AsyncClient
 
 from anonymia.presentation.dependencies import (
     get_audit_service,
+    get_auth_service,
     get_current_user,
     get_detection_service,
-    get_user_repository,
 )
 from anonymia.presentation.main import create_app
+from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.detection_result import DetectionResult
 from anonymia.service.entities.user import CurrentUser, User, UserRole
 from anonymia.settings import Settings, get_settings
@@ -63,7 +64,9 @@ def _app_with_db_user(token_user: CurrentUser, db_user: User | None):  # type: i
     app.dependency_overrides[get_current_user] = lambda: token_user
     repo = AsyncMock()
     repo.find_by_id.return_value = db_user
-    app.dependency_overrides[get_user_repository] = lambda: repo
+    app.dependency_overrides[get_auth_service] = lambda: AuthService(
+        repo=repo, secret_key=_KEY, algorithm="HS256", token_expire_minutes=15
+    )
     detection = AsyncMock()
     detection.detect_all.return_value = DetectionResult()
     app.dependency_overrides[get_detection_service] = lambda: detection

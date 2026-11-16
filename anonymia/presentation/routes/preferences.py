@@ -1,62 +1,43 @@
-"""Gestion des préférences utilisateur.
-
-GET  /users/preferences — retourne les préférences (valeurs par défaut si non définies).
-PUT  /users/preferences — sauvegarde/met à jour les préférences.
-"""
+"""Préférences de l'utilisateur connecté (stratégie et détecteurs par défaut)."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from anonymia.persistence.postgres_user_preferences_repository import (
-    PostgresUserPreferencesRepository,
-)
-from anonymia.presentation.dependencies import (
-    get_current_user,
-    get_preferences_repository,
-)
+from anonymia.presentation.dependencies import get_current_user, get_preferences_service
 from anonymia.presentation.schemas.preferences import (
     UpdatePreferencesRequest,
     UserPreferencesOut,
 )
 from anonymia.service.entities.user import CurrentUser
 from anonymia.service.entities.user_preferences import UserPreferences
+from anonymia.service.preferences_service import PreferencesService
 
 router = APIRouter(prefix="/users", tags=["preferences"])
-
-_DEFAULTS = UserPreferencesOut(default_strategy="masking", default_detectors=None)
 
 
 @router.get("/preferences", response_model=UserPreferencesOut)
 async def get_preferences(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    prefs_repo: Annotated[PostgresUserPreferencesRepository, Depends(get_preferences_repository)],
+    preferences_service: Annotated[PreferencesService, Depends(get_preferences_service)],
 ) -> UserPreferencesOut:
-    """Retourne les préférences de l'utilisateur connecté (valeurs par défaut si non définies)."""
-    prefs = await prefs_repo.get(current_user.user_id)
-    if prefs is None:
-        return _DEFAULTS
-    return UserPreferencesOut(
-        default_strategy=prefs.default_strategy,  # type: ignore[arg-type]
-        default_detectors=prefs.default_detectors,
-    )
+    """Retourne les préférences enregistrées, ou les valeurs par défaut."""
+    preferences = await preferences_service.get(current_user.user_id)
+    return UserPreferencesOut.model_validate(preferences)
 
 
 @router.put("/preferences", response_model=UserPreferencesOut)
 async def update_preferences(
     body: UpdatePreferencesRequest,
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    prefs_repo: Annotated[PostgresUserPreferencesRepository, Depends(get_preferences_repository)],
+    preferences_service: Annotated[PreferencesService, Depends(get_preferences_service)],
 ) -> UserPreferencesOut:
-    """Sauvegarde les préférences de l'utilisateur connecté."""
-    saved = await prefs_repo.upsert(
+    """Enregistre les préférences de l'utilisateur connecté."""
+    saved = await preferences_service.save(
         UserPreferences(
             user_id=current_user.user_id,
             default_strategy=body.default_strategy,
             default_detectors=body.default_detectors,
         )
     )
-    return UserPreferencesOut(
-        default_strategy=saved.default_strategy,  # type: ignore[arg-type]
-        default_detectors=saved.default_detectors,
-    )
+    return UserPreferencesOut.model_validate(saved)

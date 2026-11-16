@@ -52,9 +52,6 @@ class _FakeDetectionServiceNoLLM:
     ) -> DetectionResult:
         return DetectionResult(spans=(_span(PIIType.EMAIL, 7, 22, "alice@example.fr"),))
 
-    def get_llm_trace(self) -> tuple[list[str], JudgeVerdict | None]:
-        return [], None
-
 
 class _FakeDetectionServiceWithLLM:
     """Fake avec détecteur LLM actif, injection détectée."""
@@ -76,10 +73,9 @@ class _FakeDetectionServiceWithLLM:
         return DetectionResult(
             spans=(_span(PIIType.PERSON, 0, 12, "Marie Dupont"),),
             injection_detected=bool(self._threats),
+            injection_threats=tuple(self._threats),
+            judge_verdict=self._verdict,
         )
-
-    def get_llm_trace(self) -> tuple[list[str], JudgeVerdict | None]:
-        return self._threats, self._verdict
 
 
 @pytest.fixture

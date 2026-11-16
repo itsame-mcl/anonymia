@@ -1,13 +1,15 @@
-from typing import Literal
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel
+from anonymia.presentation.schemas.detection import StrategyName
 
 
 class UserPreferencesOut(BaseModel):
-    default_strategy: Literal["masking", "pseudonymization", "llm_direct"]
+    model_config = ConfigDict(from_attributes=True)
+
+    default_strategy: StrategyName
     default_detectors: list[str] | None
 
 
 class UpdatePreferencesRequest(BaseModel):
-    default_strategy: Literal["masking", "pseudonymization", "llm_direct"] = "masking"
+    default_strategy: StrategyName = "masking"
     default_detectors: list[str] | None = None

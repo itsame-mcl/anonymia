@@ -115,12 +115,24 @@ uv run streamlit run dashboard/Accueil.py
 ### Tests
 
 ```bash
-# Tests unitaires (rapides, sans BDD ni LLM)
-uv run pytest -m "not integration"
-
-# Tous les tests (nécessite une BDD PostgreSQL active)
+# Tests unitaires (rapides, sans BDD ni LLM) — c'est le défaut de `pytest`
 uv run pytest
+
+# Tests d'intégration des DAO (nécessite une BDD PostgreSQL active et migrée)
+uv run python -m anonymia.persistence.database   # applique les migrations
+uv run pytest -m integration tests/persistence
+
+# Tous les tests d'intégration, LLM compris (DAO + détecteur, juge, catalogue adversarial)
+uv run pytest -m integration
 ```
+
+Les tests d'intégration LLM appellent le fournisseur configuré (`LLM_BASE_URL`,
+`LLM_API_KEY`, `LLM_MODEL`) et consomment du quota : une centaine d'appels par
+passage. Ils sont ignorés (`skipped`) tant que `LLM_ENABLED=true` n'est pas
+posé explicitement. La plupart sont marqués `xfail(strict=False)` : leur
+résultat dépend du modèle, il est informatif (`xpassed` = le modèle a résisté)
+et ne fait jamais échouer la suite. Dernière validation : `gemma4-26b-moe` sur
+SSPCloud, 49 `xpassed` sur 50.
 
 ---
 

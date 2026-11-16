@@ -20,9 +20,40 @@ presentation/  ──►  service/  ──►  persistence/
 - `infrastructure/` fournit les implémentations concrètes (RegexDetector,
   LLMDetector, SpacyDetector, stratégies, client fournisseur LLM OpenAI-compatible).
 - `persistence/` contient les DAO psycopg (sans ORM) et les migrations SQL.
-- Exception assumée : `bcrypt` et `pyjwt` sont importés directement dans
-  `service/auth_service.py` — primitives cryptographiques pures, sans I/O
-  (voir docstring du module).
+- Exception assumée : `bcrypt` (`service/passwords.py`) et `pyjwt`
+  (`service/auth_service.py`) sont importés directement dans la couche
+  service — primitives cryptographiques pures, sans I/O (voir les docstrings
+  de ces modules).
+
+### Une route ne parle qu'à un service
+
+La règle est appliquée sans exception, y compris pour les opérations qui se
+réduisent à un aller-retour BDD : aucune route ne reçoit de repository.
+
+| Service | Rôle | Port(s) utilisés |
+|---|---|---|
+| `AuthService` | connexion, émission des tokens, revalidation d'un compte (`verify_account`) | `UserRepository` |
+| `UserService` | création, liste, modification, suppression des comptes ; règle « un admin ne modifie pas son propre compte » | `UserRepository` |
+| `PreferencesService` | préférences de l'utilisateur, valeurs par défaut si rien n'est enregistré | `UserPreferencesRepository` |
+| `AppSettingsService` | politique d'inscription modifiable à chaud (fail-closed) | `AppSettingsRepository` |
+| `DetectionService` | détecteurs en parallèle, fusion des spans, signalement d'injection | `PIIDetector` |
+| `AnonymizationService` | détection + stratégie + entrée d'audit | `AnonymizationStrategy`, `AuditRepository` |
+| `AuditService` | consultation paginée du journal | `AuditRepository` |
+
+Certains services sont minces (`AuditService` relaie une seule requête) :
+c'est le prix assumé d'une règle uniforme, plus simple à appliquer et à
+relire qu'une règle à exceptions. Le jour où une règle métier apparaît
+(masquer certaines entrées selon le rôle, par exemple), sa place existe déjà.
+
+### Les erreurs traversent les couches sous forme d'exceptions métier
+
+`service/exceptions.py` en dresse la liste. Les DAO traduisent toute
+`psycopg.Error` en `PersistenceError` (ou `UserAlreadyExistsError` pour une
+violation d'unicité) ; les routes traduisent les exceptions métier en codes
+HTTP (`UserNotFoundError` → 404, `SelfModificationError` → 422…). Une
+`PersistenceError` non rattrapée est convertie en 500 à message fixe par un
+handler unique dans `main.py` : le détail d'une erreur de base ne sort
+jamais de l'API.
 
 ## Qui instancie quoi, et quand
 
@@ -45,9 +76,12 @@ root*) : les détecteurs, services et repositories sont instanciés par
 requête à partir des objets partagés de `app.state`. C'est le seul module
 de la couche présentation autorisé à importer des classes concrètes
 d'infrastructure. Les objets par requête sont légers (ils ne portent que
-des références) ; le `LLMDetector` est volontairement recréé à chaque
-requête car il conserve un état post-détection (menaces d'injection,
-verdict du juge) qui ne doit pas fuiter entre requêtes concurrentes.
+des références) et **sans état** : rien n'est mémorisé d'une requête à
+l'autre. En particulier le `LLMDetector` ne garde pas en attribut ce qu'il
+a observé sur l'injection — il le renvoie (`detect_with_report` →
+`InjectionReport`), et `DetectionService` le reporte dans le
+`DetectionResult` (`injection_detected`, `injection_threats`,
+`judge_verdict`).
 
 Convention d'ordre dans les signatures de routes : **la dépendance
 d'authentification en premier** — FastAPI résout les dépendances dans
@@ -125,9 +159,9 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
 |---|---|---|
 | Détournement de `llm_direct` en générateur de texte | Fallback masquage forcé sur suspicion d'injection (filtre ou juge) ; vérification de similarité source/sortie (texte hors PII conservé, génération bornée) | `LLMAnonymizationStrategy`, `LLMAnonymizationVerifier` |
 | Consommation du quota LLM | Inscription fermée par défaut et pilotable à chaud par un admin (table `app_settings`, fail-closed), limitation de débit par utilisateur avec pénalité sur injection, `timeout`/`max_retries`/`max_tokens` par appel, journal `llm_usage` (tokens, finalité, utilisateur) | `settings.py`, `presentation/rate_limit.py`, `LLMProviderClient` |
-| Déni de service CPU | `content` borné à 50 000 caractères, regex EMAIL linéaire, détecteur regex et bcrypt exécutés hors event loop | `schemas/detection.py`, `RegexDetector`, `AuthService` |
+| Déni de service CPU | `content` borné à 50 000 caractères, regex EMAIL linéaire, détecteur regex et bcrypt exécutés hors event loop | `schemas/detection.py`, `RegexDetector`, `service/passwords.py` |
 | Forge de token | Clé < 32 octets refusée au démarrage, algorithmes symétriques seuls, avertissement sur clé par défaut | `settings.py` |
-| Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, le mot de passe de la DSN ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |
+| Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, la DSN de la base ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |
 | Révocation différée | `get_verified_user` sur les routes de traitement et d'administration | `presentation/dependencies.py` |
 | Exposition | `/docs` désactivé hors développement, `Cache-Control: no-store`, conteneurs non-root, port BDD publié sur la boucle locale seulement | `main.py`, `Dockerfile*`, `docker-compose.yml` |
 

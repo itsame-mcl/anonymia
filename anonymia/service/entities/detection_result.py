@@ -1,7 +1,8 @@
 """Résultat agrégé d'une détection multi-détecteurs."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
+from anonymia.service.entities.injection import JudgeVerdict
 from anonymia.service.entities.pii import PIISpan
 
 
@@ -19,8 +20,13 @@ class DetectionResult:
     `injection_detected` est True si au moins un détecteur a signalé une
     tentative d'injection dans le contenu soumis. Cette information remonte
     vers l'AuditEntry (F4/F5).
+
+    `injection_threats` et `judge_verdict` détaillent ce signalement (patterns
+    du filtre statique, verdict du juge LLM) pour la trace superviseur.
     """
 
-    spans: tuple[PIISpan, ...] = field(default_factory=tuple)
-    raw_spans: tuple[PIISpan, ...] = field(default_factory=tuple)
+    spans: tuple[PIISpan, ...] = ()
+    raw_spans: tuple[PIISpan, ...] = ()
     injection_detected: bool = False
+    injection_threats: tuple[str, ...] = ()
+    judge_verdict: JudgeVerdict | None = None

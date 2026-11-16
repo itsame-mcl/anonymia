@@ -63,8 +63,6 @@ async def test_usage_is_logged_with_purpose(
     assert record.purpose == "judge"  # type: ignore[attr-defined]
     assert record.prompt_tokens == 10  # type: ignore[attr-defined]
     assert record.completion_tokens == 5  # type: ignore[attr-defined]
-    assert client.total_calls == 1
-    assert client.total_prompt_tokens == 10
 
 
 async def test_non_json_output_is_not_logged_verbatim(

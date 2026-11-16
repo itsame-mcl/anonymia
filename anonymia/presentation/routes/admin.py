@@ -1,13 +1,8 @@
-"""Routes d'administration des utilisateurs. Réservées au rôle admin.
+"""Routes d'administration. Réservées au rôle admin.
 
-Opérations disponibles :
-- Lister tous les comptes (GET /admin/users)
-- Créer un compte avec rôle choisi (POST /admin/users)
-- Modifier le rôle ou l'état d'un compte (PATCH /admin/users/{user_id})
-- Supprimer un compte + données associées — droit RGPD à l'effacement
-  (DELETE /admin/users/{user_id})
-- Consulter / modifier la politique d'inscription publique
-  (GET, PUT /admin/settings)
+- Comptes : lister, créer avec un rôle choisi, modifier le rôle ou l'état,
+  supprimer (/admin/users).
+- Politique d'inscription publique : consulter, modifier (/admin/settings).
 
 La suppression déclenche un ON DELETE CASCADE sur audit_entries et
 user_preferences : les logs d'audit de l'utilisateur sont effacés avec
@@ -21,8 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from anonymia.presentation.dependencies import (
     get_app_settings_service,
-    get_auth_service,
-    get_user_repository,
+    get_user_service,
     require_admin,
 )
 from anonymia.presentation.schemas.admin import (
@@ -32,51 +26,39 @@ from anonymia.presentation.schemas.admin import (
 )
 from anonymia.presentation.schemas.app_settings import AppSettingsOut, UpdateAppSettingsRequest
 from anonymia.service.app_settings_service import AppSettingsService
-from anonymia.service.auth_service import AuthService
 from anonymia.service.entities.user import CurrentUser
-from anonymia.service.exceptions import AuthenticationError, PersistenceError
-from anonymia.service.interfaces.user_repository import UserRepository
+from anonymia.service.exceptions import (
+    InvalidPasswordError,
+    SelfModificationError,
+    UserAlreadyExistsError,
+    UserNotFoundError,
+)
+from anonymia.service.user_service import UserService
 
 router = APIRouter(prefix="/admin", tags=["admin"])
-
-_PERSISTENCE_ERROR = "Erreur interne de persistance."
-
-
-def _user_out(user: object) -> UserAdminOut:
-    from anonymia.service.entities.user import User
-
-    assert isinstance(user, User)
-    return UserAdminOut(
-        id=user.id,
-        username=user.username,
-        role=user.role,
-        is_active=user.is_active,
-        created_at=user.created_at,
-    )
 
 
 @router.get("/users", response_model=list[UserAdminOut])
 async def list_users(
     _admin: Annotated[CurrentUser, Depends(require_admin)],
-    user_repo: Annotated[UserRepository, Depends(get_user_repository)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> list[UserAdminOut]:
     """Liste tous les comptes utilisateurs."""
-    users = await user_repo.find_all()
-    return [_user_out(u) for u in users]
+    return [UserAdminOut.model_validate(u) for u in await user_service.list_users()]
 
 
 @router.post("/users", response_model=UserAdminOut, status_code=status.HTTP_201_CREATED)
 async def create_user(
     body: CreateUserRequest,
     _admin: Annotated[CurrentUser, Depends(require_admin)],
-    auth_service: Annotated[AuthService, Depends(get_auth_service)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> UserAdminOut:
     """Crée un compte avec le rôle spécifié."""
     try:
-        user = await auth_service.create_user(body.username, body.password, body.role)
-    except AuthenticationError as exc:
+        user = await user_service.create_user(body.username, body.password, body.role)
+    except (UserAlreadyExistsError, InvalidPasswordError) as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    return _user_out(user)
+    return UserAdminOut.model_validate(user)
 
 
 @router.patch("/users/{user_id}", response_model=UserAdminOut)
@@ -84,56 +66,40 @@ async def update_user(
     user_id: UUID,
     body: UpdateUserRequest,
     current_admin: Annotated[CurrentUser, Depends(require_admin)],
-    user_repo: Annotated[UserRepository, Depends(get_user_repository)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> UserAdminOut:
     """Modifie le rôle ou l'état d'activation d'un compte."""
-    if user_id == current_admin.user_id:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Un administrateur ne peut pas modifier son propre compte via cette route.",
-        )
     try:
-        updated = await user_repo.update(user_id, role=body.role, is_active=body.is_active)
-    except PersistenceError as exc:
-        # Message fixe : le détail d'une erreur de persistance ne sort pas de l'API.
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
-        ) from exc
-
-    if updated is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable."
+        user = await user_service.update_user(
+            user_id,
+            acting_admin_id=current_admin.user_id,
+            role=body.role,
+            is_active=body.is_active,
         )
-    return _user_out(updated)
+    except SelfModificationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+    except UserNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return UserAdminOut.model_validate(user)
 
 
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
     user_id: UUID,
     current_admin: Annotated[CurrentUser, Depends(require_admin)],
-    user_repo: Annotated[UserRepository, Depends(get_user_repository)],
+    user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> None:
     """Supprime le compte et les données associées (RGPD — droit à l'effacement)."""
-    if user_id == current_admin.user_id:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Un administrateur ne peut pas supprimer son propre compte.",
-        )
     try:
-        deleted = await user_repo.delete(user_id)
-    except PersistenceError as exc:
-        # Message fixe : le détail d'une erreur de persistance ne sort pas de l'API.
+        await user_service.delete_user(user_id, acting_admin_id=current_admin.user_id)
+    except SelfModificationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
-
-    if not deleted:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable."
-        )
-
-
-# ── Réglages applicatifs ──────────────────────────────────────────────────────
+    except UserNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @router.get("/settings", response_model=AppSettingsOut)
@@ -152,12 +118,7 @@ async def update_app_settings(
     app_settings: Annotated[AppSettingsService, Depends(get_app_settings_service)],
 ) -> AppSettingsOut:
     """Ouvre ou ferme l'inscription publique, sans redémarrage."""
-    try:
-        is_open = await app_settings.set_registration_open(
-            body.registration_open, updated_by=current_admin.user_id
-        )
-    except PersistenceError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=_PERSISTENCE_ERROR
-        ) from exc
+    is_open = await app_settings.set_registration_open(
+        body.registration_open, updated_by=current_admin.user_id
+    )
     return AppSettingsOut(registration_open=is_open)

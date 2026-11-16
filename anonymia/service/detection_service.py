@@ -2,8 +2,8 @@ import asyncio
 import logging
 
 from anonymia.service.entities.detection_result import DetectionResult
+from anonymia.service.entities.injection import InjectionReport, JudgeVerdict
 from anonymia.service.entities.pii import PIISpan
-from anonymia.service.interfaces.injection_judge import JudgeVerdict
 from anonymia.service.interfaces.pii_detector import InjectionAwareDetector, PIIDetector
 
 logger = logging.getLogger(__name__)
@@ -51,20 +51,6 @@ class DetectionService:
         """Noms des détecteurs configurés, dans l'ordre d'exécution."""
         return [d.name() for d in self._detectors]
 
-    def has_llm(self) -> bool:
-        """True si au moins un détecteur LLM (InjectionAwareDetector) est configuré."""
-        return any(isinstance(d, InjectionAwareDetector) for d in self._detectors)
-
-    def get_llm_trace(self) -> tuple[list[str], JudgeVerdict | None]:
-        """Retourne la trace de sécurité du détecteur LLM après detect_all().
-
-        Retourne ([], None) si aucun InjectionAwareDetector n'est présent.
-        """
-        for d in self._detectors:
-            if isinstance(d, InjectionAwareDetector):
-                return d.injection_threats(), d.judge_verdict()
-        return [], None
-
     async def detect_all(
         self,
         content: str,
@@ -83,8 +69,9 @@ class DetectionService:
         dans cette liste sont invoqués. None = tous les détecteurs actifs.
 
         Returns:
-            DetectionResult contenant les spans fusionnés et un flag
-            `injection_detected` agrégé sur tous les détecteurs.
+            DetectionResult contenant les spans fusionnés et le signalement
+            d'injection (flag, patterns, verdict du juge) des détecteurs qui
+            en produisent un.
         """
         detectors = (
             [d for d in self._detectors if d.name() in enabled_detectors]
@@ -95,26 +82,41 @@ class DetectionService:
             return DetectionResult()
 
         results = await asyncio.gather(
-            *(d.detect(content) for d in detectors),
+            *(self._run(d, content) for d in detectors),
             return_exceptions=True,
         )
 
         spans: list[PIISpan] = []
         injection = False
+        threats: list[str] = []
+        verdict: JudgeVerdict | None = None
         for detector, result in zip(detectors, results, strict=True):
-            if isinstance(result, Exception):
+            if isinstance(result, BaseException):
                 logger.warning(
                     "Détecteur '%s' en échec : %s — résultats ignorés.",
                     detector.name(),
                     result,
                 )
-            else:
-                spans.extend(result)
-                if isinstance(detector, InjectionAwareDetector) and detector.injection_detected():
-                    injection = True
-        raw = tuple(sorted(spans, key=lambda s: s.start))
+                continue
+            detector_spans, report = result
+            spans.extend(detector_spans)
+            if report is not None:
+                injection = injection or report.detected
+                threats.extend(report.threats)
+                verdict = verdict or report.judge_verdict
         return DetectionResult(
             spans=tuple(_resolve_overlaps(spans)),
-            raw_spans=raw,
+            raw_spans=tuple(sorted(spans, key=lambda s: s.start)),
             injection_detected=injection,
+            injection_threats=tuple(threats),
+            judge_verdict=verdict,
         )
+
+    @staticmethod
+    async def _run(
+        detector: PIIDetector, content: str
+    ) -> tuple[list[PIISpan], InjectionReport | None]:
+        """Lance un détecteur ; seuls les InjectionAwareDetector fournissent un rapport."""
+        if isinstance(detector, InjectionAwareDetector):
+            return await detector.detect_with_report(content)
+        return await detector.detect(content), None

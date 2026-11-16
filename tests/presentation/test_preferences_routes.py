@@ -11,11 +11,12 @@ from httpx import ASGITransport, AsyncClient
 
 from anonymia.presentation.dependencies import (
     get_current_user,
-    get_preferences_repository,
+    get_preferences_service,
 )
 from anonymia.presentation.main import create_app
 from anonymia.service.entities.user import CurrentUser, UserRole
 from anonymia.service.entities.user_preferences import UserPreferences
+from anonymia.service.preferences_service import PreferencesService
 
 
 def _user() -> CurrentUser:
@@ -53,7 +54,9 @@ async def test_get_preferences_returns_defaults_when_not_set(
 ) -> None:
     fake_repo = AsyncMock()
     fake_repo.get.return_value = None
-    app_as_user.dependency_overrides[get_preferences_repository] = lambda: fake_repo
+    app_as_user.dependency_overrides[get_preferences_service] = lambda: PreferencesService(
+        fake_repo
+    )
 
     resp = await user_client.get("/users/preferences")
 
@@ -74,7 +77,9 @@ async def test_get_preferences_returns_saved_values(app_as_user, user_client: As
     )
     fake_repo = AsyncMock()
     fake_repo.get.return_value = saved
-    app_as_user.dependency_overrides[get_preferences_repository] = lambda: fake_repo
+    app_as_user.dependency_overrides[get_preferences_service] = lambda: PreferencesService(
+        fake_repo
+    )
 
     resp = await user_client.get("/users/preferences")
 
@@ -98,7 +103,9 @@ async def test_put_preferences_upserts(app_as_user, user_client: AsyncClient) ->
     )
     fake_repo = AsyncMock()
     fake_repo.upsert.return_value = expected
-    app_as_user.dependency_overrides[get_preferences_repository] = lambda: fake_repo
+    app_as_user.dependency_overrides[get_preferences_service] = lambda: PreferencesService(
+        fake_repo
+    )
 
     resp = await user_client.put(
         "/users/preferences",
@@ -118,7 +125,9 @@ async def test_put_preferences_rejects_invalid_strategy(
     app_as_user, user_client: AsyncClient
 ) -> None:
     fake_repo = AsyncMock()
-    app_as_user.dependency_overrides[get_preferences_repository] = lambda: fake_repo
+    app_as_user.dependency_overrides[get_preferences_service] = lambda: PreferencesService(
+        fake_repo
+    )
 
     resp = await user_client.put(
         "/users/preferences",

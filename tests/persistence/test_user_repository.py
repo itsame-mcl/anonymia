@@ -4,38 +4,16 @@ Prérequis : docker-compose up -d (Postgres sur localhost:5432).
 Exécuter avec : pytest -m integration
 """
 
-import os
-from collections.abc import AsyncGenerator
-from typing import Any
-
-import psycopg
 import pytest
 
+from anonymia.persistence.database import Connection
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
 from anonymia.service.entities.user import User, UserRole
-from anonymia.service.exceptions import PersistenceError
-
-# 127.0.0.1 plutôt que localhost : sur Windows, localhost se résout d'abord en
-# ::1 (IPv6) alors que le port Docker n'est publié qu'en IPv4 ; on évite une
-# première tentative vouée à l'échec et les cas où elle ne se termine pas.
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://anonymia:anonymia@127.0.0.1:5432/anonymia"
-)
+from anonymia.service.exceptions import UserAlreadyExistsError
 
 
 @pytest.fixture
-async def conn() -> AsyncGenerator[psycopg.AsyncConnection[Any], None]:
-    """Connexion dédiée par test ; rollback systématique pour l'isolation."""
-    c = await psycopg.AsyncConnection.connect(DATABASE_URL, connect_timeout=5)
-    try:
-        yield c
-    finally:
-        await c.rollback()
-        await c.close()
-
-
-@pytest.fixture
-def repo(conn: psycopg.AsyncConnection[Any]) -> PostgresUserRepository:
+def repo(conn: Connection) -> PostgresUserRepository:
     return PostgresUserRepository(conn)
 
 
@@ -82,5 +60,5 @@ async def test_get_password_hash_missing_user(repo: PostgresUserRepository) -> N
 @pytest.mark.integration
 async def test_create_duplicate_username_raises(repo: PostgresUserRepository) -> None:
     await repo.create("dave", "hash1", UserRole.USER)
-    with pytest.raises(PersistenceError, match="déjà pris"):
+    with pytest.raises(UserAlreadyExistsError, match="déjà pris"):
         await repo.create("dave", "hash2", UserRole.USER)

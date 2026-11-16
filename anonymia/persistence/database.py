@@ -5,18 +5,28 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-import bcrypt
 from psycopg import AsyncConnection
+from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
 logger = logging.getLogger(__name__)
 
 _MIGRATIONS_DIR = Path(__file__).parent / "migrations"
 
+# Type des connexions manipulées par les DAO : chaque ligne lue est un dict
+# {colonne: valeur} (row factory `dict_row`, configurée une fois sur le pool).
+type Connection = AsyncConnection[dict[str, Any]]
+
 
 def create_pool(dsn: str, *, min_size: int = 1, max_size: int = 10) -> AsyncConnectionPool:
     """Crée un pool de connexions asynchrone (à ouvrir via pool.open())."""
-    return AsyncConnectionPool(conninfo=dsn, min_size=min_size, max_size=max_size, open=False)
+    return AsyncConnectionPool(
+        conninfo=dsn,
+        min_size=min_size,
+        max_size=max_size,
+        kwargs={"row_factory": dict_row},
+        open=False,
+    )
 
 
 async def bootstrap_schema(conn: AsyncConnection[Any]) -> None:
@@ -45,12 +55,11 @@ async def _bootstrap_from_cli() -> None:
         await conn.close()
 
 
-async def bootstrap_admin(conn: AsyncConnection[Any], username: str, password: str) -> None:
+async def bootstrap_admin(conn: AsyncConnection[Any], username: str, password_hash: str) -> None:
     """Crée un utilisateur admin si le nom d'utilisateur n'existe pas encore.
 
     Idempotent : ON CONFLICT DO NOTHING garantit la sécurité en cas de redémarrage.
     """
-    password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
     await conn.execute(
         """
         INSERT INTO users (id, username, password_hash, role)

@@ -26,34 +26,11 @@ from typing import Any
 
 current_user_var: ContextVar[str | None] = ContextVar("anonymia_current_user", default=None)
 
-# Attributs standards d'un LogRecord : tout autre attribut provient de `extra=`.
-_STANDARD_ATTRS: frozenset[str] = frozenset(
-    {
-        "name",
-        "msg",
-        "args",
-        "levelname",
-        "levelno",
-        "pathname",
-        "filename",
-        "module",
-        "exc_info",
-        "exc_text",
-        "stack_info",
-        "lineno",
-        "funcName",
-        "created",
-        "msecs",
-        "relativeCreated",
-        "thread",
-        "threadName",
-        "processName",
-        "process",
-        "message",
-        "asctime",
-        "taskName",
-    }
-)
+# Attributs présents sur tout LogRecord : ce qui s'y ajoute provient de `extra=`.
+_STANDARD_ATTRS: frozenset[str] = frozenset(vars(logging.makeLogRecord({}))) | {
+    "message",
+    "asctime",
+}
 _MAX_FIELD_CHARS: int = 500
 
 
@@ -91,10 +68,6 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False, default=str)
 
 
-class _AnonymiaJsonHandler(logging.StreamHandler):  # type: ignore[type-arg]
-    """Marqueur de type : permet à configure_logging d'être idempotente."""
-
-
 def configure_logging(level: str = "INFO") -> None:
     """Installe (une seule fois) le handler JSON sur le logger racine.
 
@@ -102,8 +75,8 @@ def configure_logging(level: str = "INFO") -> None:
     par exemple) : elle ajoute le sien si absent et ajuste le niveau.
     """
     root = logging.getLogger()
-    if not any(isinstance(h, _AnonymiaJsonHandler) for h in root.handlers):
-        handler = _AnonymiaJsonHandler()
+    if not any(isinstance(h.formatter, JsonFormatter) for h in root.handlers):
+        handler = logging.StreamHandler()
         handler.setFormatter(JsonFormatter())
         root.addHandler(handler)
     root.setLevel(level.upper())

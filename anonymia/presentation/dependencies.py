@@ -1,7 +1,13 @@
+"""Composition root : assemble repositories, services, détecteurs et stratégies.
+
+Seul module de la couche présentation autorisé à instancier des classes
+concrètes d'infrastructure et de persistance. Les routes, elles, ne voient
+que des services.
+"""
+
 from collections.abc import AsyncGenerator
 from typing import Annotated
 
-import psycopg
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 
@@ -20,6 +26,7 @@ from anonymia.infrastructure.strategies.pseudonymization_strategy import (
     PseudonymizationStrategy,
 )
 from anonymia.observability import current_user_var
+from anonymia.persistence.database import Connection
 from anonymia.persistence.postgres_app_settings_repository import (
     PostgresAppSettingsRepository,
 )
@@ -28,7 +35,7 @@ from anonymia.persistence.postgres_user_preferences_repository import (
     PostgresUserPreferencesRepository,
 )
 from anonymia.persistence.postgres_user_repository import PostgresUserRepository
-from anonymia.presentation.rate_limit import RateLimitTicket, SlidingWindowRateLimiter
+from anonymia.presentation.rate_limit import RateLimitTicket
 from anonymia.service.anonymization_service import AnonymizationService
 from anonymia.service.app_settings_service import AppSettingsService
 from anonymia.service.audit_service import AuditService
@@ -39,67 +46,71 @@ from anonymia.service.exceptions import AuthenticationError
 from anonymia.service.interfaces.anonymization_strategy import AnonymizationStrategy
 from anonymia.service.interfaces.llm_client import LLMClient
 from anonymia.service.interfaces.pii_detector import PIIDetector
+from anonymia.service.preferences_service import PreferencesService
+from anonymia.service.user_service import UserService
 from anonymia.settings import Settings, get_settings
 
 _oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
+# ── Services adossés à la BDD ────────────────────────────────────────────────
 
-async def get_db_conn(
-    request: Request,
-) -> AsyncGenerator[psycopg.AsyncConnection, None]:  # type: ignore[type-arg]
+
+async def get_db_conn(request: Request) -> AsyncGenerator[Connection, None]:
+    """Une connexion du pool par requête, validée (commit) à la sortie."""
     async with request.app.state.pool.connection() as conn:
         yield conn
 
 
-def get_user_repository(
-    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
-) -> PostgresUserRepository:
-    return PostgresUserRepository(conn)
-
-
-def get_audit_repository(
-    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
-) -> PostgresAuditRepository:
-    return PostgresAuditRepository(conn)
-
-
-def get_preferences_repository(
-    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
-) -> PostgresUserPreferencesRepository:
-    return PostgresUserPreferencesRepository(conn)
-
-
-def get_app_settings_repository(
-    conn: Annotated[psycopg.AsyncConnection, Depends(get_db_conn)],  # type: ignore[type-arg]
-) -> PostgresAppSettingsRepository:
-    return PostgresAppSettingsRepository(conn)
-
-
-def get_app_settings_service(
-    repo: Annotated[PostgresAppSettingsRepository, Depends(get_app_settings_repository)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> AppSettingsService:
-    return AppSettingsService(repo=repo, default_registration_open=settings.registration_open)
+DbConn = Annotated[Connection, Depends(get_db_conn)]
 
 
 def get_auth_service(
-    repo: Annotated[PostgresUserRepository, Depends(get_user_repository)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    conn: DbConn, settings: Annotated[Settings, Depends(get_settings)]
 ) -> AuthService:
     return AuthService(
-        repo=repo,
+        repo=PostgresUserRepository(conn),
         secret_key=settings.secret_key.get_secret_value(),
         algorithm=settings.jwt_algorithm,
         token_expire_minutes=settings.access_token_expire_minutes,
     )
 
 
+def get_user_service(conn: DbConn) -> UserService:
+    return UserService(repo=PostgresUserRepository(conn))
+
+
+def get_preferences_service(conn: DbConn) -> PreferencesService:
+    return PreferencesService(repo=PostgresUserPreferencesRepository(conn))
+
+
+def get_audit_service(conn: DbConn) -> AuditService:
+    return AuditService(repo=PostgresAuditRepository(conn))
+
+
+def get_app_settings_service(
+    conn: DbConn, settings: Annotated[Settings, Depends(get_settings)]
+) -> AppSettingsService:
+    return AppSettingsService(
+        repo=PostgresAppSettingsRepository(conn),
+        default_registration_open=settings.registration_open,
+    )
+
+
+# ── Détection et anonymisation ───────────────────────────────────────────────
+
+
+def get_llm_client(request: Request) -> LLMClient | None:
+    """Retourne le client LLM créé au démarrage, ou None (mode dégradé)."""
+    return getattr(request.app.state, "llm_client", None)
+
+
 def get_detection_service(
     request: Request,
+    llm_client: Annotated[LLMClient | None, Depends(get_llm_client)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> DetectionService:
+    """Assemble les détecteurs disponibles : regex toujours, LLM et spaCy si configurés."""
     detectors: list[PIIDetector] = [RegexDetector()]
-    llm_client = getattr(request.app.state, "llm_client", None)
     if llm_client is not None:
         detectors.append(
             LLMDetector(
@@ -116,60 +127,49 @@ def get_detection_service(
     return DetectionService(detectors=detectors)
 
 
-def get_llm_client(request: Request) -> LLMClient | None:
-    """Retourne le client LLM configuré au démarrage, ou None."""
-    return getattr(request.app.state, "llm_client", None)
+def get_anonymization_service(
+    detection_service: Annotated[DetectionService, Depends(get_detection_service)],
+    conn: DbConn,
+) -> AnonymizationService:
+    return AnonymizationService(
+        detection_service=detection_service,
+        audit_repository=PostgresAuditRepository(conn),
+    )
 
 
 def select_strategy(name: str, llm_client: LLMClient | None = None) -> AnonymizationStrategy:
     """Résout le nom de stratégie en instance, en injectant le LLM si requis.
 
-    Vit ici plutôt que dans les routes : dependencies.py est le seul module
-    de la couche présentation autorisé à instancier des classes concrètes
-    d'infrastructure (composition root).
+    Appelée par les routes (le nom vient du corps de la requête, déjà validé
+    par le schéma Pydantic) ; vit ici car elle instancie des classes concrètes.
     """
     match name:
         case "masking":
             return MaskingStrategy()
         case "pseudonymization":
             return PseudonymizationStrategy()
-        case "llm_direct":
-            if llm_client is None:
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                    detail=(
-                        "La stratégie 'llm_direct' requiert un LLM configuré (LLM_ENABLED=true)."
-                    ),
-                )
+        case "llm_direct" if llm_client is not None:
             return LLMAnonymizationStrategy(
                 client=llm_client,
                 injection_filter=InjectionFilter(),
                 output_verifier=LLMAnonymizationVerifier(),
             )
+        case "llm_direct":
+            detail = "La stratégie 'llm_direct' requiert un LLM configuré (LLM_ENABLED=true)."
         case _:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"Stratégie inconnue : {name!r}.",
-            )
+            detail = f"Stratégie inconnue : {name!r}."
+    raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail)
 
 
-def get_anonymization_service(
-    detection_service: Annotated[DetectionService, Depends(get_detection_service)],
-    audit_repository: Annotated[PostgresAuditRepository, Depends(get_audit_repository)],
-) -> AnonymizationService:
-    return AnonymizationService(
-        detection_service=detection_service,
-        audit_repository=audit_repository,
+# ── Authentification et rôles ────────────────────────────────────────────────
+
+
+def _unauthorized(exc: AuthenticationError) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=str(exc),
+        headers={"WWW-Authenticate": "Bearer"},
     )
-
-
-def get_audit_service(
-    audit_repository: Annotated[PostgresAuditRepository, Depends(get_audit_repository)],
-) -> AuditService:
-    return AuditService(repo=audit_repository)
-
-
-_UNAUTHORIZED_HEADERS = {"WWW-Authenticate": "Bearer"}
 
 
 async def get_current_user(
@@ -189,11 +189,7 @@ async def get_current_user(
             algorithm=settings.jwt_algorithm,
         )
     except AuthenticationError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(exc),
-            headers=_UNAUTHORIZED_HEADERS,
-        ) from exc
+        raise _unauthorized(exc) from exc
     # Attribution des logs (dont la consommation LLM) à l'utilisateur courant.
     current_user_var.set(user.username)
     return user
@@ -201,7 +197,7 @@ async def get_current_user(
 
 async def get_verified_user(
     current_user: Annotated[CurrentUser, Depends(get_current_user)],
-    user_repo: Annotated[PostgresUserRepository, Depends(get_user_repository)],
+    auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> CurrentUser:
     """Identité du token confrontée à la BDD : compte actif, rôle à jour.
 
@@ -210,14 +206,10 @@ async def get_verified_user(
     Un compte désactivé ou supprimé est rejeté même si son token est encore
     valide ; un rôle rétrogradé est appliqué sans attendre l'expiration.
     """
-    user = await user_repo.find_by_id(current_user.user_id)
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Compte inactif ou inexistant.",
-            headers=_UNAUTHORIZED_HEADERS,
-        )
-    return CurrentUser(user_id=user.id, username=user.username, role=user.role)
+    try:
+        return await auth_service.verify_account(current_user.user_id)
+    except AuthenticationError as exc:
+        raise _unauthorized(exc) from exc
 
 
 async def require_supervisor(
@@ -249,17 +241,13 @@ async def require_admin(
 _WINDOW_SECONDS: float = 60.0
 
 
-def _limiter(request: Request) -> SlidingWindowRateLimiter | None:
-    return getattr(request.app.state, "rate_limiter", None)
-
-
-def _client_ip(request: Request) -> str:
-    return request.client.host if request.client is not None else "unknown"
-
-
-def _enforce(limiter: SlidingWindowRateLimiter | None, key: str, limit: int) -> RateLimitTicket:
-    if limiter is None:
+def _check_rate_limit(
+    request: Request, settings: Settings, *, key: str, limit: int
+) -> RateLimitTicket:
+    """Compte la requête pour `key` ; lève 429 si la limite par minute est atteinte."""
+    if not settings.rate_limit_enabled:
         return RateLimitTicket(limiter=None, key=key)
+    limiter = request.app.state.rate_limiter
     retry_after = limiter.check(key, limit=limit, window_seconds=_WINDOW_SECONDS)
     if retry_after is not None:
         raise HTTPException(
@@ -267,7 +255,9 @@ def _enforce(limiter: SlidingWindowRateLimiter | None, key: str, limit: int) -> 
             detail="Trop de requêtes : réessayez plus tard.",
             headers={"Retry-After": str(max(1, round(retry_after)))},
         )
-    return RateLimitTicket(limiter=limiter, key=key)
+    return RateLimitTicket(
+        limiter=limiter, key=key, injection_penalty=settings.rate_limit_injection_penalty
+    )
 
 
 def rate_limit_auth(
@@ -275,10 +265,9 @@ def rate_limit_auth(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> RateLimitTicket:
     """Limite les routes d'authentification par adresse IP (anti-force brute)."""
-    if not settings.rate_limit_enabled:
-        return RateLimitTicket(limiter=None, key="")
-    return _enforce(
-        _limiter(request), f"auth:{_client_ip(request)}", settings.rate_limit_auth_per_minute
+    client_ip = request.client.host if request.client is not None else "unknown"
+    return _check_rate_limit(
+        request, settings, key=f"auth:{client_ip}", limit=settings.rate_limit_auth_per_minute
     )
 
 
@@ -292,10 +281,9 @@ def rate_limit_processing(
     Le ticket retourné permet à la route d'appliquer une pénalité si la
     requête s'avère adversariale (injection détectée).
     """
-    if not settings.rate_limit_enabled:
-        return RateLimitTicket(limiter=None, key="")
-    return _enforce(
-        _limiter(request),
-        f"user:{current_user.user_id}",
-        settings.rate_limit_processing_per_minute,
+    return _check_rate_limit(
+        request,
+        settings,
+        key=f"user:{current_user.user_id}",
+        limit=settings.rate_limit_processing_per_minute,
     )

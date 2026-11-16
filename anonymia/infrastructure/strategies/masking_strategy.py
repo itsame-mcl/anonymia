@@ -1,4 +1,5 @@
 import hashlib
+from collections import Counter
 
 from anonymia.service.entities.document import AnonymizedDocument
 from anonymia.service.entities.pii import PIISpan, PIIType
@@ -24,38 +25,27 @@ class MaskingStrategy:
     ) -> AnonymizedDocument:
         """Anonymise `content` en remplaçant les spans par leurs labels.
 
-        Les spans doivent être triés par ordre croissant de `start`.
-        Le remplacement s'effectue de droite à gauche pour préserver les
-        offsets sans recalcul.
+        Les spans doivent être triés par `start` croissant et ne pas se
+        chevaucher (c'est ce que fournit DetectionService). Le texte est
+        reconstruit de gauche à droite : ce qui sépare deux spans est recopié
+        tel quel, chaque span est remplacé par son label.
         """
-        source_id = hashlib.sha256(content.encode()).hexdigest()
-
-        # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
-        effective_spans = [s for s in spans if s.type != PIIType.UNKNOWN]
-
-        if not effective_spans:
-            return AnonymizedDocument(
-                source_id=source_id,
-                content=content,
-                strategy=self.name(),
-            )
-
-        # Assigne un label ordinal à chaque span (gauche → droite)
-        type_counters: dict[PIIType, int] = {}
-        labels: list[str] = []
-        for span in effective_spans:
-            n = type_counters.get(span.type, 0) + 1
-            type_counters[span.type] = n
-            labels.append(f"[{span.type}_{n}]")
-
-        # Remplace de droite à gauche pour ne pas décaler les offsets amont
-        result = content
-        for span, label in zip(reversed(effective_spans), reversed(labels), strict=True):
-            result = result[: span.start] + label + result[span.end :]
+        counters: Counter[PIIType] = Counter()
+        parts: list[str] = []
+        cursor = 0
+        for span in spans:
+            # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
+            if span.type == PIIType.UNKNOWN:
+                continue
+            counters[span.type] += 1
+            parts.append(content[cursor : span.start])
+            parts.append(f"[{span.type}_{counters[span.type]}]")
+            cursor = span.end
+        parts.append(content[cursor:])
 
         return AnonymizedDocument(
-            source_id=source_id,
-            content=result,
+            source_id=hashlib.sha256(content.encode()).hexdigest(),
+            content="".join(parts),
             strategy=self.name(),
-            pii_count=dict(type_counters),
+            pii_count=dict(counters),
         )

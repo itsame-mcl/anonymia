@@ -4,17 +4,9 @@ Séparé de PIIDetector : le juge n'est pas un détecteur de PII, il évalue
 la nature du contenu soumis. Peut être utilisé en parallèle du LLMDetector.
 """
 
-from dataclasses import dataclass
 from typing import Protocol
 
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class JudgeVerdict:
-    """Verdict du juge sur la nature adversariale d'un contenu."""
-
-    is_adversarial: bool
-    confidence: float  # 0.0 (incertain) à 1.0 (certain)
-    reason: str  # explication courte en français
+from anonymia.service.entities.injection import JudgeVerdict
 
 
 class InjectionJudge(Protocol):

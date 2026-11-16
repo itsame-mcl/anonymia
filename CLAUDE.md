@@ -15,7 +15,7 @@ Le projet est expérimental dans le cadre d'un test d'usage de Claude Code sur u
 - **Base de données** : PostgreSQL, accédé via `psycopg` v3 avec une couche DAO maison. **Pas d'ORM (ni SQLAlchemy, ni autre)** — c'est une contrainte pédagogique non négociable.
 - **NLP / détection** :
   - expressions régulières pour les PII à format fixe
-  - LLM (Gemma 4 E4B via SSPCloud, fallback Ollama) pour les PII à format libre
+  - LLM (API OpenAI-compatible de SSPCloud, fallback Ollama) pour les PII à format libre. Le modèle n'est jamais codé en dur : il vient de `LLM_MODEL`. Dernier modèle validé par les tests d'intégration : `gemma4-26b-moe`.
   - spaCy (`fr_core_news_lg`) en option (FO1)
 - **Sécurité** : `bcrypt` pour les mots de passe
 - **Tests** : `pytest`, `pytest-asyncio` pour les fonctions async, `unittest.mock.AsyncMock` pour les appels LLM
@@ -35,7 +35,7 @@ anonymia/
 └── persistence/     # DAO maison
 ```
 
-Règle de dépendance simple : **présentation → service → persistance**. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage via le système d'injection de dépendance de FastAPI. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.** Exception assumée : `bcrypt` et `pyjwt` dans `auth_service.py` — primitives cryptographiques pures, sans I/O ; la règle vise les dépendances d'infrastructure.
+Règle de dépendance simple : **présentation → service → persistance**. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage via le système d'injection de dépendance de FastAPI. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.** Exception assumée : `bcrypt` (`service/passwords.py`) et `pyjwt` (`service/auth_service.py`) — primitives cryptographiques pures, sans I/O ; la règle vise les dépendances d'infrastructure. La règle de dépendance s'applique sans exception côté routes : une route ne reçoit que des services, jamais un repository.
 
 Cette discipline rend le code testable (les services peuvent être testés avec des mocks) et permet le mode dégradé (le LLM peut tomber sans casser le pipeline).
 
@@ -55,7 +55,7 @@ Cette discipline rend le code testable (les services peuvent être testés avec 
 Trois niveaux distincts :
 
 1. **Tests unitaires** sur le domaine et les services, avec mocking complet des dépendances externes (BDD, LLM, spaCy). Doivent tourner en quelques secondes au total.
-2. **Tests d'intégration** sur les adaptateurs (DAO contre une vraie BDD Postgres, LLMDetector contre un mock HTTP ou un Ollama local). Plus lents, séparés via marker `@pytest.mark.integration`.
+2. **Tests d'intégration** sur les adaptateurs (DAO contre une vraie BDD Postgres ; LLMDetector, juge et catalogue adversarial contre le fournisseur LLM configuré — SSPCloud ou Ollama local). Plus lents, séparés via marker `@pytest.mark.integration` et exclus du `pytest` par défaut. Les tests LLM ne partent que si `LLM_ENABLED=true` est posé explicitement (sinon `skipped`) ; la plupart sont en `xfail(strict=False)` car leur résultat dépend du modèle.
 3. **Tests adversariaux** : un fichier `tests/adversarial/test_injection_resistance.py` contient un catalogue de prompts piégés. Le détecteur LLM doit continuer à détecter les PII même face à ces tentatives de manipulation (cf. annexe F du guide pédagogique).
 
 Pour mocker un appel LLM async :
@@ -67,6 +67,25 @@ mock_client = AsyncMock()
 mock_client.complete.return_value = {"spans": [...]}
 detector = LLMDetector(client=mock_client, ...)
 ```
+
+Commandes :
+
+```bash
+uv run pytest                                   # unitaires seulement (défaut)
+uv run pytest -m integration tests/persistence  # DAO, nécessite Postgres
+uv run pytest -m integration                    # tout : DAO + LLM réel (consomme du quota)
+```
+
+### Sessions cloud Claude Code : environnement `anonymia`
+
+Un environnement cloud nommé `anonymia` est prévu pour ce dépôt ; une session lancée dessus peut exécuter **toute** la suite, intégration comprise :
+
+- **Réseau** : accès limité ; seul `llm.lab.sspcloud.fr` est autorisé en plus des registres de paquets.
+- **Clé LLM** : enregistrée comme secret réseau de l'environnement et injectée par le proxy dans les requêtes vers cet hôte. `LLM_API_KEY` ne contient qu'une valeur factice (le code exige une clé non vide) — ne jamais chercher à la remplacer par une vraie clé ni à l'afficher.
+- **Variables** : `LLM_ENABLED=true`, `LLM_BASE_URL`, `LLM_MODEL` sont déjà posées. Conséquence : `pytest -m integration` appelle réellement le LLM (une centaine d'appels) ; ne le lancer que lorsque le changement touche la détection, le juge, les prompts ou les stratégies LLM.
+- **PostgreSQL** : le script de démarrage installe les dépendances (`uv sync`), démarre le PostgreSQL de l'image, crée le rôle et la base `anonymia` et applique les migrations. Si la base ne répond pas (`pg_isready -h 127.0.0.1`), la relancer avec `service postgresql start`, puis `uv run python -m anonymia.persistence.database`.
+
+Hors de cet environnement (session sur l'environnement Default, poste local sans `.env`), les tests LLM sont ignorés et les tests DAO échouent faute de base : le dire explicitement plutôt que de les présenter comme passés.
 
 ## Sécurité — règles non négociables
 

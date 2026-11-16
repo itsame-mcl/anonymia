@@ -1,4 +1,5 @@
 import hashlib
+from collections import Counter
 
 from anonymia.service.entities.document import AnonymizedDocument
 from anonymia.service.entities.pii import PIISpan, PIIType
@@ -172,50 +173,40 @@ class PseudonymizationStrategy:
         *,
         injection_suspected: bool = False,
     ) -> AnonymizedDocument:
-        source_id = hashlib.sha256(content.encode()).hexdigest()
-
-        # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
-        effective_spans = [s for s in spans if s.type != PIIType.UNKNOWN]
-
-        if not effective_spans:
-            return AnonymizedDocument(
-                source_id=source_id,
-                content=content,
-                strategy=self.name(),
-            )
-
+        """Remplace chaque span par son pseudonyme (spans triés, sans chevauchement)."""
         # Clé (texte, type) : un même texte détecté sous deux types différents
         # (ex. « Paris » LOCATION puis ORG) reçoit un pseudonyme par type.
-        mapping: dict[tuple[str, PIIType], str] = {}
-        unique_counters: dict[PIIType, int] = {}
-
-        def _get_pseudonym(text: str, pii_type: PIIType) -> str:
-            key = (text, pii_type)
-            if key in mapping:
-                return mapping[key]
-            n = unique_counters.get(pii_type, 0) + 1
-            unique_counters[pii_type] = n
-            pool = _PSEUDONYMS_BY_TYPE.get(pii_type)
-            pseudonym = pool[(n - 1) % len(pool)] if pool else f"[{pii_type}_{n}]"
-            mapping[key] = pseudonym
-            return pseudonym
-
-        # Passe 1 : assigner les pseudonymes de gauche à droite (compteurs ordonnés)
-        labels = [_get_pseudonym(s.text, s.type) for s in effective_spans]
-
-        # Passe 2 : substituer de droite à gauche pour ne pas décaler les offsets
-        result = content
-        for span, label in zip(reversed(effective_spans), reversed(labels), strict=True):
-            result = result[: span.start] + label + result[span.end :]
-
-        # pii_count : occurrences totales par type (cohérent avec MaskingStrategy)
-        pii_count: dict[PIIType, int] = {}
-        for span in effective_spans:
-            pii_count[span.type] = pii_count.get(span.type, 0) + 1
+        pseudonyms: dict[tuple[str, PIIType], str] = {}
+        distinct_values: Counter[PIIType] = Counter()
+        occurrences: Counter[PIIType] = Counter()
+        parts: list[str] = []
+        cursor = 0
+        for span in spans:
+            # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
+            if span.type == PIIType.UNKNOWN:
+                continue
+            key = (span.text, span.type)
+            if key not in pseudonyms:
+                distinct_values[span.type] += 1
+                pseudonyms[key] = _pseudonym(span.type, distinct_values[span.type])
+            occurrences[span.type] += 1
+            parts.append(content[cursor : span.start])
+            parts.append(pseudonyms[key])
+            cursor = span.end
+        parts.append(content[cursor:])
 
         return AnonymizedDocument(
-            source_id=source_id,
-            content=result,
+            source_id=hashlib.sha256(content.encode()).hexdigest(),
+            content="".join(parts),
             strategy=self.name(),
-            pii_count=pii_count,
+            # Occurrences totales par type (cohérent avec MaskingStrategy).
+            pii_count=dict(occurrences),
         )
+
+
+def _pseudonym(pii_type: PIIType, rank: int) -> str:
+    """Pseudonyme de la `rank`-ième valeur distincte (à partir de 1) de ce type."""
+    pool = _PSEUDONYMS_BY_TYPE.get(pii_type)
+    if pool is None:
+        return f"[{pii_type}_{rank}]"
+    return pool[(rank - 1) % len(pool)]

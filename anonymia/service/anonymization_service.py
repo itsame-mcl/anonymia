@@ -40,15 +40,13 @@ class AnonymizationService:
         )
         doc = dataclasses.replace(doc, injection_detected=detection.injection_detected)
 
-        source_hash = doc.source_id
-        pii_summary = {pii_type.value: count for pii_type, count in doc.pii_count.items()}
-
         entry = AuditEntry(
             id=uuid.uuid4(),
             user_id=user_id,
             timestamp=datetime.now(UTC),
-            source_hash=source_hash,
-            pii_summary=pii_summary,
+            # Hash SHA-256 du document : le contenu brut n'est jamais stocké.
+            source_hash=doc.source_id,
+            pii_summary={pii_type.value: count for pii_type, count in doc.pii_count.items()},
             detectors_used=self._detection_service.detector_names(),
             injection_attempt=detection.injection_detected,
             strategy=doc.strategy,

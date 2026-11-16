@@ -50,14 +50,13 @@ def test_limiter_keys_are_independent() -> None:
 
 def test_penalize_consumes_budget() -> None:
     limiter = SlidingWindowRateLimiter()
-    ticket = RateLimitTicket(limiter=limiter, key="u")
-    ticket.penalize(5)
-    assert limiter.remaining("u", limit=5, window_seconds=60) == 0
+    ticket = RateLimitTicket(limiter=limiter, key="u", injection_penalty=5)
+    ticket.penalize_injection()
     assert limiter.check("u", limit=5, window_seconds=60) is not None
 
 
 def test_ticket_without_limiter_is_noop() -> None:
-    RateLimitTicket(limiter=None, key="").penalize(10)
+    RateLimitTicket(limiter=None, key="", injection_penalty=10).penalize_injection()
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────

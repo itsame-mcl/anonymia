@@ -1,8 +1,8 @@
 """Exceptions métier d'Anonymia.
 
 Règle : les couches service et présentation ne doivent jamais propager
-d'exceptions techniques (psycopg.Error, httpx.HTTPError, etc.). Toute
-erreur infrastructure est convertie en l'une des exceptions ci-dessous
+d'exceptions techniques (psycopg.Error, openai.OpenAIError, etc.). Toute
+erreur d'infrastructure est convertie en l'une des exceptions ci-dessous
 avant de remonter dans la pile d'appel.
 """
 
@@ -11,20 +11,12 @@ class AnonymiaError(Exception):
     """Classe de base pour toutes les erreurs métier d'Anonymia."""
 
 
-class DetectionError(AnonymiaError):
-    """Erreur survenue lors de la détection des PII."""
-
-
-class LLMUnavailableError(DetectionError):
-    """Le service LLM est indisponible (timeout, 503, etc.).
+class LLMUnavailableError(AnonymiaError):
+    """Le service LLM est indisponible (timeout, 503, réponse non-JSON…).
 
     Le pipeline doit continuer en mode dégradé (regex seules) quand cette
     exception est levée.
     """
-
-
-class AnonymizationError(AnonymiaError):
-    """Erreur survenue lors de l'application d'une stratégie d'anonymisation."""
 
 
 class PersistenceError(AnonymiaError):
@@ -32,8 +24,20 @@ class PersistenceError(AnonymiaError):
 
 
 class AuthenticationError(AnonymiaError):
-    """Identifiants incorrects ou token invalide."""
+    """Identifiants incorrects, token invalide ou compte inactif."""
 
 
-class AuthorizationError(AnonymiaError):
-    """L'utilisateur authentifié n'a pas le rôle requis pour cette action."""
+class InvalidPasswordError(AnonymiaError):
+    """Le mot de passe proposé ne respecte pas la politique (longueur)."""
+
+
+class UserAlreadyExistsError(AnonymiaError):
+    """Le nom d'utilisateur demandé est déjà pris."""
+
+
+class UserNotFoundError(AnonymiaError):
+    """Aucun compte ne correspond à l'identifiant fourni."""
+
+
+class SelfModificationError(AnonymiaError):
+    """Un administrateur tente de modifier ou supprimer son propre compte."""

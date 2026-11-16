@@ -17,9 +17,8 @@ Le juge ne bloque jamais la détection elle-même ; en revanche
 `injection_detected` est consommé en aval : audit (F4), pénalité de débit et
 bascule forcée de l'anonymisation directe (FO2) sur le masquage.
 
-Note d'implémentation : `_injection_detected` est un état request-scoped.
-LLMDetector est instancié à chaque requête (via get_detection_service),
-ce qui garantit qu'il n'y a pas de pollution entre requêtes concurrentes.
+Le détecteur est sans état : ce qu'il observe sur l'injection est renvoyé par
+`detect_with_report` (InjectionReport), pas mémorisé entre deux appels.
 """
 
 import asyncio
@@ -32,8 +31,9 @@ from anonymia.infrastructure.llm.prompt_templates import (
     build_user_message,
     detection_max_tokens,
 )
+from anonymia.service.entities.injection import InjectionReport
 from anonymia.service.entities.pii import PIISpan
-from anonymia.service.interfaces.injection_judge import InjectionJudge, JudgeVerdict
+from anonymia.service.interfaces.injection_judge import InjectionJudge
 from anonymia.service.interfaces.llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -55,70 +55,51 @@ class LLMDetector:
         self._verifier = output_verifier
         self._judge = judge
         self._judge_threshold = judge_threshold
-        self._injection_detected: bool | None = None
-        self._injection_threats: list[str] = []
-        self._judge_verdict: JudgeVerdict | None = None
 
     def name(self) -> str:
         return "llm"
 
-    def injection_detected(self) -> bool:
-        """True si la dernière détection a repéré une tentative d'injection."""
-        if self._injection_detected is None:
-            raise RuntimeError("injection_detected() appelé avant detect()")
-        return self._injection_detected
-
-    def injection_threats(self) -> list[str]:
-        """Noms des patterns d'injection détectés par l'InjectionFilter."""
-        return self._injection_threats
-
-    def judge_verdict(self) -> JudgeVerdict | None:
-        """Verdict du juge LLM, ou None si le juge n'est pas configuré."""
-        return self._judge_verdict
-
     async def detect(self, content: str) -> list[PIISpan]:
-        """Détecte les PII à format libre dans `content`.
+        """Détecte les PII à format libre dans `content` (contrat PIIDetector)."""
+        spans, _ = await self.detect_with_report(content)
+        return spans
 
-        Sans juge (comportement par défaut) :
-          InjectionFilter → LLMClient → OutputVerifier
+    async def detect_with_report(self, content: str) -> tuple[list[PIISpan], InjectionReport]:
+        """Détecte les PII et rend compte des tentatives d'injection observées.
 
-        Avec juge (FO3, si `judge` fourni à la construction) :
-          InjectionFilter → asyncio.gather(juge, détection) → OutputVerifier
-          Le juge et la détection s'exécutent en parallèle : la latence totale
-          est max(juge, détection) au lieu de leur somme.
+        Sans juge : InjectionFilter → LLMClient → OutputVerifier.
+        Avec juge (FO3) : le juge et la détection partent en parallèle
+        (asyncio.gather) — la latence est max(juge, détection), pas leur somme.
         """
-        static_threats = self._filter.scan(content)
-        self._injection_threats = static_threats
-        user_message = build_user_message(content)
-        max_tokens = detection_max_tokens(content)
-
-        if self._judge is not None:
-            judge_verdict, raw = await asyncio.gather(
-                self._judge.judge(content),
-                self._client.complete(
-                    SYSTEM_PROMPT, user_message, max_tokens=max_tokens, purpose="detect"
-                ),
-            )
-            self._judge_verdict = judge_verdict
-            judge_positive = (
-                judge_verdict.is_adversarial and judge_verdict.confidence >= self._judge_threshold
-            )
-            self._injection_detected = bool(static_threats) or judge_positive
-            if judge_verdict.is_adversarial:
-                # `reason` est un texte libre produit par le modèle à partir du
-                # contenu soumis : il n'est pas journalisé (injection de log, PII).
-                logger.warning(
-                    "llm_judge_adversarial",
-                    extra={
-                        "confidence": judge_verdict.confidence,
-                        "above_threshold": judge_positive,
-                    },
-                )
+        threats = self._filter.scan(content)
+        completion = self._client.complete(
+            SYSTEM_PROMPT,
+            build_user_message(content),
+            max_tokens=detection_max_tokens(content),
+            purpose="detect",
+        )
+        if self._judge is None:
+            raw, verdict = await completion, None
         else:
-            raw = await self._client.complete(
-                SYSTEM_PROMPT, user_message, max_tokens=max_tokens, purpose="detect"
-            )
-            self._judge_verdict = None
-            self._injection_detected = bool(static_threats)
+            raw, verdict = await asyncio.gather(completion, self._judge.judge(content))
 
-        return self._verifier.verify(raw, content, detector_name=self.name())
+        judge_positive = (
+            verdict is not None
+            and verdict.is_adversarial
+            and verdict.confidence >= self._judge_threshold
+        )
+        if verdict is not None and verdict.is_adversarial:
+            # `reason` est un texte libre produit par le modèle à partir du
+            # contenu soumis : il n'est pas journalisé (injection de log, PII).
+            logger.warning(
+                "llm_judge_adversarial",
+                extra={"confidence": verdict.confidence, "above_threshold": judge_positive},
+            )
+
+        spans = self._verifier.verify(raw, content, detector_name=self.name())
+        report = InjectionReport(
+            threats=tuple(threats),
+            judge_verdict=verdict,
+            detected=bool(threats) or judge_positive,
+        )
+        return spans, report

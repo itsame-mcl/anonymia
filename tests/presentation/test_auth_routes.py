@@ -5,46 +5,22 @@ Le FakeUserRepository remplace PostgresUserRepository via dependency_overrides,
 ce qui permet de tester la présentation sans infra.
 """
 
-import uuid
-from datetime import UTC, datetime
-
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from anonymia.presentation.dependencies import get_app_settings_service, get_auth_service
+from anonymia.presentation.dependencies import (
+    get_app_settings_service,
+    get_auth_service,
+    get_user_service,
+)
 from anonymia.presentation.main import create_app
 from anonymia.service.auth_service import AuthService
-from anonymia.service.entities.user import User, UserRole
-from anonymia.service.exceptions import PersistenceError
+from anonymia.service.user_service import UserService
 from anonymia.settings import Settings, get_settings
+from tests.fakes import FakeUserRepository
 
 # ≥ 32 octets : PyJWT avertit en dessous (RFC 7518 §3.2, HMAC-SHA256)
 _TEST_SECRET = "test-secret-key-32-bytes-minimum-ok"
-
-
-class FakeUserRepository:
-    def __init__(self) -> None:
-        self._users: dict[str, User] = {}
-        self._hashes: dict[str, str] = {}
-
-    async def create(self, username: str, password_hash: str, role: UserRole) -> User:
-        if username in self._users:
-            raise PersistenceError(f"Nom d'utilisateur déjà pris : {username}")
-        user = User(
-            id=uuid.uuid4(),
-            username=username,
-            role=role,
-            created_at=datetime.now(UTC),
-        )
-        self._users[username] = user
-        self._hashes[username] = password_hash
-        return user
-
-    async def find_by_username(self, username: str) -> User | None:
-        return self._users.get(username)
-
-    async def get_password_hash(self, username: str) -> str | None:
-        return self._hashes.get(username)
 
 
 class _FakeAppSettings:
@@ -74,6 +50,7 @@ def test_app(fake_repo: FakeUserRepository):  # type: ignore[no-untyped-def]
         algorithm="HS256",
         token_expire_minutes=60,
     )
+    app.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
     return app
 
 
@@ -189,12 +166,13 @@ async def test_register_closed_by_default(fake_repo: FakeUserRepository) -> None
         algorithm="HS256",
         token_expire_minutes=60,
     )
+    app.dependency_overrides[get_user_service] = lambda: UserService(fake_repo)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post(
             "/auth/register", json={"username": "alice", "password": "motdepasse123"}
         )
     assert response.status_code == 403
-    assert "alice" not in fake_repo._users
+    assert "alice" not in fake_repo.users
 
 
 async def test_register_duplicate_message_is_generic(client: AsyncClient) -> None:

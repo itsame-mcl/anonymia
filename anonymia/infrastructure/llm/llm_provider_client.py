@@ -47,10 +47,6 @@ class LLMProviderClient:
         )
         self._model = model
         self._max_output_tokens = max_output_tokens
-        # Compteurs cumulés du processus (observabilité, pas de persistance).
-        self.total_prompt_tokens: int = 0
-        self.total_completion_tokens: int = 0
-        self.total_calls: int = 0
 
     async def complete(
         self,
@@ -106,9 +102,6 @@ class LLMProviderClient:
         usage = getattr(response, "usage", None)
         prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
         completion_tokens = int(getattr(usage, "completion_tokens", 0) or 0)
-        self.total_calls += 1
-        self.total_prompt_tokens += prompt_tokens
-        self.total_completion_tokens += completion_tokens
         usage_logger.info(
             "llm_usage",
             extra={
@@ -118,8 +111,5 @@ class LLMProviderClient:
                 "completion_tokens": completion_tokens,
                 "total_tokens": prompt_tokens + completion_tokens,
                 "latency_ms": round((time.perf_counter() - started) * 1000),
-                "cumulative_prompt_tokens": self.total_prompt_tokens,
-                "cumulative_completion_tokens": self.total_completion_tokens,
-                "cumulative_calls": self.total_calls,
             },
         )

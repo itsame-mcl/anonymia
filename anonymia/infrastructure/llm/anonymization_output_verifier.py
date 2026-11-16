@@ -15,30 +15,27 @@ Modèle de menace, en deux volets :
    excéder ce qu'exigent les pseudonymes.
 """
 
-import logging
 import re
 from collections import Counter
 from dataclasses import dataclass, field
 
 from anonymia.service.entities.pii import PIISpan
 
-logger = logging.getLogger(__name__)
-
-_TOKEN_RE = re.compile(r"\w+", re.UNICODE)
+_WORD_RE = re.compile(r"\w+")
 
 
-@dataclass
+@dataclass(frozen=True, slots=True, kw_only=True)
 class AnonymizationVerification:
+    """Résultat de la vérification : valide, ou rejeté pour une raison nommée."""
+
     is_valid: bool
-    anonymized: str
+    # Critère en échec ("" si valide) : empty_output, length_anomaly,
+    # text_not_preserved, unexpected_generation ou pii_leaked.
+    reason: str = ""
     # Types (jamais le texte) des PII oracle retrouvées dans la sortie.
     leaks: list[str] = field(default_factory=list)
-    length_ratio: float = 0.0
-    # Part des mots hors PII de la source retrouvés dans la sortie (1.0 = tous).
-    preserved_ratio: float = 1.0
-    # Mots de la sortie absents de la source (au-delà des occurrences existantes).
-    novel_tokens: int = 0
-    reason: str = ""
+    # Mesures ayant motivé le rejet — des nombres seulement, journalisables.
+    metrics: dict[str, float] = field(default_factory=dict)
 
 
 class LLMAnonymizationVerifier:
@@ -46,8 +43,8 @@ class LLMAnonymizationVerifier:
 
     Critères (dans l'ordre) :
     1. Sortie non vide.
-    2. Ratio de longueur raisonnable [0.3, 3.0] — détecte troncature ou
-       hallucination massive.
+    2. Ratio de longueur sortie/source dans [MIN_LENGTH_RATIO, MAX_LENGTH_RATIO]
+       — détecte troncature ou hallucination massive.
     3. Conservation du texte hors PII : au moins `MIN_PRESERVED_RATIO` des mots
        de la source situés hors des spans détectés se retrouvent dans la sortie.
        Un LLM qui « ne modifie pas le texte hors des données personnelles »
@@ -66,136 +63,73 @@ class LLMAnonymizationVerifier:
     détournement (génération libre acceptée).
     """
 
-    _MIN_RATIO: float = 0.3
-    _MAX_RATIO: float = 3.0
+    MIN_LENGTH_RATIO: float = 0.3
+    MAX_LENGTH_RATIO: float = 3.0
     MIN_PRESERVED_RATIO: float = 0.8
     NOVELTY_ALLOWANCE: int = 10
     NOVELTY_FACTOR: int = 3
 
     def verify(
         self,
-        raw_output: str,
+        output: str,
         source: str,
         oracle_spans: list[PIISpan],
         all_spans: list[PIISpan] | None = None,
     ) -> AnonymizationVerification:
-        """Valide `raw_output` comme anonymisation de `source`.
+        """Valide `output` comme anonymisation de `source`.
 
         Args:
-            raw_output: texte renvoyé par le LLM.
+            output: texte renvoyé par le LLM.
             source: document original.
             oracle_spans: spans regex (confiance 1.0) qui ne doivent plus apparaître.
             all_spans: tous les spans détectés (tous détecteurs) — délimitent le
                 texte « hors PII » attendu inchangé. None = oracle_spans.
         """
-        if not raw_output or not raw_output.strip():
-            logger.warning("llm_anon_verif_empty_output")
-            return AnonymizationVerification(is_valid=False, anonymized="", reason="empty_output")
+        if not output.strip():
+            return _rejected("empty_output")
 
-        ratio = len(raw_output) / max(len(source), 1)
-        if ratio < self._MIN_RATIO or ratio > self._MAX_RATIO:
-            logger.warning(
-                "llm_anon_verif_length_anomaly",
-                extra={
-                    "ratio": round(ratio, 2),
-                    "source_len": len(source),
-                    "output_len": len(raw_output),
-                },
-            )
-            return AnonymizationVerification(
-                is_valid=False,
-                anonymized=raw_output,
-                length_ratio=ratio,
-                reason="length_anomaly",
-            )
+        length_ratio = len(output) / max(len(source), 1)
+        if not self.MIN_LENGTH_RATIO <= length_ratio <= self.MAX_LENGTH_RATIO:
+            return _rejected("length_anomaly", length_ratio=round(length_ratio, 2))
 
-        spans = all_spans if all_spans is not None else oracle_spans
-        preserved_ratio, missing_tokens, novel_tokens, pii_tokens = self._similarity(
-            source, raw_output, spans
-        )
-        if preserved_ratio < self.MIN_PRESERVED_RATIO and missing_tokens > self.NOVELTY_ALLOWANCE:
-            logger.warning(
-                "llm_anon_verif_text_not_preserved",
-                extra={"preserved_ratio": round(preserved_ratio, 2)},
-            )
-            return AnonymizationVerification(
-                is_valid=False,
-                anonymized=raw_output,
-                length_ratio=ratio,
-                preserved_ratio=preserved_ratio,
-                novel_tokens=novel_tokens,
-                reason="text_not_preserved",
-            )
-        novelty_budget = self.NOVELTY_ALLOWANCE + self.NOVELTY_FACTOR * pii_tokens
-        if novel_tokens > novelty_budget:
-            logger.warning(
-                "llm_anon_verif_unexpected_generation",
-                extra={"novel_tokens": novel_tokens, "budget": novelty_budget},
-            )
-            return AnonymizationVerification(
-                is_valid=False,
-                anonymized=raw_output,
-                length_ratio=ratio,
-                preserved_ratio=preserved_ratio,
-                novel_tokens=novel_tokens,
-                reason="unexpected_generation",
-            )
+        # Comparaison en multi-ensembles de mots (Counter), en minuscules.
+        # L'ordre des mots n'est pas vérifié : le critère tolère les
+        # reformulations locales, il vise les sorties sans rapport avec la source.
+        pii_spans = all_spans if all_spans is not None else oracle_spans
+        source_words: Counter[str] = Counter()
+        words_outside_pii: Counter[str] = Counter()
+        for match in _WORD_RE.finditer(source):
+            word = match.group().lower()
+            source_words[word] += 1
+            if not any(match.start() < s.end and match.end() > s.start for s in pii_spans):
+                words_outside_pii[word] += 1
+        output_words = Counter(m.group().lower() for m in _WORD_RE.finditer(output))
 
-        leaks: list[str] = []
-        for span in oracle_spans:
-            if re.search(re.escape(span.text), raw_output):
-                leaks.append(span.type.value)
-
-        if leaks:
-            # Types seulement : le texte des PII ne doit pas figurer dans les logs.
-            logger.warning(
-                "llm_anon_verif_pii_leaked",
-                extra={"leaks_count": len(leaks), "leak_types": sorted(set(leaks))},
-            )
-
-        return AnonymizationVerification(
-            is_valid=len(leaks) == 0,
-            anonymized=raw_output,
-            leaks=leaks,
-            length_ratio=ratio,
-            preserved_ratio=preserved_ratio,
-            novel_tokens=novel_tokens,
-            reason="pii_leaked" if leaks else "",
-        )
-
-    @staticmethod
-    def _similarity(source: str, output: str, spans: list[PIISpan]) -> tuple[float, int, int, int]:
-        """Retourne (part des mots hors PII conservés, mots hors PII manquants,
-        mots nouveaux, mots de PII).
-
-        Les mots sont comparés en minuscules, en multi-ensemble (Counter) :
-        l'ordre n'est pas vérifié — le critère est volontairement tolérant aux
-        reformulations locales, il vise les sorties sans rapport avec la source.
-        """
-        ranges = sorted((s.start, s.end) for s in spans)
-        source_all: Counter[str] = Counter()
-        source_outside: Counter[str] = Counter()
-        pii_tokens = 0
-        for match in _TOKEN_RE.finditer(source):
-            token = match.group().lower()
-            source_all[token] += 1
-            if _inside_any(match.start(), match.end(), ranges):
-                pii_tokens += 1
-            else:
-                source_outside[token] += 1
-
-        output_tokens: Counter[str] = Counter(m.group().lower() for m in _TOKEN_RE.finditer(output))
-
-        outside_total = sum(source_outside.values())
-        preserved = sum(min(n, output_tokens[t]) for t, n in source_outside.items())
-        missing_tokens = outside_total - preserved
+        # `&` garde, pour chaque mot, le plus petit des deux nombres d'occurrences.
+        preserved = (words_outside_pii & output_words).total()
+        missing = words_outside_pii.total() - preserved
         # Document entièrement constitué de PII : rien à conserver.
-        preserved_ratio = preserved / outside_total if outside_total else 1.0
+        preserved_ratio = (
+            preserved / words_outside_pii.total() if words_outside_pii.total() else 1.0
+        )
+        if preserved_ratio < self.MIN_PRESERVED_RATIO and missing > self.NOVELTY_ALLOWANCE:
+            return _rejected("text_not_preserved", preserved_ratio=round(preserved_ratio, 2))
 
-        novel_tokens = sum(max(n - source_all[t], 0) for t, n in output_tokens.items())
-        return preserved_ratio, missing_tokens, novel_tokens, pii_tokens
+        # `-` garde les occurrences de la sortie en excès par rapport à la source.
+        novel_words = (output_words - source_words).total()
+        pii_words = source_words.total() - words_outside_pii.total()
+        novelty_budget = self.NOVELTY_ALLOWANCE + self.NOVELTY_FACTOR * pii_words
+        if novel_words > novelty_budget:
+            return _rejected(
+                "unexpected_generation", novel_words=novel_words, novelty_budget=novelty_budget
+            )
+
+        leaks = [span.type.value for span in oracle_spans if span.text in output]
+        if leaks:
+            return AnonymizationVerification(is_valid=False, reason="pii_leaked", leaks=leaks)
+
+        return AnonymizationVerification(is_valid=True)
 
 
-def _inside_any(start: int, end: int, ranges: list[tuple[int, int]]) -> bool:
-    """True si [start, end) chevauche l'un des intervalles (triés)."""
-    return any(start < r_end and end > r_start for r_start, r_end in ranges)
+def _rejected(reason: str, **metrics: float) -> AnonymizationVerification:
+    return AnonymizationVerification(is_valid=False, reason=reason, metrics=metrics)

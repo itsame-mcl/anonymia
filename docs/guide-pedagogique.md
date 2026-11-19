@@ -766,15 +766,15 @@ Pour mémoire, le calendrier suivi sur ce projet. Les TP mentionnés sont ceux d
 
 | Suivi | Date | Phase | Contenu |
 |---|---|---|---|
-| Suivi 1 | 28 août | Analyse | Introduction au caviardage et aux PII (sujet non couvert par les cours à ce stade). Présentation du projet, des deux détecteurs (regex / LLM) et des trois faces du LLM (outil, risque interne, risque externe). Méthode de travail : backlog, sprints, rituels (point hebdo). *Cursus TP1 le même jour (outils, appli d'exemple, Git).* |
-| Suivi 2 | 4 sept | Analyse | Architecture en couches et interfaces (`Protocol`, injection de dépendances), schéma BDD, premier diagramme de classes. Client LLM : contrat text-first, anatomie du prompt système, double rappel, vérification de sortie (préparation F5). *Cursus TP2 le même jour (refactoring, Strategy, Factory).* |
-| Suivi 3 | 11 sept | Analyse | Programmation asynchrone (event loop, `asyncio.gather`, mode dégradé). Sécurisation du détecteur LLM (injection de prompt, défense en profondeur) et stratégie de test (`pytest-asyncio`, `AsyncMock`, jeu adversarial). *Cursus TP3 le même jour (SQL, pattern DAO, tests).* |
+| Suivi 1 | 28 août | Analyse | Introduction au caviardage et aux PII (sujet non couvert par les cours à ce stade) : données personnelles, typologie en trois cercles, précision et rappel. Présentation du projet, des deux détecteurs (regex / LLM) et des trois faces du LLM (outil, risque interne, risque externe). Méthode de travail : Scrum simplifié, backlog, sprints, rituels, point hebdo. *Cursus TP1 le même jour (outils, appli d'exemple, Git).* |
+| Suivi 2 | 4 sept | Analyse | Architecture en couches et interfaces (`Protocol`, injection de dépendances), pattern Repository, schéma BDD, premier diagramme de classes. Client LLM : fonctionnement du modèle, standard OpenAI-compatible, contrat text-first, anatomie du prompt système, double rappel, vérification de sortie, protocole de réglage. *Cursus TP2 le même jour (refactoring, Strategy, Factory).* |
+| Suivi 3 | 11 sept | Analyse | Sécurisation du détecteur LLM (injection de prompt, défense en profondeur) et ce que le dossier doit spécifier : regex décrites en mots, contrat de sortie, diagrammes de séquence, stratégie de test. Puis atelier dossier : relecture à travers cinq checklists (métier, détecteurs, architecture, dynamiques et sécurité, pièces transverses). *Cursus TP3 le même jour (SQL, pattern DAO, tests).* |
+| **17 sept** | — | **Rendu** | **Dossier d'analyse** (date avancée en cours de projet) |
 | — | 18 sept | — | TP4 du cursus seul (Web APIs : FastAPI, Pydantic) — pas de suivi de projet ce jour-là. |
-| Suivi 4 | 25 sept | Analyse | Atelier dossier entièrement dédié à la relecture, à travers cinq checklists (métier, détecteur LLM, architecture, dynamiques et sécurité, pièces transverses). *Cursus TP5 le matin même (frontend Streamlit).* |
-| **5 oct** | — | **Rendu** | **Dossier d'analyse** |
+| Suivi 4 | 25 sept | Implé | Restitution des dossiers, puis kit de démarrage technique : écrire les regex, programmation asynchrone (event loop, `asyncio.gather`, mode dégradé), tests (`pytest-asyncio`, `AsyncMock`, jeu adversarial). Lancement du sprint 1. *Cursus TP5 le même jour (frontend Streamlit).* |
 | Suivi 5 et 6 | 3-5 nov (immersion) | Implé | Trois jours d'implémentation intensive : F2 (LLMDetector), F3, F4, puis F5. Suivi 5 (mardi matin) : revue d'avancement et fixation des objectifs. Suivi 6 (jeudi soir) : bilan des objectifs et rétro éclair. Tests automatisés avec jeu adversarial. |
 | Suivi 7 | 20 nov | Implé | Dernière séance avant le rendu final : préparation du rapport et de la soutenance, priorisation du temps restant, bilan des objectifs fixés en immersion. |
-| **23 nov** | — | **Rendu** | **Rapport final + code** |
+| **25 nov** | — | **Rendu** | **Rapport final + code** |
 | **9 déc** | — | **Soutenance** | |
 
 ### Découpage du travail par sprint

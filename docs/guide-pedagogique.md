@@ -218,7 +218,7 @@ Cette typologie a servi de point de départ pour définir le périmètre exact d
 | Type | Exemples | Notes |
 |---|---|---|
 | `LOCATION` | `Châtillon`, `Lyon` | Une commune seule peut être identifiante si elle est petite. À décider : seuil de population ? |
-| `DATE_OF_BIRTH` | `né le 12 mars 1985` | Date de naissance uniquement (contexte « né le »). Les dates calendaires ordinaires ne sont pas des PII ; seul le contexte permet de les distinguer. |
+| `DATE_OF_BIRTH` | `né le 12 mars 1985` | Date de naissance uniquement (contexte « né le »). Les dates calendaires ordinaires ne sont pas des PII ; seul le contexte permet de les distinguer. Le span couvre la date seule (`12 mars 1985`) : « né le » est le déclencheur, pas la donnée. |
 | `LICENSE_PLATE` | `AB-123-CD` | Format normalisé. |
 | `PASSPORT` | `12AB34567` | Format reconnaissable. |
 | `ORG` | `INSEE`, `Mairie de Châtillon` | Une organisation publique l'est-elle ? Une PME locale est plus identifiante. |

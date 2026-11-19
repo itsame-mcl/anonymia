@@ -121,6 +121,7 @@ Synthèse :
 
 - `docs/guide-pedagogique.md` : guide complet du projet (présentation, fonctionnalités, architecture, UML, typologie des PII, diagrammes de séquence, prompts adversariaux, déploiement). À lire en intégralité avant de commencer.
 - `docs/adversarial-prompts.md` : catalogue des prompts adversariaux pour les tests de F5.
+- `docs/encadrement.md` : méthode de travail, attendus des livrables (dossier, rapport, soutenance) donnés en séance.
 
 ## Ce que tu peux faire sans demander
 

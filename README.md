@@ -134,6 +134,35 @@ résultat dépend du modèle, il est informatif (`xpassed` = le modèle a résis
 et ne fait jamais échouer la suite. Dernière validation : `gemma4-26b-moe` sur
 SSPCloud, 49 `xpassed` sur 50.
 
+### Benchmark sur le corpus de référence
+
+[`corpus/`](corpus/README.md) contient 68 documents administratifs fictifs
+(dont 13 sans PII et 17 adversariaux) et leur grille de vérité : 291 PII
+typées et positionnées. Le module `benchmark` y fait tourner les détecteurs,
+sans BDD ni authentification, et compare leurs spans à la grille.
+
+```bash
+uv run python -m benchmark                          # détecteurs activés par .env
+uv run python -m benchmark --detecteurs regex       # sans réseau, instantané
+uv run python -m benchmark --sortie rapport.md --json detail.json
+uv run python -m benchmark --cercles 1,2,3 --documents doc_005.txt,doc_064.md
+```
+
+Le rapport note chaque détecteur isolément et leur fusion (ce que l'API
+renvoie), selon deux critères côte à côte : IoU ≥ 0,75 (comme le Playground)
+et simple recouvrement. Il ventile les résultats par type de PII, longueur et
+nature de document, liste les détections sur les documents sans PII et vérifie
+l'invariant des documents adversariaux. Par défaut, seuls les cercles 1 et 2 de
+la typologie sont évalués : le cercle 3 n'est pas implémenté.
+
+Avec le LLM activé, un passage complet coûte environ deux appels par document
+(détection et juge), soit ~140 appels. `--concurrence` (4 par défaut) borne les
+documents traités en parallèle.
+
+Le corpus est rédigé à la main dans `corpus/generation/sources/` puis compilé
+(`python corpus/generation/compile_corpus.py <sortie>`) ; un test unitaire
+vérifie que documents et grille versionnés correspondent aux sources.
+
 ---
 
 ## Utilisation de l'API

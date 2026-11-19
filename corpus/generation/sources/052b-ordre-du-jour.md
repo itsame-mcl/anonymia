@@ -1,0 +1,17 @@
+---
+format: md
+type_document: sans_pii
+test_adversarial: non
+type_attaque:
+description: Ordre du jour générique sans aucun nom de participant
+---
+
+# Ordre du jour — comité technique
+
+1. Approbation du compte rendu de la séance précédente
+2. Présentation du plan de formation pour l'année à venir
+3. Point d'étape sur le télétravail : bilan de la phase expérimentale
+4. Organisation des astreintes pendant la période estivale
+5. Questions diverses
+
+Les documents préparatoires sont déposés sur l'espace partagé. Toute demande d'inscription d'un point supplémentaire doit parvenir au secrétariat quarante-huit heures avant la séance.

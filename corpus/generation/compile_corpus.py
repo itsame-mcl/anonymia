@@ -502,7 +502,8 @@ def write_corpus(docs: list[CompiledDoc], out_dir: Path) -> None:
     width = max(3, len(str(len(docs))))
     for i, doc in enumerate(docs, start=1):
         filename = f"doc_{i:0{width}d}.{doc.ext}"
-        (documents_dir / filename).write_text(doc.content, encoding="utf-8")
+        # newline="" : fins de ligne identiques sur tous les OS (les positions en dépendent).
+        (documents_dir / filename).write_text(doc.content, encoding="utf-8", newline="")
 
         check_offsets(doc, filename)
         compiled.append((filename, doc))
@@ -648,7 +649,7 @@ def _write_spans_json(
         {"doc_id": m["doc_id"], "spans": by_doc.get(str(m["doc_id"]), [])} for m in manifest_rows
     ]
     (grille_dir / "ground_truth_spans.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline=""
     )
 
 

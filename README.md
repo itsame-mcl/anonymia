@@ -288,7 +288,8 @@ Pour aller plus loin :
 - [`docs/architecture.md`](docs/architecture.md) — composition réelle, tableau des endpoints, garde-fous, modes dégradés ;
 - [`docs/guide-pedagogique.md`](docs/guide-pedagogique.md) — sujet complet, architecture cible, typologie des PII, annexes techniques ;
 - [`docs/adversarial-prompts.md`](docs/adversarial-prompts.md) — catalogue des prompts adversariaux testés (F5) ;
-- [`docs/llm-position-finding.md`](docs/llm-position-finding.md) — pourquoi le LLM ne calcule pas lui-même les positions des PII.
+- [`docs/llm-position-finding.md`](docs/llm-position-finding.md) — pourquoi le LLM ne calcule pas lui-même les positions des PII ;
+- [`docs/encadrement.md`](docs/encadrement.md) — méthode de travail (Scrum simplifié), attendus du dossier d'analyse, immersion, rapport final et soutenance.
 
 ---
 

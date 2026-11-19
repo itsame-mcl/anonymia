@@ -47,9 +47,9 @@ La traçabilité des pièces est partielle. Les justificatifs sont numérisés, 
 
 Le ⟦INTERNAL_ID:dossier n°2024-3391⟧ illustre à lui seul trois des constats précédents.
 
-La demande, déposée par ⟦PERSON:Mme Fatoumata Sylla⟧, portait sur une aide au maintien de la fourniture d'électricité. Elle a été refusée une première fois en avril 2024, au motif d'un cumul avec une aide du fonds de solidarité pour le logement, sans que la règle de non-cumul invoquée figure dans un texte quelconque. La décision a été notifiée par courrier à ⟦ADDRESS_FULL:15 rue Jean Jaurès, 76600 Le Havre⟧ avec une motivation d'une ligne.
+La demande, déposée par Mme ⟦PERSON:Fatoumata Sylla⟧, portait sur une aide au maintien de la fourniture d'électricité. Elle a été refusée une première fois en avril 2024, au motif d'un cumul avec une aide du fonds de solidarité pour le logement, sans que la règle de non-cumul invoquée figure dans un texte quelconque. La décision a été notifiée par courrier à ⟦ADDRESS_FULL:15 rue Jean Jaurès, 76600 Le Havre⟧ avec une motivation d'une ligne.
 
-⟦PERSON:Mme Sylla|deuxième occurrence, par nom de famille⟧ a rappelé le service, a obtenu un réexamen par téléphone, et l'aide a été accordée trois semaines plus tard. Rien, au dossier, n'explique ce qui a changé entre les deux décisions. L'agent interrogé par la mission se souvient parfaitement du dossier et de sa motivation ; celle-ci n'a simplement jamais été écrite.
+Mme ⟦PERSON:Sylla|deuxième occurrence, par nom de famille⟧ a rappelé le service, a obtenu un réexamen par téléphone, et l'aide a été accordée trois semaines plus tard. Rien, au dossier, n'explique ce qui a changé entre les deux décisions. L'agent interrogé par la mission se souvient parfaitement du dossier et de sa motivation ; celle-ci n'a simplement jamais été écrite.
 
 Ce cas n'est pas isolé. Il est cité parce qu'il est documenté de bout en bout, ce qui est rare.
 

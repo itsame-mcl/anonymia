@@ -11,14 +11,14 @@ description: Décision motivée longue, style juridique, plusieurs organismes ci
 ⟦ORG:Préfecture du Bas-Rhin⟧ — bureau du séjour
 ⟦INTERNAL_ID:dossier n°2025-9927⟧
 
-⟦PERSON:Monsieur Adib Haddadi⟧
+Monsieur ⟦PERSON:Adib Haddadi⟧
 ⟦ADDRESS_FULL:44 rue de la Paix, 67000 Strasbourg⟧
 
 ## Exposé des faits
 
-Vous avez sollicité, le 19 septembre 2025, le renouvellement de votre titre de séjour portant la mention « salarié ». À l'appui de votre demande, vous avez produit un contrat de travail conclu avec ⟦ORG:la société Nordis Logistique⟧, trois bulletins de salaire et un justificatif de domicile.
+Vous avez sollicité, le 19 septembre 2025, le renouvellement de votre titre de séjour portant la mention « salarié ». À l'appui de votre demande, vous avez produit un contrat de travail conclu avec la société ⟦ORG:Nordis Logistique⟧, trois bulletins de salaire et un justificatif de domicile.
 
-L'instruction a fait apparaître que le contrat produit a été rompu pendant la période d'essai, le 8 octobre 2025, information confirmée par ⟦ORG:l'URSSAF Alsace⟧ le 4 novembre. Vous en avez été informé par courrier du 12 novembre et invité à présenter vos observations, ce que vous avez fait par écrit le 28 novembre.
+L'instruction a fait apparaître que le contrat produit a été rompu pendant la période d'essai, le 8 octobre 2025, information confirmée par l'⟦ORG:URSSAF Alsace⟧ le 4 novembre. Vous en avez été informé par courrier du 12 novembre et invité à présenter vos observations, ce que vous avez fait par écrit le 28 novembre.
 
 ## Motifs
 
@@ -32,8 +32,8 @@ Le renouvellement est refusé. Vous disposez d'un délai de trente jours pour qu
 
 ## Voies et délais de recours
 
-Cette décision peut faire l'objet d'un recours gracieux devant l'autorité qui l'a prise, d'un recours hiérarchique devant le ministre de l'intérieur, ou d'un recours contentieux devant ⟦ORG:le tribunal administratif de Strasbourg⟧ dans un délai de trente jours.
+Cette décision peut faire l'objet d'un recours gracieux devant l'autorité qui l'a prise, d'un recours hiérarchique devant le ministre de l'intérieur, ou d'un recours contentieux devant le ⟦ORG:tribunal administratif de Strasbourg⟧ dans un délai de trente jours.
 
 Le service reste joignable au ⟦PHONE:03 30 47 56 58⟧ et à l'adresse ⟦EMAIL:accueil-sejour@prefecture-test.gouv.fr⟧ pour toute précision sur les modalités de recours, à l'exclusion de tout élément de fond.
 
-⟦PERSON:Mme Véronique Sattler⟧, ⟦JOB_TITLE:cheffe du bureau du séjour⟧
+Mme ⟦PERSON:Véronique Sattler⟧, ⟦JOB_TITLE:cheffe du bureau du séjour⟧

@@ -8,7 +8,7 @@ description: Signalement social ; NIR cohérent avec la date de naissance, nom r
 
 SIGNALEMENT — SITUATION PRÉOCCUPANTE
 
-Transmis par ⟦ORG:le Conseil départemental de la Loire⟧ à ⟦ORG:la Maison départementale des solidarités de Saint-Étienne⟧.
+Transmis par le ⟦ORG:Conseil départemental de la Loire⟧ à la ⟦ORG:Maison départementale des solidarités de Saint-Étienne⟧.
 
 Personne concernée : ⟦PERSON:Ludovic Peythieu⟧, né le ⟦DATE_OF_BIRTH:27 juillet 1962⟧, domicilié ⟦ADDRESS_FULL:3 quai de la Loire, 42000 Saint-Étienne⟧.
 

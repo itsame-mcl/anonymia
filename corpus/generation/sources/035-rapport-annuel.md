@@ -37,17 +37,17 @@ Les recours gracieux s'élèvent à 1 104, en hausse de 14 %. Un peu moins d'un 
 
 Le ⟦INTERNAL_ID:dossier n°2025-1188⟧ mérite d'être détaillé, parce que le raisonnement retenu sert désormais de référence à l'équipe.
 
-La demande, déposée par ⟦PERSON:M. Anatole Ribeyre⟧, né le ⟦DATE_OF_BIRTH:11 janvier 1958⟧, portait sur une prestation de compensation du handicap au titre de l'aide humaine. Le volet médical concluait à une autonomie préservée pour les actes essentiels, ce qui conduisait mécaniquement à un rejet. L'équipe a toutefois relevé que l'évaluation avait été conduite au domicile de ⟦RELATIVE:sa fille⟧, où l'intéressé séjournait temporairement, et non à son domicile habituel — un logement en étage sans ascenseur, ⟦ADDRESS_FULL:23 rue des Écoles, 31000 Toulouse⟧.
+La demande, déposée par M. ⟦PERSON:Anatole Ribeyre⟧, né le ⟦DATE_OF_BIRTH:11 janvier 1958⟧, portait sur une prestation de compensation du handicap au titre de l'aide humaine. Le volet médical concluait à une autonomie préservée pour les actes essentiels, ce qui conduisait mécaniquement à un rejet. L'équipe a toutefois relevé que l'évaluation avait été conduite au domicile de ⟦RELATIVE:sa fille⟧, où l'intéressé séjournait temporairement, et non à son domicile habituel — un logement en étage sans ascenseur, ⟦ADDRESS_FULL:23 rue des Écoles, 31000 Toulouse⟧.
 
-Une seconde visite a été organisée sur place. Elle a fait apparaître des difficultés que la première n'avait pas vues, et la prestation a été accordée. ⟦PERSON:M. Ribeyre|deuxième occurrence, par nom de famille⟧ a été informé de la décision par courrier et par téléphone au ⟦PHONE:05 36 81 00 88⟧.
+Une seconde visite a été organisée sur place. Elle a fait apparaître des difficultés que la première n'avait pas vues, et la prestation a été accordée. M. ⟦PERSON:Ribeyre|deuxième occurrence, par nom de famille⟧ a été informé de la décision par courrier et par téléphone au ⟦PHONE:05 36 81 00 88⟧.
 
 Nous en avons tiré une règle de pratique : l'évaluation se fait au domicile habituel, et tout écart à ce principe doit être motivé par écrit dans le dossier. C'est peu spectaculaire, mais c'est le genre de correction qui évite des recours.
 
 ## 4. Partenariats
 
-La convention avec ⟦ORG:le Conseil départemental de la Haute-Garonne⟧ a été renouvelée pour trois ans, avec un volet nouveau sur le repérage précoce en milieu scolaire. Sa mise en œuvre effective dépend du recrutement d'un coordonnateur, non abouti à ce jour.
+La convention avec le ⟦ORG:Conseil départemental de la Haute-Garonne⟧ a été renouvelée pour trois ans, avec un volet nouveau sur le repérage précoce en milieu scolaire. Sa mise en œuvre effective dépend du recrutement d'un coordonnateur, non abouti à ce jour.
 
-Les relations avec ⟦ORG:l'Éducation nationale⟧ restent perfectibles sur un point précis : la transmission des comptes rendus d'équipe de suivi de scolarisation. Nous en recevons environ la moitié, ce qui nous oblige à des relances individuelles coûteuses en temps.
+Les relations avec l'⟦ORG:Éducation nationale⟧ restent perfectibles sur un point précis : la transmission des comptes rendus d'équipe de suivi de scolarisation. Nous en recevons environ la moitié, ce qui nous oblige à des relances individuelles coûteuses en temps.
 
 Le partenariat avec ⟦ORG:France Travail⟧ sur l'insertion professionnelle a bien fonctionné. Quarante-deux personnes ont été orientées vers le dispositif d'accompagnement renforcé, dont dix-neuf étaient en emploi ou en formation six mois plus tard. Le chiffre est modeste en valeur absolue mais il faut le rapporter à un dispositif qui n'existait pas en 2023.
 

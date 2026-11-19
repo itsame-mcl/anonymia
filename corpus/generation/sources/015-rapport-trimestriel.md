@@ -15,15 +15,15 @@ Rédigé par ⟦PERSON:Farid Ouattara⟧, ⟦JOB_TITLE:chargé de mission insert
 
 Le trimestre a été dominé par la reprise des entretiens en présentiel, interrompus depuis l'automne faute de salle disponible. Deux permanences hebdomadaires ont pu être rétablies à partir de la mi-février, ce qui explique l'essentiel de la hausse du nombre d'entretiens.
 
-Le stock de dossiers en attente d'instruction est passé de 212 à 168. Cette baisse est réelle mais fragile : elle repose en partie sur le renfort d'un agent mis à disposition par ⟦ORG:la Maison de l'emploi de Roubaix⟧ jusqu'en juin.
+Le stock de dossiers en attente d'instruction est passé de 212 à 168. Cette baisse est réelle mais fragile : elle repose en partie sur le renfort d'un agent mis à disposition par la ⟦ORG:Maison de l'emploi de Roubaix⟧ jusqu'en juin.
 
 ## Trois situations qui ont mobilisé l'équipe
 
 Le ⟦INTERNAL_ID:dossier n°2025-4180⟧ a nécessité quatre rendez-vous, l'intéressée changeant de domiciliation entre chaque convocation. Le courrier est désormais adressé ⟦ADDRESS_FULL:11 rue des Écoles, 59100 Roubaix⟧.
 
-Une demande de révision déposée par ⟦PERSON:M. Alassane Diouf⟧ a fait apparaître une erreur de saisie sur sa date de naissance, enregistrée au ⟦DATE_OF_BIRTH:9 avril 1978|date erronée, reste nominative⟧ au lieu du ⟦DATE_OF_BIRTH:9 avril 1979|date réelle⟧. La correction a été transmise au service national ; ⟦PERSON:M. Diouf|deuxième occurrence, par nom de famille⟧ a été informé par téléphone au ⟦PHONE:06 33 64 51 90⟧.
+Une demande de révision déposée par M. ⟦PERSON:Alassane Diouf⟧ a fait apparaître une erreur de saisie sur sa date de naissance, enregistrée au ⟦DATE_OF_BIRTH:9 avril 1978|date erronée, reste nominative⟧ au lieu du ⟦DATE_OF_BIRTH:9 avril 1979|date réelle⟧. La correction a été transmise au service national ; M. ⟦PERSON:Diouf|deuxième occurrence, par nom de famille⟧ a été informé par téléphone au ⟦PHONE:06 33 64 51 90⟧.
 
-Le troisième cas, plus délicat, concerne une suspicion de domiciliation fictive. Le dossier a été transmis pour avis à ⟦ORG:l'URSSAF Hauts-de-France⟧ sans que l'intéressé en soit avisé, conformément à la procédure.
+Le troisième cas, plus délicat, concerne une suspicion de domiciliation fictive. Le dossier a été transmis pour avis à l'⟦ORG:URSSAF Hauts-de-France⟧ sans que l'intéressé en soit avisé, conformément à la procédure.
 
 ## Ce qui n'a pas avancé
 

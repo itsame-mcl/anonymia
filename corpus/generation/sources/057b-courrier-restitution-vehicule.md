@@ -9,7 +9,7 @@ description: Courrier de restitution de véhicule en fourrière, plaque et pièc
 ⟦ORG:Fourrière municipale de Perpignan⟧
 Objet : mise en fourrière et conditions de restitution
 
-⟦PERSON:M. Salvatore Ruggieri⟧
+M. ⟦PERSON:Salvatore Ruggieri⟧
 ⟦ADDRESS_FULL:38 boulevard Gambetta, 66000 Perpignan⟧
 
 Monsieur,

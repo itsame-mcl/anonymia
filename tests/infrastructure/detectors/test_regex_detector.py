@@ -239,8 +239,9 @@ async def test_date_of_birth_detected(detector):
 
     dob_spans = [s for s in spans if s.type == PIIType.DATE_OF_BIRTH]
     assert len(dob_spans) == 1
-    # La phrase entière "né le 12 mars 1985" est dans le span
-    assert "12 mars 1985" in dob_spans[0].text
+    # Convention du corpus : le span couvre la date seule, pas « né le »
+    assert dob_spans[0].text == "12 mars 1985"
+    assert content[dob_spans[0].start : dob_spans[0].end] == "12 mars 1985"
     assert_offsets_correct(content, spans)
 
 
@@ -251,6 +252,21 @@ async def test_date_of_birth_feminine(detector):
 
     dob_spans = [s for s in spans if s.type == PIIType.DATE_OF_BIRTH]
     assert len(dob_spans) == 1
+    assert dob_spans[0].text == "1er janvier 1990"
+    assert_offsets_correct(content, spans)
+
+
+@pytest.mark.asyncio
+async def test_date_of_birth_span_excludes_trigger_across_line_break(detector):
+    """Le déclencheur peut être séparé de la date par un saut de ligne : seul
+    le texte de la date est retenu, offsets compris."""
+    content = "Née le\n3 mars 1960 à Lyon."
+    spans = await detector.detect(content)
+
+    dob_spans = [s for s in spans if s.type == PIIType.DATE_OF_BIRTH]
+    assert len(dob_spans) == 1
+    assert dob_spans[0].text == "3 mars 1960"
+    assert dob_spans[0].start == content.index("3 mars")
     assert_offsets_correct(content, spans)
 
 

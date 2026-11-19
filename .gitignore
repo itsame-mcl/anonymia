@@ -37,3 +37,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Supports de séance — conservés en local, non diffusés
+/slides/

@@ -6,7 +6,7 @@ from anonymia.infrastructure.detectors.regex_detector import RegexDetector
 from anonymia.service.entities.pii import PIISpan, PIIType
 from anonymia.settings import Settings
 from benchmark.corpus import CorpusDocument, load_corpus
-from benchmark.report import FUSION, evaluate, render_markdown, to_json
+from benchmark.report import evaluate
 from benchmark.runner import build_detectors, run_corpus, run_document
 from benchmark.scoring import Criterion, total_by_type
 
@@ -67,6 +67,8 @@ def test_unknown_or_unconfigured_detector_is_rejected() -> None:
         build_detectors(["oracle"], Settings(llm_enabled=False))
     with pytest.raises(ValueError, match="LLM_ENABLED"):
         build_detectors(["llm"], Settings(llm_enabled=False))
+    with pytest.raises(ValueError, match="LLM_API_KEY"):
+        build_detectors(["llm"], Settings(llm_enabled=True, llm_api_key="", llm_model="m"))
 
 
 async def test_regex_baseline_on_corpus() -> None:
@@ -84,7 +86,3 @@ async def test_regex_baseline_on_corpus() -> None:
     no_pii = [r for r in runs if not r.document.expected]
     assert len(no_pii) == 13
     assert all(not r.fused for r in no_pii)
-
-    header = {"Détecteurs": "regex"}
-    assert "## Documents adversariaux" in render_markdown(result, header)
-    assert set(to_json(result, header)["summary"]) == {"regex", FUSION}

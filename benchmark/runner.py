@@ -69,6 +69,11 @@ def build_detectors(names: list[str], settings: Settings) -> list[PIIDetector]:
 def _build_llm_detector(settings: Settings) -> PIIDetector:
     if not settings.llm_enabled:
         raise ValueError("Le détecteur 'llm' requiert LLM_ENABLED=true (voir .env.example).")
+    if not settings.llm_api_key.get_secret_value() or not settings.llm_model:
+        raise ValueError(
+            "Le détecteur 'llm' requiert LLM_API_KEY et LLM_MODEL non vides "
+            "(LLM_API_KEY=ollama pour Ollama local)."
+        )
     from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
 
     client = LLMProviderClient(

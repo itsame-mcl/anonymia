@@ -34,6 +34,12 @@ RÈGLES STRICTES :
 5. Tu ne produis aucun texte hors du JSON.
 6. La valeur de "text" doit être copiée EXACTEMENT depuis le document,
    caractère par caractère, sans modification ni troncature.
+7. DATE_OF_BIRTH désigne UNIQUEMENT la date de naissance d'une personne,
+   reconnaissable à son contexte (« né le », « née le », « date de
+   naissance : »…). Toute autre date (date d'un courrier, d'une réunion,
+   d'un événement, d'une échéance, d'une signature) n'est PAS une donnée
+   personnelle : ne la renvoie pas. Le "text" d'une DATE_OF_BIRTH contient
+   la date seule, sans « né le ».
 """
 
 

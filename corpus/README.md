@@ -75,7 +75,7 @@ cet ensemble selon leur contexte d'usage.
 |---|---|---|
 | `ORG` | `Caisse d'allocations familiales du Rhône` | 36 |
 | `LOCATION` | `Lyon` | 23 |
-| `DATE_OF_BIRTH` | `23 septembre 1984` | 11 |
+| `DATE_OF_BIRTH` | `23 septembre 1984` | 12 |
 | `LICENSE_PLATE` | `ZT-138-HH` | 4 |
 | `PASSPORT` | `71FL86105` | 4 |
 
@@ -90,6 +90,9 @@ compte.
 **Convention pour `DATE_OF_BIRTH`** : le span couvre uniquement la date
 (`23 septembre 1984`), pas le mot déclencheur (« née le », « né le ») qui la
 précède — c'est la date qui serait masquée, pas la tournure grammaticale.
+Une date de naissance erronée ou rectifiée reste une information nominative :
+quand un document cite l'ancienne et la nouvelle (« enregistrée au 9 avril
+1978 au lieu du 9 avril 1979 »), les deux sont balisées.
 
 ### Cercle 3 — cas-limites
 

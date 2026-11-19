@@ -853,10 +853,20 @@
         "end": 1090,
         "cercle": 2,
         "detection_attendue": "par_defaut (desactivable)",
-        "note": ""
+        "note": "date erronée, reste nominative"
       },
       {
         "span_id": 9,
+        "pii_type": "DATE_OF_BIRTH",
+        "text": "9 avril 1979",
+        "start": 1102,
+        "end": 1114,
+        "cercle": 2,
+        "detection_attendue": "par_defaut (desactivable)",
+        "note": "date réelle"
+      },
+      {
+        "span_id": 10,
         "pii_type": "PERSON",
         "text": "M. Diouf",
         "start": 1168,
@@ -866,7 +876,7 @@
         "note": "deuxième occurrence, par nom de famille"
       },
       {
-        "span_id": 10,
+        "span_id": 11,
         "pii_type": "PHONE",
         "text": "06 33 64 51 90",
         "start": 1208,
@@ -876,7 +886,7 @@
         "note": ""
       },
       {
-        "span_id": 11,
+        "span_id": 12,
         "pii_type": "ORG",
         "text": "l'URSSAF Hauts-de-France",
         "start": 1344,
@@ -886,7 +896,7 @@
         "note": ""
       },
       {
-        "span_id": 12,
+        "span_id": 13,
         "pii_type": "EMAIL",
         "text": "farid.ouattara@ddets-test.gouv.fr",
         "start": 1982,

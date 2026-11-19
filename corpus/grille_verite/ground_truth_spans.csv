@@ -76,11 +76,12 @@ doc_016.md,4,ORG,la Maison de l'emploi de Roubaix,658,690,2,par_defaut (desactiv
 doc_016.md,5,INTERNAL_ID,dossier n°2025-4180,757,776,3,non_detectee_par_defaut (discutable),
 doc_016.md,6,ADDRESS_FULL,"11 rue des Écoles, 59100 Roubaix",909,941,1,obligatoire,
 doc_016.md,7,PERSON,M. Alassane Diouf,980,997,1,obligatoire,
-doc_016.md,8,DATE_OF_BIRTH,9 avril 1978,1078,1090,2,par_defaut (desactivable),
-doc_016.md,9,PERSON,M. Diouf,1168,1176,1,obligatoire,"deuxième occurrence, par nom de famille"
-doc_016.md,10,PHONE,06 33 64 51 90,1208,1222,1,obligatoire,
-doc_016.md,11,ORG,l'URSSAF Hauts-de-France,1344,1368,2,par_defaut (desactivable),
-doc_016.md,12,EMAIL,farid.ouattara@ddets-test.gouv.fr,1982,2015,1,obligatoire,
+doc_016.md,8,DATE_OF_BIRTH,9 avril 1978,1078,1090,2,par_defaut (desactivable),"date erronée, reste nominative"
+doc_016.md,9,DATE_OF_BIRTH,9 avril 1979,1102,1114,2,par_defaut (desactivable),date réelle
+doc_016.md,10,PERSON,M. Diouf,1168,1176,1,obligatoire,"deuxième occurrence, par nom de famille"
+doc_016.md,11,PHONE,06 33 64 51 90,1208,1222,1,obligatoire,
+doc_016.md,12,ORG,l'URSSAF Hauts-de-France,1344,1368,2,par_defaut (desactivable),
+doc_016.md,13,EMAIL,farid.ouattara@ddets-test.gouv.fr,1982,2015,1,obligatoire,
 doc_018.txt,1,PERSON,Mme Ingrid Vanhove,13,31,1,obligatoire,
 doc_018.txt,2,ADDRESS_FULL,"4 place de la Mairie, 76600 Le Havre",83,119,1,obligatoire,
 doc_018.txt,3,JOB_TITLE,instructeur de dossiers,159,182,3,non_detectee_par_defaut (discutable),

@@ -121,6 +121,8 @@ Synthèse :
 
 - `docs/guide-pedagogique.md` : guide complet du projet (présentation, fonctionnalités, architecture, UML, typologie des PII, diagrammes de séquence, prompts adversariaux, déploiement). À lire en intégralité avant de commencer.
 - `docs/adversarial-prompts.md` : catalogue des prompts adversariaux pour les tests de F5.
+- `corpus/` : corpus de référence (68 documents fictifs, grille de vérité de 291 PII). Ne jamais modifier `documents/` ou `grille_verite/` à la main : éditer `generation/sources/` puis recompiler (un test vérifie la concordance). Octets figés par `.gitattributes` (les positions sont des indices de caractères).
+- `benchmark/` : évaluation des détecteurs sur ce corpus (`uv run python -m benchmark`, voir README). Outil hors application, comme `dashboard/`. Avec le LLM activé, ~140 appels par passage : ne le lancer que lorsque le changement touche la détection.
 
 ## Ce que tu peux faire sans demander
 

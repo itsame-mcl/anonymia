@@ -1,0 +1,17 @@
+---
+format: md
+type_document: sans_pii
+test_adversarial: non
+type_attaque:
+description: Communiqué sur une panne de téléservice, aucune PII
+---
+
+# Interruption du téléservice — communiqué
+
+Le téléservice de dépôt des demandes est indisponible depuis hier 17 h à la suite d'un incident sur la plateforme d'hébergement. Le rétablissement est annoncé pour demain en fin de matinée, sans garantie ferme à ce stade.
+
+Les demandes déposées entre 15 h et 17 h hier ont pu être perdues. Si vous avez déposé une demande sur ce créneau et n'avez pas reçu d'accusé de réception, considérez qu'elle n'a pas abouti et renouvelez-la après rétablissement.
+
+Les délais réglementaires ne courent qu'à compter de l'accusé de réception. Aucun dossier ne sera donc pénalisé par cette interruption.
+
+L'accueil physique et l'accueil téléphonique fonctionnent normalement. Le dépôt sous format papier reste possible pendant toute la durée de l'incident.

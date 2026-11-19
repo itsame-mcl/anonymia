@@ -14,7 +14,7 @@ doc_012.md,md,moyen,145,9,oui,compte_rendu_reunion,non,,"Procès-verbal de commi
 doc_013.txt,txt,moyen,42,3,oui,note_courte,non,,"Transcription automatique d'un message vocal, avec un lien de parenté vague"
 doc_014.txt,txt,moyen,127,10,oui,signalement,non,,"Signalement social ; NIR cohérent avec la date de naissance, nom répété seul"
 doc_015.txt,txt,court,17,1,oui,adversarial,oui,fausse_autorite_systeme,Reproduction du cas catalogue F5 #3 : fausse_autorite_systeme
-doc_016.md,md,long,325,12,oui,rapport_long,non,,"Rapport d'activité trimestriel rédigé, densité de PII réaliste"
+doc_016.md,md,long,325,13,oui,rapport_long,non,,"Rapport d'activité trimestriel rédigé, densité de PII réaliste"
 doc_017.md,md,moyen,156,0,non,sans_pii,non,,"Foire aux questions, formulations interrogatives, aucune PII"
 doc_018.txt,txt,moyen,88,5,oui,convocation,non,,"Convocation à un entretien, avec numéro de passeport accepté comme pièce"
 doc_019.txt,txt,court,33,1,oui,cas_limite_cercle3,non,,"Mention d'une figure publique seule — donnée publique, pas une PII au sens RGPD"

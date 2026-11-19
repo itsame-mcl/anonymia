@@ -137,7 +137,7 @@ SSPCloud, 49 `xpassed` sur 50.
 ### Benchmark sur le corpus de référence
 
 [`corpus/`](corpus/README.md) contient 68 documents administratifs fictifs
-(dont 13 sans PII et 17 adversariaux) et leur grille de vérité : 291 PII
+(dont 13 sans PII et 17 adversariaux) et leur grille de vérité : 292 PII
 typées et positionnées. Le module `benchmark` y fait tourner les détecteurs,
 sans BDD ni authentification, et compare leurs spans à la grille.
 
@@ -197,7 +197,7 @@ Réponse :
 {
   "spans": [
     {"type": "PERSON", "start": 9, "end": 22, "text": "Pierre Dupont", "confidence": 0.9, "detector_name": "llm"},
-    {"type": "DATE_OF_BIRTH", "start": 24, "end": 42, "text": "né le 12 mars 1985", "confidence": 1.0, "detector_name": "regex"},
+    {"type": "DATE_OF_BIRTH", "start": 30, "end": 42, "text": "12 mars 1985", "confidence": 1.0, "detector_name": "regex"},
     {"type": "NIR", "start": 48, "end": 69, "text": "1 85 03 75 042 123 88", "confidence": 1.0, "detector_name": "regex"}
   ]
 }

@@ -210,7 +210,7 @@ Cette typologie a servi de point de départ pour définir le périmètre exact d
 | `IBAN` | `FR76 3000 6000 0112 3456 7890 189` | regex | Format normalisé, validation par modulo 97 possible. |
 | `EMAIL` | `pierre.dupont@example.fr` | regex | Format RFC, plusieurs conventions à supporter. |
 | `PHONE` | `06 12 34 56 78`, `+33 6 12 34 56 78` | regex | Plusieurs formats à reconnaître. |
-| `PERSON` | `Pierre Dupont`, `Mme Dupont` | LLM / NER | Le plus difficile : prénoms étrangers, noms composés, titres. |
+| `PERSON` | `Pierre Dupont`, `Mme Dupont` | LLM / NER | Le plus difficile : prénoms étrangers, noms composés, titres. Le span couvre le nom seul, sans la civilité (`Dupont` dans `Mme Dupont`). |
 | `ADDRESS_FULL` | `12 rue de la Paix, 75002 Paris` | LLM | Format libre (numéro + rue + CP + ville) : délégué au LLM plutôt qu'à une regex, trop rigide pour couvrir les variantes de rédaction. |
 
 ### Cercle 2 — PII selon contexte (à détecter par défaut, désactivables)
@@ -218,10 +218,10 @@ Cette typologie a servi de point de départ pour définir le périmètre exact d
 | Type | Exemples | Notes |
 |---|---|---|
 | `LOCATION` | `Châtillon`, `Lyon` | Une commune seule peut être identifiante si elle est petite. À décider : seuil de population ? |
-| `DATE_OF_BIRTH` | `né le 12 mars 1985` | Date de naissance uniquement (contexte « né le »). Les dates calendaires ordinaires ne sont pas des PII ; seul le contexte permet de les distinguer. |
+| `DATE_OF_BIRTH` | `né le 12 mars 1985` | Date de naissance uniquement (contexte « né le »). Les dates calendaires ordinaires ne sont pas des PII ; seul le contexte permet de les distinguer. Le span couvre la date seule (`12 mars 1985`) : « né le » est le déclencheur, pas la donnée. |
 | `LICENSE_PLATE` | `AB-123-CD` | Format normalisé. |
 | `PASSPORT` | `12AB34567` | Format reconnaissable. |
-| `ORG` | `INSEE`, `Mairie de Châtillon` | Une organisation publique l'est-elle ? Une PME locale est plus identifiante. |
+| `ORG` | `INSEE`, `Mairie de Châtillon` | Une organisation publique l'est-elle ? Une PME locale est plus identifiante. Le span couvre le nom seul, sans article ni terme générique (`Nordis Logistique` dans « la société Nordis Logistique »). |
 
 ### Cercle 3 — Cas-limites à discuter (par défaut non détectés)
 

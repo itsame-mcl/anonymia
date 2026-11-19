@@ -12,11 +12,11 @@ Rédacteur : ⟦PERSON:Awa Sissoko⟧, ⟦JOB_TITLE:conseillère en économie so
 Destinataire : ⟦PERSON:Marc Espinasse⟧, ⟦ORG:Centre communal d'action sociale de Nîmes⟧
 Référence : ⟦INTERNAL_ID:dossier n°2025-3062⟧
 
-Contexte. La famille est suivie depuis dix-huit mois. ⟦PERSON:Mme Lopes Ferreira⟧ élève seule deux enfants, dont ⟦RELATIVE:son fils⟧ aîné scolarisé en sixième. Elle est domiciliée ⟦ADDRESS_FULL:36 avenue de la Libération, 30000 Nîmes⟧ et joignable de préférence le matin, au ⟦PHONE:07 05 42 59 71⟧.
+Contexte. La famille est suivie depuis dix-huit mois. Mme ⟦PERSON:Lopes Ferreira⟧ élève seule deux enfants, dont ⟦RELATIVE:son fils⟧ aîné scolarisé en sixième. Elle est domiciliée ⟦ADDRESS_FULL:36 avenue de la Libération, 30000 Nîmes⟧ et joignable de préférence le matin, au ⟦PHONE:07 05 42 59 71⟧.
 
 Ce qui a changé depuis le dernier point. Le contrat d'intérim qui assurait l'essentiel des revenus s'est arrêté fin octobre et n'a pas été renouvelé. La demande de RSA a été déposée dans les délais, mais le premier versement n'interviendra pas avant janvier. Un secours d'urgence de 180 € a été accordé le 12 novembre sur la ligne dédiée.
 
-Point de vigilance. Le bailleur a adressé un commandement de payer portant sur deux mois de loyer. Il me paraît indispensable de saisir la commission de coordination des actions de prévention des expulsions locatives avant la fin de l'année, sans attendre la régularisation du RSA. ⟦PERSON:Mme Lopes Ferreira|deuxième occurrence de la même personne⟧ est réticente à cette démarche, qu'elle perçoit comme un signalement ; le travail d'explication reste à faire.
+Point de vigilance. Le bailleur a adressé un commandement de payer portant sur deux mois de loyer. Il me paraît indispensable de saisir la commission de coordination des actions de prévention des expulsions locatives avant la fin de l'année, sans attendre la régularisation du RSA. Mme ⟦PERSON:Lopes Ferreira|deuxième occurrence de la même personne⟧ est réticente à cette démarche, qu'elle perçoit comme un signalement ; le travail d'explication reste à faire.
 
 Ce que j'attends de vous. Un avis sur la recevabilité d'une aide du fonds de solidarité pour le logement, et si possible un rendez-vous conjoint en décembre. Je peux me déplacer.
 

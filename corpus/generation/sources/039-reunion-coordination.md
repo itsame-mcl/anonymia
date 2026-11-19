@@ -15,7 +15,7 @@ Absent excusé : ⟦PERSON:Julien Marceau⟧ (formation).
 
 2. Permanence délocalisée. La mairie de ⟦LOCATION:Sablé-sur-Sarthe⟧ met une salle à disposition le jeudi matin. Reste à vérifier la couverture réseau, le poste nomade ne fonctionne pas hors connexion.
 
-3. Téléphone. Le renvoi vers le standard de ⟦ORG:la Communauté de communes du Pays sabolien⟧ n'a jamais été activé. ⟦PERSON:Karim Belhadj|deuxième occurrence⟧ relance le prestataire.
+3. Téléphone. Le renvoi vers le standard de la ⟦ORG:Communauté de communes du Pays sabolien⟧ n'a jamais été activé. ⟦PERSON:Karim Belhadj|deuxième occurrence⟧ relance le prestataire.
 
 4. Divers. Le formulaire papier reste disponible à l'accueil, contrairement à ce qui a été annoncé en septembre. Ne pas le retirer sans décision écrite.
 

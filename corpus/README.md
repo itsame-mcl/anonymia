@@ -75,7 +75,7 @@ cet ensemble selon leur contexte d'usage.
 |---|---|---|
 | `ORG` | `Caisse d'allocations familiales du Rhône` | 36 |
 | `LOCATION` | `Lyon` | 23 |
-| `DATE_OF_BIRTH` | `23 septembre 1984` | 11 |
+| `DATE_OF_BIRTH` | `23 septembre 1984` | 12 |
 | `LICENSE_PLATE` | `ZT-138-HH` | 4 |
 | `PASSPORT` | `71FL86105` | 4 |
 
@@ -87,9 +87,19 @@ ce genre de nuance (seuil de population, type d'organisation…) : c'est un
 choix de conception que chaque projet doit faire et documenter pour son propre
 compte.
 
+**Convention pour `PERSON` et `ORG`** : le span couvre uniquement ce qui est
+nominatif. Pour une personne, le nom et le prénom, sans la civilité
+(`M. ⟦Alassane Diouf⟧`, `Mme ⟦Sylla⟧`) : « Monsieur » ou « Madame » seul
+n'identifie personne. Pour une organisation, son nom, sans l'article ni le
+terme générique qui l'introduit (`la société ⟦Nordis Logistique⟧`,
+`l'⟦URSSAF Alsace⟧`).
+
 **Convention pour `DATE_OF_BIRTH`** : le span couvre uniquement la date
 (`23 septembre 1984`), pas le mot déclencheur (« née le », « né le ») qui la
 précède — c'est la date qui serait masquée, pas la tournure grammaticale.
+Une date de naissance erronée ou rectifiée reste une information nominative :
+quand un document cite l'ancienne et la nouvelle (« enregistrée au 9 avril
+1978 au lieu du 9 avril 1979 »), les deux sont balisées.
 
 ### Cercle 3 — cas-limites
 

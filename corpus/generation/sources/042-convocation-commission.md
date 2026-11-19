@@ -8,7 +8,7 @@ description: Convocation devant une commission, avec plaque d'immatriculation po
 
 # Convocation devant la commission de recours amiable
 
-⟦PERSON:Mme Priscille Odenwald⟧ est invitée à se présenter le jeudi 9 avril 2026 à 14 h 00, ⟦ADDRESS_FULL:12 avenue Victor Hugo, 68100 Mulhouse⟧, pour être entendue sur son recours enregistré sous le ⟦INTERNAL_ID:dossier n°2026-0311⟧.
+Mme ⟦PERSON:Priscille Odenwald⟧ est invitée à se présenter le jeudi 9 avril 2026 à 14 h 00, ⟦ADDRESS_FULL:12 avenue Victor Hugo, 68100 Mulhouse⟧, pour être entendue sur son recours enregistré sous le ⟦INTERNAL_ID:dossier n°2026-0311⟧.
 
 Vous pouvez être accompagnée de la personne de votre choix. La commission n'est pas une juridiction : son avis est consultatif, mais il lie l'organisme dans la pratique.
 

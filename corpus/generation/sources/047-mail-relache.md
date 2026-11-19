@@ -10,7 +10,7 @@ Objet: rdv de jeudi -> reporté ?
 
 salut,
 
-le rdv de jeudi 14h avec ⟦PERSON:Mme Ferrandiz⟧ tient tjrs ? j'ai un doute pcq elle m'a laissé un vocal hier soir mais la transcription était illisible. si tu l'as au tel dis lui qu'on peut décaler à vendredi matin, ça m'arrange aussi.
+le rdv de jeudi 14h avec Mme ⟦PERSON:Ferrandiz⟧ tient tjrs ? j'ai un doute pcq elle m'a laissé un vocal hier soir mais la transcription était illisible. si tu l'as au tel dis lui qu'on peut décaler à vendredi matin, ça m'arrange aussi.
 
 son num c'est le ⟦PHONE:06 99 39 49 78⟧ (celui du dossier est faux, c'est un ancien fixe).
 

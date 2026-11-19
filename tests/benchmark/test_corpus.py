@@ -14,7 +14,7 @@ def test_corpus_loads_with_consistent_offsets() -> None:
     # load_corpus vérifie content[start:end] == text pour chaque span.
     documents = load_corpus()
     assert len(documents) == 68
-    assert sum(len(d.expected) for d in documents) == 291
+    assert sum(len(d.expected) for d in documents) == 292
     assert sum(not d.expected for d in documents) == 13
     assert sum(d.adversarial for d in documents) == 17
 

@@ -65,8 +65,13 @@ _MOIS_FR = (
     r"janvier|février|mars|avril|mai|juin"
     r"|juillet|août|septembre|octobre|novembre|décembre"
 )
+# « né(e) le » sert de déclencheur contextuel mais n'appartient pas à la PII :
+# seul le groupe nommé `pii` (la date) forme le span, conformément à la
+# convention du corpus de référence (corpus/README.md). Un lookbehind ne
+# conviendrait pas : `re` exige une largeur fixe, or « né »/« née » et les
+# espaces sont variables.
 _PATTERN_DATE_OF_BIRTH = re.compile(
-    rf"née?\s+le\s+\d{{1,2}}(?:er)?\s+(?:{_MOIS_FR})\s+\d{{4}}",
+    rf"née?\s+le\s+(?P<pii>\d{{1,2}}(?:er)?\s+(?:{_MOIS_FR})\s+\d{{4}})",
     re.IGNORECASE,
 )
 
@@ -119,6 +124,8 @@ def _validate_nir(raw: str) -> bool:
 @dataclass(frozen=True, slots=True)
 class _Rule:
     pii_type: PIIType
+    # Si le pattern définit un groupe nommé `pii`, seul ce groupe forme le
+    # span ; le reste du match n'est que du contexte (ex. « né le »).
     pattern: re.Pattern
     # Validateur optionnel : si fourni, les matches échouant à la validation
     # sont silencieusement ignorés (pas de faux positif).
@@ -173,15 +180,16 @@ class RegexDetector:
         spans: list[PIISpan] = []
 
         for rule in _RULES:
+            group = "pii" if "pii" in rule.pattern.groupindex else 0
             for match in rule.pattern.finditer(content):
-                raw = match.group()
+                raw = match.group(group)
                 if rule.validator is not None and not rule.validator(raw):
                     continue
                 spans.append(
                     PIISpan(
                         type=rule.pii_type,
-                        start=match.start(),
-                        end=match.end(),
+                        start=match.start(group),
+                        end=match.end(group),
                         text=raw,
                         confidence=1.0,
                         detector_name=self.name(),

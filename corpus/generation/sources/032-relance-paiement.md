@@ -9,7 +9,7 @@ description: Relance de paiement avant mise en recouvrement, ton sec
 ⟦ORG:Trésorerie municipale de Besançon⟧
 ⟦LOCATION:Besançon⟧, le 2 avril 2026
 
-⟦PERSON:M. Grégoire Lantier⟧
+M. ⟦PERSON:Grégoire Lantier⟧
 ⟦ADDRESS_FULL:61 rue du Général de Gaulle, 25000 Besançon⟧
 
 Objet : deuxième relance — ⟦INTERNAL_ID:dossier n°2025-8804⟧
@@ -24,5 +24,5 @@ Si vous estimez cette somme indue, adressez une réclamation écrite en joignant
 
 Notre service vous répond au ⟦PHONE:03 17 22 85 11⟧, de 8 h 30 à 12 h.
 
-⟦PERSON:Mme Sylvie Brochard⟧
+Mme ⟦PERSON:Sylvie Brochard⟧
 ⟦JOB_TITLE:adjointe au chef de poste⟧

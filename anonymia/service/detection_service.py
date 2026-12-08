@@ -92,10 +92,11 @@ class DetectionService:
         verdict: JudgeVerdict | None = None
         for detector, result in zip(detectors, results, strict=True):
             if isinstance(result, BaseException):
+                # Type d'erreur seulement : un message d'exception pourrait
+                # reprendre un extrait du document.
                 logger.warning(
-                    "Détecteur '%s' en échec : %s — résultats ignorés.",
-                    detector.name(),
-                    result,
+                    "detector_failed",
+                    extra={"detector": detector.name(), "error_type": type(result).__name__},
                 )
                 continue
             detector_spans, report = result

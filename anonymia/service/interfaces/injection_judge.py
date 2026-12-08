@@ -4,11 +4,12 @@ Séparé de PIIDetector : le juge n'est pas un détecteur de PII, il évalue
 la nature du contenu soumis. Peut être utilisé en parallèle du LLMDetector.
 """
 
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from anonymia.service.entities.injection import JudgeVerdict
 
 
+@runtime_checkable
 class InjectionJudge(Protocol):
     """Évalue si un contenu est une tentative d'injection de prompt."""
 

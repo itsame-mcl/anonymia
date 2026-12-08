@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
+from anonymia.service.entities.injection import JudgeVerdict
 from anonymia.service.entities.pii import PIIType
-from anonymia.service.interfaces.injection_judge import JudgeVerdict
 
 
 def _make_verdict(is_adversarial: bool, confidence: float = 0.9) -> JudgeVerdict:

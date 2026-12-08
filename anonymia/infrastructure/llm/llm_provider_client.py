@@ -17,6 +17,7 @@ Garde-fous de coût et de disponibilité :
 import json
 import logging
 import time
+from typing import Any
 
 from openai import AsyncOpenAI, OpenAIError
 
@@ -55,7 +56,7 @@ class LLMProviderClient:
         *,
         max_tokens: int | None = None,
         purpose: str = "generic",
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Envoie une requête de complétion JSON et retourne le dict parsé.
 
         Raises:

@@ -26,9 +26,10 @@ class MaskingStrategy:
         """Anonymise `content` en remplaçant les spans par leurs labels.
 
         Les spans doivent être triés par `start` croissant et ne pas se
-        chevaucher (c'est ce que fournit DetectionService). Le texte est
-        reconstruit de gauche à droite : ce qui sépare deux spans est recopié
-        tel quel, chaque span est remplacé par son label.
+        chevaucher (c'est ce que fournit DetectionService) ; un span qui
+        chevauche le précédent est ignoré. Le texte est reconstruit de gauche
+        à droite : ce qui sépare deux spans est recopié tel quel, chaque span
+        est remplacé par son label.
         """
         counters: Counter[PIIType] = Counter()
         parts: list[str] = []
@@ -36,6 +37,11 @@ class MaskingStrategy:
         for span in spans:
             # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
             if span.type == PIIType.UNKNOWN:
+                continue
+            # Chevauchement (précondition non respectée) : le span est ignoré.
+            # Le traiter ferait reculer le curseur et recopier en clair une
+            # partie de la PII précédente.
+            if span.start < cursor:
                 continue
             counters[span.type] += 1
             parts.append(content[cursor : span.start])

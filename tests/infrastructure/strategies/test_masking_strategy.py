@@ -1,7 +1,8 @@
 """Tests unitaires de MaskingStrategy.
 
-Illustre la stratégie de remplacement de droite à gauche : chaque span est
-remplacé par [TYPE_N] sans que les offsets des spans précédents soient altérés.
+Le texte est reconstruit de gauche à droite, par tranches : ce qui sépare deux
+spans est recopié tel quel, chaque span est remplacé par [TYPE_N]. Les offsets
+se lisent donc toujours sur le document source, jamais sur un texte modifié.
 """
 
 import hashlib
@@ -147,3 +148,16 @@ async def test_masking_right_to_left_replacement_preserves_earlier_offsets() -> 
     assert "[EMAIL_1]" in result.content
     assert "[EMAIL_2]" in result.content
     assert result.content.index("[EMAIL_1]") < result.content.index("[EMAIL_2]")
+
+
+# ── Défense en profondeur : spans chevauchants ───────────────────────────────
+
+
+async def test_masking_ignores_span_nested_in_previous_one() -> None:
+    """Un span inclus dans le précédent ne doit pas faire recopier la PII en clair."""
+    content = "NIR 1 85 05 78 006 084 36 fin"
+    outer = _span(PIIType.NIR, 4, 25, "1 85 05 78 006 084 36")
+    inner = _span(PIIType.PHONE, 9, 22, "05 78 006 084")
+    result = await MaskingStrategy().apply(content, [outer, inner])
+    assert result.content == "NIR [NIR_1] fin"
+    assert result.pii_count == {PIIType.NIR: 1}

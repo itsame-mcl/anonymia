@@ -7,7 +7,9 @@ from typing import Any
 
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
-from psycopg_pool import AsyncConnectionPool
+from psycopg_pool import AsyncConnectionPool, PoolTimeout
+
+from anonymia.service.exceptions import PersistenceError
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +29,21 @@ def create_pool(dsn: str, *, min_size: int = 1, max_size: int = 10) -> AsyncConn
         kwargs={"row_factory": dict_row},
         open=False,
     )
+
+
+async def open_pool(dsn: str, *, timeout: float = 10.0) -> AsyncConnectionPool:
+    """Crée et ouvre le pool ; lève PersistenceError si la base ne répond pas.
+
+    La DSN n'apparaît ni dans le message ni dans les logs : elle contient le
+    mot de passe de la base.
+    """
+    pool = create_pool(dsn)
+    try:
+        await pool.open(wait=True, timeout=timeout)
+    except PoolTimeout as exc:
+        await pool.close()
+        raise PersistenceError("Base de données inaccessible au démarrage") from exc
+    return pool
 
 
 async def bootstrap_schema(conn: AsyncConnection[Any]) -> None:

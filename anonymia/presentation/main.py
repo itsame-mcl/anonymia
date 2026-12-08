@@ -4,10 +4,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
-from psycopg_pool import PoolTimeout
 
+from anonymia.infrastructure.detectors.spacy_detector import load_spacy_model
+from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
 from anonymia.observability import configure_logging
-from anonymia.persistence.database import bootstrap_admin, bootstrap_schema, create_pool
+from anonymia.persistence.database import bootstrap_admin, bootstrap_schema, open_pool
 from anonymia.presentation.rate_limit import SlidingWindowRateLimiter
 from anonymia.presentation.routes import admin, audit, auth, detection, preferences
 from anonymia.service.exceptions import PersistenceError
@@ -19,25 +20,21 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Cycle de vie de l'application : pool DB partagé + client LLM optionnel."""
+    """Cycle de vie : pool BDD partagé, client LLM et modèle spaCy optionnels."""
     settings = get_settings()
 
-    pool = create_pool(settings.database_url)
     try:
-        await pool.open(wait=True, timeout=10)
-    except PoolTimeout as exc:
-        # La DSN n'est pas journalisée : elle contient le mot de passe de la base.
+        pool = await open_pool(settings.database_url)
+    except PersistenceError:
         logger.critical(
             "Impossible de se connecter à la base de données. "
             "Vérifiez que PostgreSQL est démarré et que DATABASE_URL est correcte."
         )
-        raise RuntimeError("Base de données inaccessible au démarrage") from exc
+        raise
     app.state.pool = pool
 
-    if settings.llm_enabled:
-        from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
-
-        app.state.llm_client = LLMProviderClient(
+    app.state.llm_client = (
+        LLMProviderClient(
             base_url=settings.llm_base_url,
             api_key=settings.llm_api_key.get_secret_value(),
             model=settings.llm_model,
@@ -45,20 +42,11 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             max_retries=settings.llm_max_retries,
             max_output_tokens=settings.llm_max_output_tokens,
         )
-    else:
-        app.state.llm_client = None
-
-    if settings.spacy_enabled:
-        try:
-            import spacy
-
-            app.state.spacy_model = spacy.load("fr_core_news_lg")
-            logger.info("Modèle spaCy fr_core_news_lg chargé.")
-        except (ImportError, OSError) as exc:
-            logger.warning("spaCy indisponible (%s) — mode dégradé sans détecteur NER.", exc)
-            app.state.spacy_model = None
-    else:
-        app.state.spacy_model = None
+        if settings.llm_enabled
+        else None
+    )
+    # Modèle chargé une fois (~550 Mo) ; None = mode dégradé sans détecteur NER.
+    app.state.spacy_model = load_spacy_model() if settings.spacy_enabled else None
 
     try:
         if settings.bootstrap_db:

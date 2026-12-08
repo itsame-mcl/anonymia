@@ -193,7 +193,7 @@ with st.form("create_user_form"):
         options=["user", "supervisor", "admin"],
         format_func=lambda r: _ROLE_LABELS.get(r, r),
     )
-    create_submitted = st.form_submit_button("Créer", use_container_width=True, type="primary")
+    create_submitted = st.form_submit_button("Créer", width="stretch", type="primary")
 
 if create_submitted:
     if not new_username or not new_password:

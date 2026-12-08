@@ -178,7 +178,7 @@ with st.form("playground_form"):
         index=_default_index,
         horizontal=True,
     )
-    submitted = st.form_submit_button("▶ Analyser", use_container_width=True)
+    submitted = st.form_submit_button("▶ Analyser", width="stretch")
 
 # ── Appel API (branché sur le rôle) ──────────────────────────────────────────
 
@@ -357,7 +357,7 @@ with col_pii:
                             "Votes": badges,
                         }
                     )
-                st.dataframe(rows, use_container_width=True, hide_index=True)
+                st.dataframe(rows, width="stretch", hide_index=True)
 
             with tab_raw:
                 st.caption(
@@ -379,7 +379,7 @@ with col_pii:
                         }
                         for r in det_spans
                     ]
-                    st.dataframe(rows_raw, use_container_width=True, hide_index=True)
+                    st.dataframe(rows_raw, width="stretch", hide_index=True)
 
 # ── Colonne 3 : Résultat anonymisé ───────────────────────────────────────────
 
@@ -488,7 +488,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                 st.session_state["pg_n_annotations"] -= 1
                 st.rerun()
 
-        if st.button("📊 Calculer les métriques", use_container_width=True, type="primary"):
+        if st.button("📊 Calculer les métriques", width="stretch", type="primary"):
             annotation_rows = [
                 {
                     "Texte exact": st.session_state.get(f"pg_ann_text_{i}", ""),
@@ -533,7 +533,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                     }
                     for d, m in metrics.items()
                 ]
-                st.dataframe(summary_rows, use_container_width=True, hide_index=True)
+                st.dataframe(summary_rows, width="stretch", hide_index=True)
 
                 det_labels = [f"{_DETECTOR_BADGE.get(d, '❓')} {d}" for d in active_dets]
                 fig = go.Figure(
@@ -565,7 +565,7 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                     legend={"orientation": "h", "y": -0.25},
                     margin={"t": 50, "b": 0},
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
 
                 pii_types_present = sorted({a["type"] for a in annotations})
                 if len(pii_types_present) > 1:
@@ -592,4 +592,4 @@ un rappel faible laisse passer des PII. Le F1 synthétise les deux en un seul sc
                                 )
                             n_occ = len(type_annot)
                             st.markdown(f"**{pii_type}** — {n_occ} occurrence(s) annotée(s)")
-                            st.dataframe(type_rows, use_container_width=True, hide_index=True)
+                            st.dataframe(type_rows, width="stretch", hide_index=True)

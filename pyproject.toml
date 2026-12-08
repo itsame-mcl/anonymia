@@ -36,7 +36,9 @@ dev = [
 
 [project.optional-dependencies]
 dashboard = [
-    "streamlit>=1.35",
+    # >= 1.68 : paramètre width="stretch" des widgets, et plus de dépendance
+    # à GitPython (alertes de sécurité sur les versions antérieures).
+    "streamlit>=1.68",
     "plotly>=5.22",
     "httpx>=0.27",
 ]
@@ -48,6 +50,12 @@ dashboard = [
 nlp = [
     "spacy>=3.7; python_version < '3.14'",
 ]
+
+[tool.uv]
+# Planchers de sécurité sur des dépendances transitives (alertes Dependabot) :
+# ils s'appliquent à la résolution du lockfile sans en faire des dépendances
+# directes. Pillow < 13 : plus de quarante vulnérabilités (via Streamlit).
+constraint-dependencies = ["pillow>=13"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

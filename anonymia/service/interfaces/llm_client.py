@@ -6,7 +6,7 @@ Le `LLMDetector` n'importe jamais `openai` directement — il dépend de ce
 Protocol, ce qui permet de le tester avec un AsyncMock sans réseau.
 """
 
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -20,7 +20,7 @@ class LLMClient(Protocol):
         *,
         max_tokens: int | None = None,
         purpose: str = "generic",
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Complète un échange (system + user) et renvoie un dict JSON parsé.
 
         Args:

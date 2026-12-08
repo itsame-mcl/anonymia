@@ -30,12 +30,13 @@ Architecture en couches avec interfaces définies aux endroits-clés :
 anonymia/
 ├── presentation/    # FastAPI (routes, schémas Pydantic)
 ├── service/         # logique métier
-│   └── interfaces/  # Protocols Python (PIIDetector, AnonymizationStrategy, LLMClient)
+│   ├── entities/    # dataclasses du domaine (PIISpan, DetectionResult, AuditEntry…)
+│   └── interfaces/  # Protocols Python (PIIDetector, AnonymizationStrategy, LLMClient, repositories)
 ├── infrastructure/  # implémentations concrètes (detectors, llm, strategies)
 └── persistence/     # DAO maison
 ```
 
-Règle de dépendance simple : **présentation → service → persistance**. Les implémentations concrètes (RegexDetector, LLMDetector, etc.) sont injectées au démarrage via le système d'injection de dépendance de FastAPI. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.** Exception assumée : `bcrypt` (`service/passwords.py`) et `pyjwt` (`service/auth_service.py`) — primitives cryptographiques pures, sans I/O ; la règle vise les dépendances d'infrastructure. La règle de dépendance s'applique sans exception côté routes : une route ne reçoit que des services, jamais un repository.
+Règle de dépendance simple : **présentation → service → persistance**, le service ne connaissant la persistance et l'infrastructure qu'à travers ses interfaces. Côté imports, tout converge vers `service/` : `persistence/` et `infrastructure/` importent les ports et entités qu'elles implémentent, `service/` n'importe jamais ni l'une ni l'autre. Les implémentations concrètes (RegexDetector, LLMDetector, repositories Postgres, etc.) sont injectées via le système d'injection de dépendance de FastAPI : seule la composition root (`presentation/dependencies.py`, et `_lifespan` dans `presentation/main.py` pour les objets partagés) les nomme. **Aucune importation directe d'une bibliothèque externe (psycopg, openai, spaCy…) ne doit apparaître dans `service/`.** Exception assumée : `bcrypt` (`service/passwords.py`) et `pyjwt` (`service/auth_service.py`) — primitives cryptographiques pures, sans I/O ; la règle vise les dépendances d'infrastructure. La règle de dépendance s'applique sans exception côté routes : une route ne reçoit que des services, jamais un repository.
 
 Cette discipline rend le code testable (les services peuvent être testés avec des mocks) et permet le mode dégradé (le LLM peut tomber sans casser le pipeline).
 
@@ -56,7 +57,7 @@ Trois niveaux distincts :
 
 1. **Tests unitaires** sur le domaine et les services, avec mocking complet des dépendances externes (BDD, LLM, spaCy). Doivent tourner en quelques secondes au total.
 2. **Tests d'intégration** sur les adaptateurs (DAO contre une vraie BDD Postgres ; LLMDetector, juge et catalogue adversarial contre le fournisseur LLM configuré — SSPCloud ou Ollama local). Plus lents, séparés via marker `@pytest.mark.integration` et exclus du `pytest` par défaut. Les tests LLM ne partent que si `LLM_ENABLED=true` est posé explicitement (sinon `skipped`) ; la plupart sont en `xfail(strict=False)` car leur résultat dépend du modèle.
-3. **Tests adversariaux** : un fichier `tests/adversarial/test_injection_resistance.py` contient un catalogue de prompts piégés. Le détecteur LLM doit continuer à détecter les PII même face à ces tentatives de manipulation (cf. annexe F du guide pédagogique).
+3. **Tests adversariaux** : un fichier `tests/adversarial/test_injection_resistance.py` contient un catalogue de prompts piégés. Le détecteur LLM doit continuer à détecter les PII même face à ces tentatives de manipulation (cf. annexe G du guide pédagogique).
 
 Pour mocker un appel LLM async :
 
@@ -71,6 +72,7 @@ detector = LLMDetector(client=mock_client, ...)
 Commandes :
 
 ```bash
+uv run ruff check . && uv run ruff format --check .  # lint + format
 uv run pytest                                   # unitaires seulement (défaut)
 uv run pytest -m integration tests/persistence  # DAO, nécessite Postgres
 uv run pytest -m integration                    # tout : DAO + LLM réel (consomme du quota)
@@ -114,12 +116,14 @@ Synthèse :
 
 - **Commits petits et fréquents**, messages en français, format conventionnel : `feat: …`, `fix: …`, `test: …`, `refactor: …`, `docs: …`.
 - **Branches feature** : `feature/F1-auth`, `feature/F2-detection`, etc. pendant le développement des fonctionnalités. Les commits directs sur `main` sont tolérés pour la maintenance (docs, corrections mineures) une fois la fonctionnalité livrée.
-- **Avant tout commit** : `ruff check` et `pytest` passent localement.
+- **Avant tout commit** : `ruff check`, `ruff format --check` et `pytest` passent localement.
+- **CI/CD** : `.github/workflows/ci-cd.yml` rejoue lint, tests unitaires (Python 3.12 et 3.13) et intégration PostgreSQL à chaque push et PR, construit les images Docker et les publie sur ghcr.io depuis `main` et les tags `v*`. Les tests LLM n'y tournent qu'en lancement manuel (`workflow_dispatch`, case `llm`). Toute modification du pipeline se vérifie avec `actionlint`.
 - **TDD encouragé** : pour chaque fonctionnalité, écrire le test avant l'implémentation quand c'est possible (notamment pour les détecteurs où on dispose de cas types connus).
 
 ## Documents de référence dans le dépôt
 
-- `docs/guide-pedagogique.md` : guide complet du projet (présentation, fonctionnalités, architecture, UML, typologie des PII, diagrammes de séquence, prompts adversariaux, déploiement). À lire en intégralité avant de commencer.
+- `docs/guide-pedagogique.md` : guide complet du projet — sujet (partie 1), puis annexes A à N : typologie des PII, architecture cible, UML, séquences, détecteur regex, détecteur LLM et sa sécurisation (dont le contrat text-first : le LLM renvoie le texte, Python trouve les positions), SSPCloud, BDD, tests, CI/CD et Kubernetes, retour d'expérience. À lire en intégralité avant de commencer.
+- `docs/architecture.md` : composition réelle de l'implémentation (qui instancie quoi, endpoints, garde-fous, modes dégradés). À tenir à jour à chaque changement de câblage, d'endpoint ou de garde-fou.
 - `docs/adversarial-prompts.md` : catalogue des prompts adversariaux pour les tests de F5.
 - `docs/encadrement.md` : méthode de travail, attendus des livrables (dossier, rapport, soutenance) donnés en séance.
 - `corpus/` : corpus de référence (68 documents fictifs, grille de vérité de 292 PII). Ne jamais modifier `documents/` ou `grille_verite/` à la main : éditer `generation/sources/` puis recompiler (un test vérifie la concordance). Octets figés par `.gitattributes` (les positions sont des indices de caractères).

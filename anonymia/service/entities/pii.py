@@ -9,7 +9,7 @@ class PIIType(StrEnum):
 
     Cercle 1 (obligatoires) : PERSON, EMAIL, PHONE, NIR, IBAN, ADDRESS_FULL
     Cercle 2 (selon contexte) : LOCATION, DATE_OF_BIRTH, LICENSE_PLATE, PASSPORT, ORG
-    Cercle 3 : non implémentés en v1 (voir guide pédagogique annexe B).
+    Cercle 3 : non implémentés en v1 (voir guide pédagogique annexe A).
 
     Note : l'UML utilise `DATE` — renommé en `DATE_OF_BIRTH` car seule la date
     de naissance est identifiante ; une date calendaire ordinaire ne l'est pas.

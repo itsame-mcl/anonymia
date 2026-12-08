@@ -33,7 +33,7 @@ Balisage : `⟦TYPE:texte⟧`, ou `⟦TYPE:texte|note⟧` pour renseigner la col
 pour caractère dans le document produit.
 
 Règles vérifiées à la compilation (toute violation arrête le script) :
-  - le type doit appartenir à la typologie (annexe B du guide) ;
+  - le type doit appartenir à la typologie (annexe A du guide) ;
   - pas de balise imbriquée dans une autre ;
   - pas de retour à la ligne à l'intérieur d'une balise ;
   - pas de balise ouverte non fermée, ni de délimiteur orphelin ;
@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # --------------------------------------------------------------------------
-# Typologie des PII — annexe B du guide pédagogique
+# Typologie des PII — annexe A du guide pédagogique
 # --------------------------------------------------------------------------
 
 CIRCLE = {

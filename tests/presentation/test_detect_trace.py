@@ -11,15 +11,16 @@ from httpx import ASGITransport, AsyncClient
 
 from anonymia.presentation.dependencies import (
     get_current_user,
+    get_db_conn,
     get_detection_service,
     get_verified_user,
     require_supervisor,
 )
 from anonymia.presentation.main import create_app
 from anonymia.service.entities.detection_result import DetectionResult
+from anonymia.service.entities.injection import JudgeVerdict
 from anonymia.service.entities.pii import PIISpan, PIIType
 from anonymia.service.entities.user import CurrentUser, UserRole
-from anonymia.service.interfaces.injection_judge import JudgeVerdict
 
 
 def _span(pii_type: PIIType, start: int, end: int, text: str) -> PIISpan:
@@ -84,6 +85,8 @@ def app_as_supervisor():  # type: ignore[no-untyped-def]
     app.dependency_overrides[get_current_user] = _supervisor
     app.dependency_overrides[get_verified_user] = _supervisor
     app.dependency_overrides[require_supervisor] = _supervisor
+    # Pas de pool en test : la trace n'écrit pas d'audit, la connexion reste inutilisée.
+    app.dependency_overrides[get_db_conn] = lambda: None
     return app
 
 

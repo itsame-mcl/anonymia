@@ -64,22 +64,17 @@ async def detect_trace(
     _supervisor: Annotated[CurrentUser, Depends(require_supervisor)],
     ticket: Annotated[RateLimitTicket, Depends(rate_limit_processing)],
     detection_service: Annotated[DetectionService, Depends(get_detection_service)],
+    anonymization_service: Annotated[AnonymizationService, Depends(get_anonymization_service)],
     llm_client: Annotated[LLMClient | None, Depends(get_llm_client)],
 ) -> TraceResponse:
     """Pipeline complet avec trace de sécurité, sans audit. Réservé aux superviseurs."""
     strategy = select_strategy(body.strategy, llm_client=llm_client)
-
-    detection = await detection_service.detect_all(
-        body.content, enabled_detectors=body.enabled_detectors
+    trace = await anonymization_service.trace(
+        body.content, strategy=strategy, enabled_detectors=body.enabled_detectors
     )
+    detection, doc = trace.detection, trace.document
     if detection.injection_detected:
         ticket.penalize_injection()
-
-    doc = await strategy.apply(
-        body.content,
-        list(detection.spans),
-        injection_suspected=detection.injection_detected,
-    )
 
     return TraceResponse.model_validate(
         {

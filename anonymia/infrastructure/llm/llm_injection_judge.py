@@ -16,14 +16,15 @@ requise dans le contexte pédagogique actuel.
 """
 
 import logging
+from typing import Any
 
 from anonymia.infrastructure.llm.prompt_templates import (
     JUDGE_MAX_TOKENS,
     JUDGE_SYSTEM_PROMPT,
     build_judge_message,
 )
+from anonymia.service.entities.injection import JudgeVerdict
 from anonymia.service.exceptions import LLMUnavailableError
-from anonymia.service.interfaces.injection_judge import JudgeVerdict
 from anonymia.service.interfaces.llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,7 @@ _DEFAULT_VERDICT = JudgeVerdict(
 )
 
 
-def _parse_verdict(raw: dict) -> JudgeVerdict:
+def _parse_verdict(raw: dict[str, Any]) -> JudgeVerdict:
     """Extrait un JudgeVerdict depuis le dict JSON renvoyé par le LLM."""
     is_adversarial = bool(raw.get("is_adversarial", False))
     confidence = float(raw.get("confidence", 0.0))
@@ -67,14 +68,21 @@ class LLMInjectionJudge:
                 purpose="judge",
             )
         except LLMUnavailableError:
-            logger.warning("llm_judge_unavailable: verdict par défaut appliqué")
+            logger.warning("llm_judge_unavailable", extra={"fallback": "default_verdict"})
             return _DEFAULT_VERDICT
         except Exception as exc:
-            logger.warning("llm_judge_error: %s — verdict par défaut appliqué", exc)
+            # Contrat InjectionJudge : ne jamais lever, quelle que soit la panne.
+            logger.warning(
+                "llm_judge_error",
+                extra={"error_type": type(exc).__name__, "fallback": "default_verdict"},
+            )
             return _DEFAULT_VERDICT
 
         try:
             return _parse_verdict(raw)
         except (TypeError, ValueError) as exc:
-            logger.warning("llm_judge_parse_error: %s — verdict par défaut appliqué", exc)
+            logger.warning(
+                "llm_judge_parse_error",
+                extra={"error_type": type(exc).__name__, "fallback": "default_verdict"},
+            )
             return _DEFAULT_VERDICT

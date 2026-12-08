@@ -1,6 +1,6 @@
 # Encadrement du projet — méthode et livrables
 
-Ce document rassemble les consignes d'organisation et les attendus des livrables donnés en séance de tutorat. Le contenu technique de ces séances (architecture, LLM, asynchrone, sécurité, tests, regex) est intégré au [guide pédagogique](guide-pedagogique.md). Le calendrier suivi figure dans son annexe J. Pour les modalités officielles (dates, format, durée), la notice élèves sur Moodle fait foi.
+Ce document rassemble les consignes d'organisation et les attendus des livrables donnés en séance de tutorat. Le contenu technique de ces séances (architecture, LLM, asynchrone, sécurité, tests, regex) est intégré au [guide pédagogique](guide-pedagogique.md). Le calendrier suivi figure dans son annexe L. Pour les modalités officielles (dates, format, durée), la notice élèves sur Moodle fait foi.
 
 ## 1. S'organiser : un Scrum simplifié
 
@@ -84,7 +84,7 @@ Format : un PDF de 10 à 15 pages annexes comprises, déposé sur Moodle (LaTeX 
 
 ### Checklist 1 — Le métier du caviardage
 
-- La typologie des PII figée : types retenus, cas-limites tranchés, exclusions assumées (guide, annexe B).
+- La typologie des PII figée : types retenus, cas-limites tranchés, exclusions assumées (guide, annexe A).
 - Une règle de décision défendable pour chaque type discutable des cercles 2 et 3.
 - Le vocabulaire exact : masquage, pseudonymisation, anonymisation, et ce que fait chaque stratégie de F3.
 - Le contrat de relecture humaine : aucun détecteur n'a un rappel parfait, et le dossier le dit.
@@ -92,7 +92,7 @@ Format : un PDF de 10 à 15 pages annexes comprises, déposé sur Moodle (LaTeX 
 ### Checklist 2 — Les deux détecteurs, spécifiés
 
 - Les exigences du prompt système : types énumérés, format de sortie, interdits de sécurité, langue. Le prompt rédigé n'est pas attendu.
-- Le détecteur regex spécifié en mots : forme de chaque type, jeux d'essai, arbitrage faux positifs / faux négatifs (guide, annexe N).
+- Le détecteur regex spécifié en mots : forme de chaque type, jeux d'essai, arbitrage faux positifs / faux négatifs (guide, annexe F).
 - Le choix *text-first* expliqué en quelques lignes : pourquoi le LLM renvoie du texte et pas des positions.
 - Les règles de validation de sortie : que deviennent un JSON invalide, un type inconnu, un texte introuvable, un texte sans caractère alphanumérique, deux spans qui se chevauchent ?
 - Le protocole de réglage : paramètres testés, plages pressenties, métrique, jeu d'essai. Aucune valeur figée, puisque rien n'est encore mesuré.

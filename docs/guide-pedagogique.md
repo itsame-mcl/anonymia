@@ -1025,7 +1025,7 @@ Pour mémoire, le calendrier suivi sur ce projet. Les TP mentionnés sont ceux d
 | **17 sept** | — | **Rendu** | **Dossier d'analyse** (date avancée en cours de projet) |
 | — | 18 sept | — | TP4 du cursus seul (Web APIs : FastAPI, Pydantic) — pas de suivi de projet ce jour-là. |
 | Suivi 4 | 25 sept | Implé | Restitution des dossiers, puis kit de démarrage technique : écrire les regex, programmation asynchrone (event loop, `asyncio.gather`, mode dégradé), tests (`pytest-asyncio`, `AsyncMock`, jeu adversarial). Lancement du sprint 1. *Cursus TP5 le même jour (frontend Streamlit).* |
-| Suivi 5 et 6 | 3-5 nov (immersion) | Implé | Trois jours d'implémentation intensive : F2 (LLMDetector), F3, F4, puis F5. Suivi 5 (mardi matin) : revue d'avancement et fixation des objectifs. Suivi 6 (jeudi soir) : bilan des objectifs et rétro éclair. Tests automatisés avec jeu adversarial. |
+| Suivi 5 et 6 | 3-5 nov (immersion) | Implé | Trois jours d'implémentation intensive : F2 (LLMDetector), F3, F4, puis F5. Suivi 5 (mardi 3 au matin) : revue d'avancement et fixation des objectifs. Suivi 6 (mercredi 4 au matin, avancé du jeudi soir en raison de perturbations dans les transports) : bilan des objectifs et rétro éclair. Jeudi 5 : remise à chaque groupe d'un audit de son code orienté sécurité, réalisé avec Claude Mythos 5.1. Tests automatisés avec jeu adversarial. |
 | Suivi 7 | 20 nov | Implé | Dernière séance avant le rendu final : préparation du rapport et de la soutenance, priorisation du temps restant, bilan des objectifs fixés en immersion. |
 | **25 nov** | — | **Rendu** | **Rapport final + code** |
 | **9 déc** | — | **Soutenance** | |

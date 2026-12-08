@@ -1,0 +1,191 @@
+# Pipeline CI/CD — GitHub Actions
+#
+# Intégration continue, à chaque push et pull request :
+#   - lint         : ruff (lint + format) ;
+#   - unitaires    : pytest sans BDD ni LLM, sous Python 3.12 et 3.13 ;
+#   - intégration  : DAO contre un PostgreSQL de service ;
+#   - images       : construction des images Docker (API et dashboard).
+#
+# Déploiement continu : sur `main` et sur les tags `v*`, une fois tous les
+# tests passés, les images sont publiées sur le GitHub Container Registry
+# (ghcr.io/<propriétaire>/anonymia-api et anonymia-dashboard). Le déploiement
+# sur un cluster (SSPCloud, cf. guide pédagogique) consomme ces images.
+#
+# Tests d'intégration LLM : jamais automatiques (quota, résultat dépendant du
+# modèle). Lancement manuel : onglet Actions > CI/CD > Run workflow, case
+# « llm » cochée. Prérequis : secret LLM_API_KEY et variables LLM_BASE_URL,
+# LLM_MODEL dans les réglages du dépôt (Settings > Secrets and variables).
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      llm:
+        description: "Lancer aussi les tests d'intégration LLM (~100 appels, consomme du quota)"
+        type: boolean
+        default: false
+
+# Moindre privilège : lecture seule par défaut, écriture des paquets
+# accordée au seul job de publication.
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule le pipeline précédent ; sur main et les
+# tags, chaque pipeline va au bout (publication).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # uv.lock fait foi : échec si pyproject.toml et le lockfile divergent.
+  UV_FROZEN: "1"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+
+  tests-unitaires:
+    name: Tests unitaires (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 : minimum déclaré (requires-python) ; 3.13 : version des images.
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync
+      # Le marqueur `not integration` est le défaut (pyproject.toml).
+      - run: uv run pytest
+
+  tests-integration-db:
+    name: Tests d'intégration (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: anonymia
+          POSTGRES_PASSWORD: anonymia
+          POSTGRES_DB: anonymia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U anonymia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://anonymia:anonymia@127.0.0.1:5432/anonymia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync
+      - name: Appliquer les migrations
+        run: uv run python -m anonymia.persistence.database
+      - run: uv run pytest -m integration tests/persistence
+
+  tests-integration-llm:
+    name: Tests d'intégration (LLM)
+    if: github.event_name == 'workflow_dispatch' && inputs.llm
+    runs-on: ubuntu-latest
+    env:
+      LLM_ENABLED: "true"
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+    steps:
+      - name: Vérifier la configuration LLM
+        run: |
+          missing=""
+          [ -n "$LLM_API_KEY" ] || missing="$missing secret:LLM_API_KEY"
+          [ -n "$LLM_BASE_URL" ] || missing="$missing variable:LLM_BASE_URL"
+          [ -n "$LLM_MODEL" ] || missing="$missing variable:LLM_MODEL"
+          if [ -n "$missing" ]; then
+            echo "::error::Configuration manquante :$missing"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync
+      # Les DAO sont couverts par le job précédent. Résultats dépendants du
+      # modèle : la plupart des tests sont en xfail(strict=False), à lire dans
+      # le résumé (`xpassed` = le modèle a résisté).
+      - run: uv run pytest -m integration --ignore=tests/persistence -rxX
+
+  images:
+    name: Image ${{ matrix.image }}
+    needs: [lint, tests-unitaires, tests-integration-db]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            dockerfile: Dockerfile
+          - image: dashboard
+            dockerfile: Dockerfile.dashboard
+    env:
+      # Publication seulement sur push (main ou tag) : jamais depuis une PR,
+      # dont le code n'est pas encore relu.
+      PUBLISH: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Connexion à ghcr.io
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Étiquettes de l'image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/anonymia-${{ matrix.image }}
+          # main → latest + sha ; tag v1.2.3 → 1.2.3, 1.2 + sha ; PR → pr-N.
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=pr
+            type=sha
+      - name: Construire${{ env.PUBLISH == 'true' && ' et publier' || '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

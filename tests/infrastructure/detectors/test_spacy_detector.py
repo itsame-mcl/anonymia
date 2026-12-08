@@ -14,6 +14,7 @@ import pytest
 from anonymia.infrastructure.detectors.spacy_detector import (
     SPACY_DEFAULT_CONFIDENCE,
     SpacyDetector,
+    load_spacy_model,
 )
 from anonymia.service.entities.pii import PIIType
 
@@ -161,3 +162,11 @@ async def test_spans_sorted_by_start() -> None:
     spans = await detector.detect(content)
     starts = [s.start for s in spans]
     assert starts == sorted(starts)
+
+
+# ── Chargement du modèle (mode dégradé) ──────────────────────────────────────
+
+
+def test_load_spacy_model_returns_none_when_model_is_missing() -> None:
+    """spaCy absent ou modèle non téléchargé : None, sans exception (mode dégradé)."""
+    assert load_spacy_model("modele_inexistant_pour_test") is None

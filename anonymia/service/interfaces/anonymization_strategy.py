@@ -24,9 +24,10 @@ class AnonymizationStrategy(Protocol):
     ) -> AnonymizedDocument:
         """Produit un document anonymisé à partir du contenu source et des spans détectés.
 
-        Les spans doivent être triés par ordre croissant de `start`. Les
-        implémentations gérent les chevauchements éventuels (priorité au span
-        le plus long ou le plus confiant — à décider par implémentation).
+        Les spans doivent être triés par ordre croissant de `start` et ne pas
+        se chevaucher (DetectionService les fusionne en amont). Par défense en
+        profondeur, les implémentations ignorent un span qui chevauche le
+        précédent plutôt que de recopier en clair une partie de PII.
 
         `injection_suspected` signale qu'une tentative de manipulation a été
         repérée pendant la détection (filtre statique ou juge LLM). Les

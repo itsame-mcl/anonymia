@@ -1,8 +1,9 @@
 """Composition root : assemble repositories, services, détecteurs et stratégies.
 
-Seul module de la couche présentation autorisé à instancier des classes
-concrètes d'infrastructure et de persistance. Les routes, elles, ne voient
-que des services.
+Avec le cycle de vie de `main.py` (objets partagés créés au démarrage), seul
+module de la couche présentation autorisé à instancier des classes concrètes
+d'infrastructure et de persistance. Les routes, elles, ne voient que des
+services.
 """
 
 from collections.abc import AsyncGenerator

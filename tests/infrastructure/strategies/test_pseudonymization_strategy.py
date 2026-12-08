@@ -178,3 +178,14 @@ async def test_mixed_types_counted_separately() -> None:
     doc = await PseudonymizationStrategy().apply(content, spans)
     assert doc.pii_count[PIIType.EMAIL] == 1
     assert doc.pii_count[PIIType.PHONE] == 1
+
+
+async def test_overlapping_span_is_ignored() -> None:
+    """Un span qui chevauche le précédent ne doit pas faire recopier la PII en clair."""
+    content = "Pierre Dupont habite ici."
+    person = _span(PIIType.PERSON, 0, 13, "Pierre Dupont")
+    overlapping = _span(PIIType.LOCATION, 7, 20, "Dupont habite")
+    doc = await PseudonymizationStrategy().apply(content, [person, overlapping])
+    assert doc.content == f"{_PERSON_PSEUDONYMS[0]} habite ici."
+    assert "Dupont" not in doc.content
+    assert doc.pii_count == {PIIType.PERSON: 1}

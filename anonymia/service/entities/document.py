@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from anonymia.service.entities.detection_result import DetectionResult
 from anonymia.service.entities.pii import PIIType
 
 
@@ -28,3 +29,15 @@ class AnonymizedDocument:
     used_fallback: bool = False
     leaks: list[str] = field(default_factory=list)
     injection_detected: bool = False
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AnonymizationTrace:
+    """Document anonymisé accompagné du résultat de détection qui l'a produit.
+
+    Renvoyé par `AnonymizationService.trace` pour l'inspection superviseur :
+    spans avant et après fusion, menaces d'injection, verdict du juge.
+    """
+
+    detection: DetectionResult
+    document: AnonymizedDocument

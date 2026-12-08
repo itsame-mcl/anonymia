@@ -15,6 +15,7 @@ Critères de validation :
 
 import logging
 import re
+from typing import Any
 
 from anonymia.service.entities.pii import PIISpan, PIIType
 
@@ -24,7 +25,9 @@ logger = logging.getLogger(__name__)
 class OutputVerifier:
     """Filtre les spans produits par le LLM selon les critères de validité."""
 
-    def verify(self, raw: dict, content: str, detector_name: str = "llm") -> list[PIISpan]:
+    def verify(
+        self, raw: dict[str, Any], content: str, detector_name: str = "llm"
+    ) -> list[PIISpan]:
         """Localise dans `content` les textes de PII retournés par le LLM.
 
         Args:

@@ -24,6 +24,7 @@ au thread pool par défaut pour ne pas bloquer l'event loop.
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import TYPE_CHECKING
 
 from anonymia.service.entities.pii import PIISpan, PIIType
@@ -31,7 +32,10 @@ from anonymia.service.entities.pii import PIISpan, PIIType
 if TYPE_CHECKING:
     from spacy.language import Language
 
+logger = logging.getLogger(__name__)
+
 SPACY_DEFAULT_CONFIDENCE: float = 0.80
+SPACY_MODEL_NAME: str = "fr_core_news_lg"
 
 _LABEL_MAP: dict[str, PIIType] = {
     "PER": PIIType.PERSON,
@@ -39,6 +43,26 @@ _LABEL_MAP: dict[str, PIIType] = {
     "ORG": PIIType.ORG,
     "MISC": PIIType.UNKNOWN,
 }
+
+
+def load_spacy_model(model_name: str = SPACY_MODEL_NAME) -> Language | None:
+    """Charge le modèle NER, ou renvoie None (mode dégradé) s'il est indisponible.
+
+    spaCy est importé ici, à la demande : le paquet est une dépendance
+    optionnelle (extra `nlp`) et son import coûte plusieurs secondes.
+    """
+    try:
+        import spacy
+
+        nlp = spacy.load(model_name)
+    except (ImportError, OSError) as exc:
+        logger.warning(
+            "spacy_unavailable",
+            extra={"model": model_name, "error_type": type(exc).__name__},
+        )
+        return None
+    logger.info("spacy_model_loaded", extra={"model": model_name})
+    return nlp
 
 
 class SpacyDetector:

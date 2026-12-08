@@ -185,6 +185,11 @@ class PseudonymizationStrategy:
             # UNKNOWN : détecté (visible dans la trace) mais non anonymisé par convention
             if span.type == PIIType.UNKNOWN:
                 continue
+            # Chevauchement (précondition non respectée) : le span est ignoré.
+            # Le traiter ferait reculer le curseur et recopier en clair une
+            # partie de la PII précédente.
+            if span.start < cursor:
+                continue
             key = (span.text, span.type)
             if key not in pseudonyms:
                 distinct_values[span.type] += 1

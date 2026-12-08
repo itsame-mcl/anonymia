@@ -87,7 +87,7 @@ async def test_anonymize_calls_detect_then_strategy() -> None:
     result = await svc.anonymize("a@test.com", strategy=strategy, user_id=_USER_ID)
 
     assert result == doc
-    svc._detection_service.detect_all.assert_awaited_once_with("a@test.com")
+    svc._detection_service.detect_all.assert_awaited_once_with("a@test.com", enabled_detectors=None)
     strategy.apply.assert_awaited_once_with("a@test.com", [span], injection_suspected=False)
 
 
@@ -174,3 +174,36 @@ async def test_anonymize_returns_doc_even_if_audit_fails() -> None:
     result = await svc.anonymize("test@example.com", strategy=strategy, user_id=_USER_ID)
 
     assert result == doc
+
+
+# ── Trace (POST /detect/trace) : même chaîne, sans audit ─────────────────────
+
+
+async def test_trace_returns_detection_and_document_without_audit() -> None:
+    span = _span(PIIType.EMAIL, 0, 10, "a@test.com")
+    doc = AnonymizedDocument(source_id="abc123", content="[EMAIL_1]", strategy="masking")
+    svc, repo = _make_service([span], doc)
+    strategy = AsyncMock()
+    strategy.apply.return_value = doc
+
+    trace = await svc.trace("a@test.com", strategy=strategy, enabled_detectors=["regex"])
+
+    assert trace.detection.spans == (span,)
+    assert trace.document.content == "[EMAIL_1]"
+    assert repo.created == []
+    svc._detection_service.detect_all.assert_awaited_once_with(
+        "a@test.com", enabled_detectors=["regex"]
+    )
+
+
+async def test_trace_propagates_injection_flag_to_strategy_and_document() -> None:
+    doc = AnonymizedDocument(source_id="abc123", content="x", strategy="llm_direct_fallback")
+    svc, _ = _make_service([], doc)
+    svc._detection_service.detect_all.return_value = DetectionResult(injection_detected=True)
+    strategy = AsyncMock()
+    strategy.apply.return_value = doc
+
+    trace = await svc.trace("x", strategy=strategy)
+
+    strategy.apply.assert_awaited_once_with("x", [], injection_suspected=True)
+    assert trace.document.injection_detected is True

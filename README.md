@@ -1,5 +1,7 @@
 # Anonymia
 
+[![CI/CD](https://github.com/itsame-mcl/anonymia/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/itsame-mcl/anonymia/actions/workflows/ci-cd.yml)
+
 API REST de caviardage automatique de documents administratifs en français.
 
 Anonymia détecte les données personnelles (PII) dans un texte soumis et renvoie une version anonymisée. La détection combine des expressions régulières (NIR, IBAN, téléphone…) et un LLM servi par un fournisseur OpenAI-compatible, distant ou local (noms, adresses, organisations).
@@ -112,9 +114,13 @@ uv run python run_dev.py --reload
 uv run streamlit run dashboard/Accueil.py
 ```
 
-### Tests
+### Qualité et tests
 
 ```bash
+# Lint et format (vérifiés en CI)
+uv run ruff check .
+uv run ruff format --check .
+
 # Tests unitaires (rapides, sans BDD ni LLM) — c'est le défaut de `pytest`
 uv run pytest
 
@@ -162,6 +168,29 @@ documents traités en parallèle.
 Le corpus est rédigé à la main dans `corpus/generation/sources/` puis compilé
 (`python corpus/generation/compile_corpus.py <sortie>`) ; un test unitaire
 vérifie que documents et grille versionnés correspondent aux sources.
+
+### Intégration et déploiement continus
+
+Le workflow GitHub Actions [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)
+tourne à chaque push et pull request :
+
+| Job | Contenu |
+|---|---|
+| Lint | `ruff check`, `ruff format --check` |
+| Tests unitaires | `pytest`, Python 3.12 et 3.13 |
+| Intégration PostgreSQL | migrations puis `pytest -m integration tests/persistence` contre un PostgreSQL de service |
+| Images | construction des images API et dashboard ; **publication** sur le GitHub Container Registry depuis `main` (`latest`, `sha-…`) et les tags `v*` (`1.2.3`, `1.2`) |
+
+```bash
+docker pull ghcr.io/itsame-mcl/anonymia-api:latest
+docker pull ghcr.io/itsame-mcl/anonymia-dashboard:latest
+```
+
+Les tests d'intégration LLM ne tournent jamais automatiquement (quota,
+résultat dépendant du modèle). Pour les lancer depuis GitHub : onglet
+*Actions* → *CI/CD* → *Run workflow*, case `llm` cochée, après avoir défini
+le secret `LLM_API_KEY` et les variables `LLM_BASE_URL` et `LLM_MODEL` du
+dépôt (*Settings → Secrets and variables → Actions*).
 
 ---
 
@@ -273,22 +302,24 @@ curl -X POST http://localhost:8000/detect/trace \
 
 ```
 anonymia/
-├── presentation/    # Routes FastAPI, schémas Pydantic
-├── service/         # Logique métier + interfaces (Protocols)
+├── presentation/    # Routes FastAPI, schémas Pydantic, composition root
+├── service/         # Logique métier, entités, interfaces (Protocols)
 ├── infrastructure/  # Détecteurs, stratégies, client LLM
-└── persistence/     # DAO PostgreSQL (sans ORM)
+└── persistence/     # DAO PostgreSQL (sans ORM), migrations SQL
 ```
 
-Règle de dépendance : présentation → service → persistance. Les implémentations
-concrètes (RegexDetector, LLMDetector, SpacyDetector…) sont injectées au
-démarrage via FastAPI.
+Règle de dépendance : présentation → service → persistance, le service ne
+connaissant la persistance et l'infrastructure qu'à travers ses interfaces
+(`service/` n'importe jamais `persistence/` ni `infrastructure/`). Les
+implémentations concrètes (RegexDetector, LLMDetector, PostgresAuditRepository…)
+sont injectées via le système de dépendances de FastAPI
+(`presentation/dependencies.py`). Une route ne reçoit que des services.
 
 Pour aller plus loin :
 
 - [`docs/architecture.md`](docs/architecture.md) — composition réelle, tableau des endpoints, garde-fous, modes dégradés ;
-- [`docs/guide-pedagogique.md`](docs/guide-pedagogique.md) — sujet complet, architecture cible, typologie des PII, annexes techniques ;
+- [`docs/guide-pedagogique.md`](docs/guide-pedagogique.md) — sujet, puis annexes techniques : typologie des PII, architecture cible, UML, détecteurs regex et LLM (dont le contrat *text-first* : pourquoi le LLM ne calcule pas lui-même les positions des PII), base de données, tests, CI/CD et déploiement, retour d'expérience ;
 - [`docs/adversarial-prompts.md`](docs/adversarial-prompts.md) — catalogue des prompts adversariaux testés (F5) ;
-- [`docs/llm-position-finding.md`](docs/llm-position-finding.md) — pourquoi le LLM ne calcule pas lui-même les positions des PII ;
 - [`docs/encadrement.md`](docs/encadrement.md) — méthode de travail (Scrum simplifié), attendus du dossier d'analyse, immersion, rapport final et soutenance.
 
 ---

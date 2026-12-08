@@ -1,17 +1,26 @@
 # Architecture d'Anonymia — composition réelle
 
-> Complément du guide pédagogique (§A) : le guide décrit l'architecture
+> Complément du guide pédagogique (annexe B) : le guide décrit l'architecture
 > **cible** ; ce document montre comment l'implémentation de référence
 > l'assemble concrètement. À lire avec le code sous les yeux.
 
 ## Les couches et la règle de dépendance
 
+Flux d'appel : la présentation appelle les services, qui appellent la
+persistance et l'infrastructure **à travers leurs interfaces**. Les flèches
+d'import, elles, convergent toutes vers `service/` :
+
 ```
-presentation/  ──►  service/  ──►  persistence/
-     │                 ▲
-     └── instancie ────┤ (interfaces uniquement)
-                 infrastructure/
+presentation/ ──importe──► service/ ◄──importe── persistence/
+      │                   (entités,              infrastructure/
+      │                    ports,                      ▲
+      │                    services)                   │
+      └────────── instancie (composition root) ────────┘
 ```
+
+`service/` n'importe jamais `persistence/` ni `infrastructure/`. Seule la
+composition root (`presentation/dependencies.py` et le cycle de vie de
+`presentation/main.py`) nomme les classes concrètes.
 
 - `service/` ne connaît que ses **interfaces** (`service/interfaces/*.py`,
   des `Protocol` Python) : `PIIDetector`, `AnonymizationStrategy`,
@@ -37,7 +46,7 @@ réduisent à un aller-retour BDD : aucune route ne reçoit de repository.
 | `PreferencesService` | préférences de l'utilisateur, valeurs par défaut si rien n'est enregistré | `UserPreferencesRepository` |
 | `AppSettingsService` | politique d'inscription modifiable à chaud (fail-closed) | `AppSettingsRepository` |
 | `DetectionService` | détecteurs en parallèle, fusion des spans, signalement d'injection | `PIIDetector` |
-| `AnonymizationService` | détection + stratégie + entrée d'audit | `AnonymizationStrategy`, `AuditRepository` |
+| `AnonymizationService` | détection + stratégie + entrée d'audit (`anonymize`) ; même chaîne sans audit pour l'inspection (`trace`) | `AnonymizationStrategy`, `AuditRepository` |
 | `AuditService` | consultation paginée du journal | `AuditRepository` |
 
 Certains services sont minces (`AuditService` relaie une seule requête) :
@@ -63,19 +72,22 @@ Deux moments distincts :
 
 | Objet | Stocké dans | Durée de vie |
 |---|---|---|
-| Pool de connexions Postgres | `app.state.pool` | application |
+| Pool de connexions Postgres (`persistence.database.open_pool`) | `app.state.pool` | application |
 | `LLMProviderClient` (si `LLM_ENABLED`) | `app.state.llm_client` | application |
-| Modèle spaCy (si `SPACY_ENABLED`) | `app.state.spacy_model` | application |
+| Modèle spaCy (si `SPACY_ENABLED`, `spacy_detector.load_spacy_model`) | `app.state.spacy_model` | application |
 
 Les objets coûteux (pool, modèle NER ~550 Mo, client HTTP) sont créés une
 seule fois. Si une dépendance optionnelle manque, l'attribut vaut `None` et
-l'application démarre en **mode dégradé**.
+l'application démarre en **mode dégradé**. Les détails techniques restent
+dans leur couche : `open_pool` traduit l'échec de connexion en
+`PersistenceError`, `load_spacy_model` renvoie `None` si spaCy ou le modèle
+manque ; `main.py` n'importe ni psycopg ni spaCy.
 
 **2. À chaque requête** — `presentation/dependencies.py` (la *composition
 root*) : les détecteurs, services et repositories sont instanciés par
-requête à partir des objets partagés de `app.state`. C'est le seul module
-de la couche présentation autorisé à importer des classes concrètes
-d'infrastructure. Les objets par requête sont légers (ils ne portent que
+requête à partir des objets partagés de `app.state`. Avec `_lifespan`, c'est
+le seul endroit de la couche présentation autorisé à importer des classes
+concrètes d'infrastructure ou de persistance. Les objets par requête sont légers (ils ne portent que
 des références) et **sans état** : rien n'est mémorisé d'une requête à
 l'autre. En particulier le `LLMDetector` ne garde pas en attribut ce qu'il
 a observé sur l'injection — il le renvoie (`detect_with_report` →
@@ -117,7 +129,9 @@ deux) ; la documentation interactive complète est sur `/docs` (Swagger).
 ## L'endpoint pédagogique : `POST /detect/trace`
 
 Réservé aux superviseurs, il exécute la même chaîne que `/anonymize` mais
-sans écrire d'audit, et expose l'intérieur du pipeline :
+sans écrire d'audit — littéralement : `AnonymizationService.anonymize()`
+appelle `trace()`, puis écrit l'entrée d'audit. Il expose l'intérieur du
+pipeline (`AnonymizationTrace` : le `DetectionResult` et le document) :
 
 - `injection_threats` : patterns détectés par l'`InjectionFilter` (F5) ;
 - `llm_judge_verdict` : verdict du juge LLM (FO3), s'il est configuré ;
@@ -163,6 +177,8 @@ sujets de discussion plutôt qu'à « corriger » silencieusement :
 | Forge de token | Clé < 32 octets refusée au démarrage, algorithmes symétriques seuls, avertissement sur clé par défaut | `settings.py` |
 | Fuite dans les logs | Formateur JSON ; hashes, longueurs, compteurs et types seulement — jamais le contenu, les PII, la DSN de la base ni le texte libre du juge | `observability.py`, modules `infrastructure/llm` |
 | Révocation différée | `get_verified_user` sur les routes de traitement et d'administration | `presentation/dependencies.py` |
+| PII recopiée par un span chevauchant | Fusion des chevauchements en amont ; les stratégies ignorent en plus tout span qui chevauche le précédent | `DetectionService`, `MaskingStrategy`, `PseudonymizationStrategy` |
+| Régression | Lint, tests unitaires (Python 3.12 et 3.13) et intégration PostgreSQL à chaque push ; images construites à chaque PR, publiées sur ghcr.io depuis `main` et les tags | `.github/workflows/ci-cd.yml` (guide, annexe K) |
 | Exposition | `/docs` désactivé hors développement, `Cache-Control: no-store`, conteneurs non-root, port BDD publié sur la boucle locale seulement | `main.py`, `Dockerfile*`, `docker-compose.yml` |
 
 Le limiteur de débit est en mémoire et local au processus : derrière
@@ -179,4 +195,4 @@ store partagé (Redis) serait la suite logique, hors périmètre pédagogique.
 | Injection suspectée en FO2 (filtre ou juge) | Le LLM n'est pas sollicité : fallback masquage regex, `used_fallback=True` |
 | Vérification FO2 échouée (PII oracle présente, texte non conservé, génération parasite) | Fallback masquage regex, `used_fallback=True` visible dans l'audit |
 | Écriture d'audit échouée | Le document anonymisé est quand même retourné (erreur journalisée) |
-| BDD inaccessible au démarrage | Échec franc et explicite — pas de mode dégradé sur la persistance |
+| BDD inaccessible au démarrage | Échec franc et explicite (`PersistenceError`, log critique sans la DSN) — pas de mode dégradé sur la persistance |

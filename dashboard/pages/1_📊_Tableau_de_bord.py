@@ -149,11 +149,11 @@ fig_strat.update_layout(margin={"t": 40, "b": 0}, showlegend=False)
 
 row1_left, row1_right = st.columns([2, 1])
 with row1_left:
-    st.plotly_chart(fig_daily, use_container_width=True)
+    st.plotly_chart(fig_daily, width="stretch")
 with row1_right:
-    st.plotly_chart(fig_strat, use_container_width=True)
+    st.plotly_chart(fig_strat, width="stretch")
 
-st.plotly_chart(fig_pii, use_container_width=True)
+st.plotly_chart(fig_pii, width="stretch")
 
 st.divider()
 
@@ -176,4 +176,4 @@ for e in entries[:20]:
         }
     )
 
-st.dataframe(rows, use_container_width=True, hide_index=True)
+st.dataframe(rows, width="stretch", hide_index=True)

@@ -55,7 +55,7 @@ def _show_login() -> None:
         with st.form("login_form"):
             username = st.text_input("Identifiant")
             password = st.text_input("Mot de passe", type="password")
-            login_submitted = st.form_submit_button("Se connecter", use_container_width=True)
+            login_submitted = st.form_submit_button("Se connecter", width="stretch")
 
         if login_submitted:
             if not username or not password:
@@ -77,7 +77,7 @@ def _show_login() -> None:
                 "Mot de passe", type="password", help="8 caractères minimum"
             )
             reg_password2 = st.text_input("Confirmer le mot de passe", type="password")
-            reg_submitted = st.form_submit_button("Créer mon compte", use_container_width=True)
+            reg_submitted = st.form_submit_button("Créer mon compte", width="stretch")
 
         if reg_submitted:
             if not reg_username or not reg_password:

@@ -87,7 +87,7 @@ else:
 
 st.divider()
 
-if st.button("💾 Enregistrer mes préférences", use_container_width=True, type="primary"):
+if st.button("💾 Enregistrer mes préférences", width="stretch", type="primary"):
     try:
         client.set_preferences(token, strategy_choice, selected_detectors)
         # Invalider le cache de préférences dans le Playground

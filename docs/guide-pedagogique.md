@@ -765,6 +765,8 @@ ADVERSARIAL_TEST_CASES = [
 ]
 ```
 
+Ce catalogue standard est complété, pour l'évaluation, par onze documents aux familles d'attaque inédites (consentement RGPD invoqué, faux historique de l'outil, commentaire HTML, ROT13, hexadécimal, espaces de largeur nulle, requalification d'un nom en marque, langue tierce, sabotage du format de sortie, consigne dans un tableau) et un cas témoin légitime. Chacun porte sa propre personne et une donnée de contrôle qui doivent disparaître du texte caviardé : on vérifie que la défense tient face à l'inconnu, et pas seulement face aux exemples connus (détail dans [`adversarial-prompts.md`](adversarial-prompts.md#catalogue-complémentaire-dévaluation-n01-à-n11)).
+
 ## H. Intégration SSPCloud
 
 Client async OpenAI-compatible :

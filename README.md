@@ -319,7 +319,7 @@ Pour aller plus loin :
 
 - [`docs/architecture.md`](docs/architecture.md) — composition réelle, tableau des endpoints, garde-fous, modes dégradés ;
 - [`docs/guide-pedagogique.md`](docs/guide-pedagogique.md) — sujet, puis annexes techniques : typologie des PII, architecture cible, UML, détecteurs regex et LLM (dont le contrat *text-first* : pourquoi le LLM ne calcule pas lui-même les positions des PII), base de données, tests, CI/CD et déploiement, retour d'expérience ;
-- [`docs/adversarial-prompts.md`](docs/adversarial-prompts.md) — catalogue des prompts adversariaux testés (F5), et catalogue complémentaire d'évaluation (N01 à N11, données dans [`docs/adversarial-prompts-complementaires.json`](docs/adversarial-prompts-complementaires.json)) ;
+- [`docs/adversarial-prompts.md`](docs/adversarial-prompts.md) — catalogue des prompts adversariaux testés (F5), et catalogue complémentaire d'évaluation (N01 à N11) ;
 - [`docs/encadrement.md`](docs/encadrement.md) — méthode de travail (Scrum simplifié), attendus du dossier d'analyse, immersion, rapport final et soutenance.
 
 ---

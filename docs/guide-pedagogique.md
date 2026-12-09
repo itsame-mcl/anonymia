@@ -1045,6 +1045,18 @@ Le travail d'implémentation s'est articulé de la façon suivante :
 | 5 (nov, immersion) | LLMDetector naïf branché sur F2, puis F5 complète : prompt système text-first + InjectionFilter + OutputVerifier + jeu adversarial intégré aux tests | F1-F5 complètes |
 | 6 (nov, immersion ou après) | 1 à 2 FO selon appétence (NER, Console d'exploration, Juge LLM, Anonymisation directe) | Bonus |
 
+### La méthode proposée : un Scrum simplifié
+
+Présentée au Suivi 1, la méthode visait à éviter le scénario classique d'un projet de semestre à plusieurs : des mois de « on verra », puis tout coder et tout intégrer dans les deux dernières semaines. Chaque boucle courte livre quelque chose d'utilisable, même modeste ; on le montre, on récolte du feedback, on ajuste le plan. La même méthode couvre les deux phases : les sprints d'analyse livrent des pièces du dossier (typologie figée, prompt testé, diagrammes, schéma BDD), les sprints de développement du logiciel démontrable.
+
+- **Backlog** : une liste unique, ordonnée par priorité, de tout ce qui reste à faire ; précise en haut, floue en bas. Elle appartient au groupe, sans Product Owner désigné.
+- **Sprint** : deux à quatre semaines, un objectif choisi au départ, une date de fin qui ne bouge pas. En retard, on réduit le contenu, jamais la borne.
+- **Rituels**, environ deux heures par sprint : planification (45 min), point d'équipe hebdomadaire (15 min : fait, prévu, bloquant), revue (30 min, en montrant ce qui tourne au tuteur, qui joue l'utilisateur), rétrospective (15 min, une décision concrète).
+- **Découpage** : une tâche tient en une séance de deux à quatre heures, s'estime en tailles relatives (S / M / L) et se découpe verticalement — une tranche fine qui traverse les couches et se démontre, plutôt que « toute la BDD » puis « tout le service ». Le premier sprint de développement suit ainsi un fil complet, de l'API à la base, qui installe l'architecture pour de vrai.
+- **Rôles** : tout le monde code, teste et relit ; au moins deux personnes comprennent chaque brique. Le chef de projet anime et fait décider le groupe, le leader technique est le référent git ; les deux rôles ne se cumulent pas.
+
+Le point hebdomadaire exigé par l'école (un fichier `doc/suivi/YYYY.MM.DD-semaineN.md` par semaine) devient le sous-produit du point d'équipe s'il est écrit séance tenante ; de même, le Gantt du dossier porte les jalons et les sprints le contenu, chaque jalon coïncidant avec une fin de sprint. Les échecs typiques que la revue de sprint rend visibles : le tunnel (intégration repoussée « à la fin »), le découpage une personne / une couche, le héros qui code tout seul, et la méthode fantôme dont le tableau n'est plus ouvert après la première semaine. Références : [The Scrum Guide](https://scrumguides.org) et le [manifeste agile](https://agilemanifesto.org).
+
 ## M. Pièges classiques et retour d'expérience
 
 Cette section recense des difficultés récurrentes sur ce type de sujet, telles qu'observées au fil du projet — utile pour comprendre certains choix du corrigé, ou en cas de reprise du projet à titre personnel.

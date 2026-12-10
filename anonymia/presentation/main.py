@@ -58,6 +58,8 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                     await bootstrap_admin(conn, admin_user, await hash_password(admin_pass))
         yield
     finally:
+        if app.state.llm_client is not None:
+            await app.state.llm_client.aclose()
         await pool.close()
 
 

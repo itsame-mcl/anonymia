@@ -49,6 +49,17 @@ class LLMProviderClient:
         self._model = model
         self._max_output_tokens = max_output_tokens
 
+    async def aclose(self) -> None:
+        """Ferme le pool de connexions HTTP, dans la boucle qui l'a utilisé.
+
+        À appeler par le propriétaire du client (lifespan, fixture de test).
+        Sans fermeture explicite, le SDK la programme au ramasse-miettes dans
+        la boucle *alors* courante : si la boucle d'origine est déjà fermée
+        (une boucle par test sous pytest-asyncio), cela lève
+        « RuntimeError: Event loop is closed ».
+        """
+        await self._client.close()
+
     async def complete(
         self,
         system: str,

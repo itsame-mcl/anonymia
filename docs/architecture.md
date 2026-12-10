@@ -81,7 +81,9 @@ seule fois. Si une dépendance optionnelle manque, l'attribut vaut `None` et
 l'application démarre en **mode dégradé**. Les détails techniques restent
 dans leur couche : `open_pool` traduit l'échec de connexion en
 `PersistenceError`, `load_spacy_model` renvoie `None` si spaCy ou le modèle
-manque ; `main.py` n'importe ni psycopg ni spaCy.
+manque ; `main.py` n'importe ni psycopg ni spaCy. À l'arrêt, `_lifespan`
+ferme le client LLM (`aclose()`) puis le pool, dans la boucle qui les a
+utilisés.
 
 **2. À chaque requête** — `presentation/dependencies.py` (la *composition
 root*) : les détecteurs, services et repositories sont instanciés par

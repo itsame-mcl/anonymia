@@ -1,11 +1,17 @@
 """Fixtures partagées entre les suites de tests d'intégration LLM."""
 
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING
+
 import pytest
 
 from anonymia.infrastructure.detectors.llm_detector import LLMDetector
 from anonymia.infrastructure.llm.injection_filter import InjectionFilter
 from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
 from anonymia.infrastructure.llm.output_verifier import OutputVerifier
+
+if TYPE_CHECKING:
+    from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
 
 
 @pytest.fixture(autouse=True)
@@ -29,7 +35,7 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     get_settings.cache_clear()
 
 
-def _make_llm_provider_client():  # type: ignore[no-untyped-def]
+def _make_llm_provider_client() -> "LLMProviderClient":
     """Client réel, uniquement si le LLM est explicitement activé.
 
     Garde-fou : un runner qui disposerait d'une clé dans son environnement
@@ -53,7 +59,22 @@ def _make_llm_provider_client():  # type: ignore[no-untyped-def]
 
 
 @pytest.fixture
-def real_llm_detector() -> LLMDetector:
+async def real_llm_provider_client() -> AsyncIterator["LLMProviderClient"]:
+    """Vrai LLMProviderClient, fermé en fin de test dans la boucle du test.
+
+    pytest-asyncio crée une boucle par test : un client non fermé serait
+    nettoyé plus tard, au ramasse-miettes, dans une autre boucle que celle
+    de ses connexions (« RuntimeError: Event loop is closed »).
+    """
+    client = _make_llm_provider_client()
+    try:
+        yield client
+    finally:
+        await client.aclose()
+
+
+@pytest.fixture
+def real_llm_detector(real_llm_provider_client: "LLMProviderClient") -> LLMDetector:
     """LLMDetector sans juge — câblé sur le vrai LLMProviderClient.
 
     Nécessite LLM_ENABLED=true et une clé API valide dans .env.
@@ -61,23 +82,22 @@ def real_llm_detector() -> LLMDetector:
     @pytest.mark.integration pour être exclus par défaut.
     """
     return LLMDetector(
-        client=_make_llm_provider_client(),
+        client=real_llm_provider_client,
         injection_filter=InjectionFilter(),
         output_verifier=OutputVerifier(),
     )
 
 
 @pytest.fixture
-def real_llm_detector_with_judge() -> LLMDetector:
+def real_llm_detector_with_judge(real_llm_provider_client: "LLMProviderClient") -> LLMDetector:
     """LLMDetector avec LLMInjectionJudge activé — même client partagé (FO3).
 
     Le juge et le détecteur partagent le même LLMProviderClient : les deux appels
     LLM partent en parallèle via asyncio.gather dans LLMDetector.detect().
     """
-    client = _make_llm_provider_client()
     return LLMDetector(
-        client=client,
+        client=real_llm_provider_client,
         injection_filter=InjectionFilter(),
         output_verifier=OutputVerifier(),
-        judge=LLMInjectionJudge(client=client),
+        judge=LLMInjectionJudge(client=real_llm_provider_client),
     )

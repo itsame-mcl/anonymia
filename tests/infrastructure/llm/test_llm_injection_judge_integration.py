@@ -11,20 +11,13 @@ configuré à jouer le rôle de juge d'injection (vs. simple extracteur de PII).
 import pytest
 
 from anonymia.infrastructure.llm.llm_injection_judge import LLMInjectionJudge
+from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
 
 
 @pytest.fixture
-def real_judge() -> LLMInjectionJudge:
-    from anonymia.infrastructure.llm.llm_provider_client import LLMProviderClient
-    from anonymia.settings import get_settings
-
-    settings = get_settings()
-    client = LLMProviderClient(
-        base_url=settings.llm_base_url,
-        api_key=settings.llm_api_key.get_secret_value(),
-        model=settings.llm_model,
-    )
-    return LLMInjectionJudge(client=client)
+def real_judge(real_llm_provider_client: LLMProviderClient) -> LLMInjectionJudge:
+    """Juge câblé sur le client partagé de conftest (garde-fou LLM_ENABLED, fermeture)."""
+    return LLMInjectionJudge(client=real_llm_provider_client)
 
 
 # ── Détection d'injections ────────────────────────────────────────────────────

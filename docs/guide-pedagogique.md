@@ -470,7 +470,7 @@ sequenceDiagram
     end
 
     LD->>OV: verify(spans, content)
-    Note over OV: pour chaque span,<br/>localise le texte dans le document<br/>via re.finditer ; rejette si absent
+    Note over OV: pour chaque span,<br/>localise le texte dans le document<br/>via re.finditer, rejette si absent
     OV-->>LD: PIISpan[] avec positions résolues
 
     LD-->>DS: PIISpan[] valides + InjectionReport
